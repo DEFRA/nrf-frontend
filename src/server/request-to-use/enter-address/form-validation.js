@@ -18,6 +18,10 @@ const formVariantErrorMessage = 'Enter the details for the request to use'
 const maxLengthMessage = (field) =>
   `${field} must be ${maxTextLength} characters or fewer`
 
+// "Alphanumeric" as the story means it: letters and digits both, in any order
+const hasLettersAndDigits = (value) =>
+  /[A-Z]/.test(value) && /[0-9]/.test(value)
+
 /**
  * Normalises the postcode as typed and checks it in the same rule: once a
  * rule fails, Joi runs the next rule on the value as typed, and the server
@@ -37,7 +41,7 @@ const postcodeValidator = (value, helpers) => {
     .toUpperCase()
     .replace(/ (?![A-Z0-9]{3}$)/g, '')
 
-  if (!/[A-Z0-9]/.test(postcode)) {
+  if (!hasLettersAndDigits(postcode)) {
     return helpers.error('postcode.format')
   }
 

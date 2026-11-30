@@ -47,6 +47,7 @@ const validAddress = {
 }
 
 const postcodeLabel = 'Postcode'
+const postcodeFormatError = 'Enter a full UK postcode'
 
 const agentFullName = 'Trevor Barker'
 
@@ -576,7 +577,9 @@ describe('Enter address page', () => {
     })
 
     it.each([
-      ['punctuation only', '!!!!!', 'Enter a full UK postcode'],
+      ['punctuation only', '!!!!!', postcodeFormatError],
+      ['letters only', 'DDDD', postcodeFormatError],
+      ['digits only', '12345', postcodeFormatError],
       [
         'longer than 8 characters',
         'SW1A 1AA EXTRA',

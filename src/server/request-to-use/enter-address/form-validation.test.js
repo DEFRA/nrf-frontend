@@ -130,8 +130,7 @@ describe('enter address form validation', () => {
       ['hyphens', 'DV1-6RP', postcodeNoSpace],
       ['brackets', '(DV1) 6RP', postcode],
       ['full stops', 'DV1.6RP', postcodeNoSpace],
-      ['letters only', 'ZZZZ', 'ZZZZ'],
-      ['digits only', '12345', '12345'],
+      ['digits before letters', '123ABC', '123ABC'],
       ['the longest accepted, 8 characters', 'ABCD 123', 'ABCD 123']
     ])('accepts a postcode with %s', (_, postcode, normalised) => {
       const { error, value } = getSchema().validate({
@@ -161,7 +160,11 @@ describe('enter address form validation', () => {
       ['punctuation only', '-.-'],
       ['exclamation marks only', '!!!!!'],
       ['a hyphen between spaces', ' - '],
-      ['more punctuation than the length limit', '!!!!!!!!!!!']
+      ['more punctuation than the length limit', '!!!!!!!!!!!'],
+      ['letters only', 'DDDD'],
+      ['letters only, longer than the length limit', 'DDDDDDDDD'],
+      ['digits only', '12345'],
+      ['letters and a space only', 'DD DD']
     ])('fails with the format error when the postcode is %s', (_, postcode) => {
       const { error } = getSchema().validate(
         { ...validRequiredData, postcode },
