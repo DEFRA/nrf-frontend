@@ -55,6 +55,18 @@ describe('appOrganisationHeading Component', () => {
     )
   })
 
+  it('is a region named "Change who you are representing", as it may show a person rather than an organisation', () => {
+    const view = render({
+      orgOrUserName: 'Test User',
+      changeOrganisationUrl: '/auth/change-organisation'
+    })
+
+    const region = view.getByRole('region', {
+      name: 'Change who you are representing'
+    })
+    expect(within(region).getByText('Test User')).toBeInTheDocument()
+  })
+
   it('does not show the change organisation link without a URL', () => {
     const view = render({ orgOrUserName: 'Test Org' })
 
