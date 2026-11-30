@@ -142,13 +142,20 @@ describe('enter address form validation', () => {
       expect(value.postcode).toBe(normalised)
     })
 
-    it('fails when empty', () => {
-      const { error } = getSchema().validate({
-        ...validRequiredData,
-        postcode: ''
-      })
-      expect(error.details[0].message).toBe('Enter postcode')
-    })
+    it.each([
+      ['empty', ''],
+      ['spaces only', '   ']
+    ])(
+      'fails with the empty-field error when the postcode is %s',
+      (_, postcode) => {
+        const { error } = getSchema().validate(
+          { ...validRequiredData, postcode },
+          { abortEarly: false }
+        )
+        expect(error.details).toHaveLength(1)
+        expect(error.details[0].message).toBe('Enter postcode')
+      }
+    )
 
     it.each([
       ['punctuation only', '-.-'],

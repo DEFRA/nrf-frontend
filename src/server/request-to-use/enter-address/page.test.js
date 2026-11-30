@@ -144,7 +144,7 @@ describe('Enter address page', () => {
 
       expect(getByLabelText(document, 'Address line 1')).toHaveValue('')
       expect(getByLabelText(document, 'Town or city')).toHaveValue('')
-      expect(getByLabelText(document, 'Postcode')).toHaveValue('')
+      expect(getByLabelText(document, postcodeLabel)).toHaveValue('')
     })
   })
 
@@ -221,7 +221,7 @@ describe('Enter address page', () => {
         'Address line 2 (optional)',
         'Town or city',
         'County (optional)',
-        'Postcode'
+        postcodeLabel
       ]) {
         expect(getByLabelText(document, label)).toBeInTheDocument()
       }
@@ -486,7 +486,7 @@ describe('Enter address page', () => {
       expect(getByLabelText(document, 'County (optional)')).toHaveValue(
         'Devonshire'
       )
-      expect(getByLabelText(document, 'Postcode')).toHaveValue('SW1A 2PQ')
+      expect(getByLabelText(document, postcodeLabel)).toHaveValue('SW1A 2PQ')
     })
 
     it('does not show an address entered under a different organisation', async () => {
@@ -547,7 +547,7 @@ describe('Enter address page', () => {
       })
       expectInputError({
         document,
-        inputLabel: 'Postcode',
+        inputLabel: postcodeLabel,
         errorMessage: 'Enter postcode'
       })
       expect(document.title).toMatch(/^Error: What are the details for /)
@@ -569,7 +569,7 @@ describe('Enter address page', () => {
       })
       expectInputError({
         document,
-        inputLabel: 'Postcode',
+        inputLabel: postcodeLabel,
         errorMessage: 'Enter postcode'
       })
       expect(document.title).toMatch(/^Error: What is your address\? - /)
