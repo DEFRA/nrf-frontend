@@ -14,6 +14,10 @@ import {
   reviewDetailsAddress,
   reviewDetailsSessions
 } from '../../../test-utils/fixtures/review-details-personas.js'
+import {
+  defraIdAccountEmail,
+  mockUser
+} from '../../../test-utils/fixtures/mock-user.js'
 
 // Declared as literals rather than imports: a wrong change to a route must
 // fail these tests (tests.md, constants vs literals).
@@ -55,8 +59,11 @@ const quote = {
   email: 'test@example.com'
 }
 
+// The quote was created with the mock user's email address, so a signed-in
+// user with another one is the only way to tell the two rows apart
 const signedInUser = {
   displayName: accountFullName,
+  email: mockUser.email,
   currentRelationshipId
 }
 
@@ -338,6 +345,32 @@ describe('Check your answers view model', () => {
     expect(
       findDevelopmentDetailsRow(view, rowKeys.emailAddress).value.text
     ).toBe('test@example.com')
+  })
+
+  it('shows the email address of the signed-in account, not the one the quote was created with', () => {
+    const view = getViewModel({
+      ...agentData,
+      signedInUser: { ...signedInUser, email: defraIdAccountEmail }
+    })
+    const row = findDevelopmentDetailsRow(view, rowKeys.emailAddress)
+
+    expect(row.value.text).toBe(defraIdAccountEmail)
+    expect(row.actions).toBeUndefined()
+  })
+
+  it('omits the email address row when the signed-in user has no email address', () => {
+    const { email: _email, ...accountWithoutEmail } = signedInUser
+    const view = getViewModel({
+      ...agentData,
+      signedInUser: accountWithoutEmail
+    })
+
+    expect(
+      findDevelopmentDetailsRow(view, rowKeys.emailAddress)
+    ).toBeUndefined()
+    expect(
+      findDevelopmentDetailsRow(view, rowKeys.redLineBoundary).value.text
+    ).toBe('Added')
   })
 
   it('shows the uploaded boundary filename in place of Added', () => {

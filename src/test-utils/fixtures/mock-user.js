@@ -7,3 +7,8 @@ export const mockUser = {
   lastName: 'User',
   name: 'Test User'
 }
+
+// The email address of a Defra ID account other than the mock user's. The
+// quote fixtures were created with the mock user's email, so signing in with
+// this one is the only way a test can tell the two apart
+export const defraIdAccountEmail = 'signed-in@example.com'

@@ -42,10 +42,22 @@ const boundaryAnswer = (data) => {
 }
 
 /**
+ * The email address the request is made under: the signed-in Defra ID
+ * account's, or the quote's own until the user signs in. A signed-in profile
+ * without an email leaves the row out rather than show the quote's.
+ * @param {object} params
+ * @param {import('../../common/helpers/get-signed-in-user.js').SignedInUser} [params.signedInUser] - undefined when signed out
+ * @param {object} [params.quote] - the quote session data
+ * @returns {string | undefined} the row value
+ */
+const emailAddress = ({ signedInUser, quote }) =>
+  signedInUser ? signedInUser.email : quote?.email
+
+/**
  * @param {import('../controller-get.js').ViewModelInput} [input]
  * @returns {object} view model for the review and amend the quote details page
  */
-export default function getViewModel({ session } = {}) {
+export default function getViewModel({ session, signedInUser } = {}) {
   // The quote answers plus the NRL reference the heading names, which lives in
   // the request to use session rather than the quote session.
   const data = {
@@ -97,7 +109,7 @@ export default function getViewModel({ session } = {}) {
     // No change action: the email address cannot be changed from this page.
     {
       key: { text: 'Email address' },
-      value: { text: data?.email }
+      value: { text: emailAddress({ signedInUser, quote: session?.quote }) }
     }
   ].filter((row) => row.value.text != null)
 

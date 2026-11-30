@@ -187,11 +187,14 @@ const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
 /**
  * The saved quote's own answers, read-only: changes go through the review
  * and amend page, linked below the list. Housing units only apply when the
- * development has housing.
- * @param {object} quote - the quote session data saved when the quote was created
+ * development has housing. The email address is the one the request is made
+ * under: the signed-in Defra ID account's, never the quote's.
+ * @param {object} params
+ * @param {object} [params.quote] - the quote session data saved when the quote was created
+ * @param {string} [params.emailAddress] - the signed-in user's email address
  * @returns {Array<object>} summary list rows for the quote's development details
  */
-const developmentDetailsRows = (quote) =>
+const developmentDetailsRows = ({ quote, emailAddress }) =>
   [
     {
       key: { text: 'Planning permission type' },
@@ -222,7 +225,7 @@ const developmentDetailsRows = (quote) =>
     },
     {
       key: { text: 'Email address' },
-      value: { text: quote?.email }
+      value: { text: emailAddress }
     }
   ].filter((row) => row.value.text != null)
 
@@ -246,7 +249,10 @@ export default function getViewModel({ session, signedInUser } = {}) {
       address,
       accountFullName: signedInUser?.displayName
     }),
-    developmentDetailsRows: developmentDetailsRows(session?.quote),
+    developmentDetailsRows: developmentDetailsRows({
+      quote: session?.quote,
+      emailAddress: signedInUser?.email
+    }),
     confirmInformationOptions,
     reviewQuotePath: reviewQuoteDetailsPath,
     // The Delete quote details link opens the delete page's change alias,
