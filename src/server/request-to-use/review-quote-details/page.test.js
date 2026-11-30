@@ -15,6 +15,7 @@ import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quot
 import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-retrieve-quote-session.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import {
+  mockCommitmentCertificate,
   mockReadQuote,
   mockRedeemToken
 } from '../../../test-utils/mock-get-quote.js'
@@ -28,6 +29,9 @@ import {
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
+const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
+const changeUnitNumberPath = '/request-to-use/change/unit-number'
+const acceptLevyPath = '/request-to-use/accept-levy'
 
 describe('Review and amend the quote details page', () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()
@@ -262,7 +266,7 @@ describe('Review and amend the quote details page', () => {
     })
 
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe('/request-to-use/accept-levy')
+    expect(response.headers.location).toBe(acceptLevyPath)
     expect(requests.map(({ body }) => body)).toEqual([
       {
         units: 42,
@@ -271,6 +275,49 @@ describe('Review and amend the quote details page', () => {
         )
       }
     ])
+  })
+
+  it('should recalculate the levy for a changed number of units on continue', async () => {
+    const requests = mockRecalculateLevy(mswServer)
+    const { cookie } = await submitForm({
+      requestUrl: changeUnitNumberPath,
+      server: getSeededServer(),
+      formData: { housingUnits: 50 },
+      cookie: await withCompleteQuoteSession(getSeededServer())
+    })
+
+    await submitForm({
+      requestUrl: reviewQuoteDetailsPath,
+      server: getSeededServer(),
+      formData: {},
+      cookie
+    })
+
+    expect(requests.map(({ body }) => body.units)).toEqual([50])
+  })
+
+  it('should not record a commitment certificate when the user continues and then leaves without accepting the levy', async () => {
+    mockRecalculateLevy(mswServer)
+    const commitmentCertificateRequests = mockCommitmentCertificate(mswServer)
+    const { cookie } = await submitForm({
+      requestUrl: reviewQuoteDetailsPath,
+      server: getSeededServer(),
+      formData: {},
+      cookie: await withCompleteQuoteSession(getSeededServer())
+    })
+
+    await loadPage({
+      requestUrl: acceptLevyPath,
+      server: getSeededServer(),
+      cookie
+    })
+    await loadPage({
+      requestUrl: reviewQuoteDetailsPath,
+      server: getSeededServer(),
+      cookie
+    })
+
+    expect(commitmentCertificateRequests).toEqual([])
   })
 
   it.each([
