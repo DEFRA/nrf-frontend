@@ -46,6 +46,9 @@ const validAddress = {
   postcode: 'DV1 6RP'
 }
 
+const postcodeLabel = 'Postcode'
+const postcodeFormatError = 'Enter a full UK postcode'
+
 const agentFullName = 'Trevor Barker'
 
 let seededSession = null
@@ -142,7 +145,7 @@ describe('Enter address page', () => {
 
       expect(getByLabelText(document, 'Address line 1')).toHaveValue('')
       expect(getByLabelText(document, 'Town or city')).toHaveValue('')
-      expect(getByLabelText(document, 'Postcode')).toHaveValue('')
+      expect(getByLabelText(document, postcodeLabel)).toHaveValue('')
     })
   })
 
@@ -219,7 +222,7 @@ describe('Enter address page', () => {
         'Address line 2 (optional)',
         'Town or city',
         'County (optional)',
-        'Postcode'
+        postcodeLabel
       ]) {
         expect(getByLabelText(document, label)).toBeInTheDocument()
       }
@@ -484,7 +487,7 @@ describe('Enter address page', () => {
       expect(getByLabelText(document, 'County (optional)')).toHaveValue(
         'Devonshire'
       )
-      expect(getByLabelText(document, 'Postcode')).toHaveValue('SW1A 2PQ')
+      expect(getByLabelText(document, postcodeLabel)).toHaveValue('SW1A 2PQ')
     })
 
     it('does not show an address entered under a different organisation', async () => {
@@ -545,7 +548,7 @@ describe('Enter address page', () => {
       })
       expectInputError({
         document,
-        inputLabel: 'Postcode',
+        inputLabel: postcodeLabel,
         errorMessage: 'Enter postcode'
       })
       expect(document.title).toMatch(/^Error: What are the details for /)
@@ -567,11 +570,34 @@ describe('Enter address page', () => {
       })
       expectInputError({
         document,
-        inputLabel: 'Postcode',
+        inputLabel: postcodeLabel,
         errorMessage: 'Enter postcode'
       })
       expect(document.title).toMatch(/^Error: What is your address\? - /)
     })
+
+    it.each([
+      ['punctuation only', '!!!!!', postcodeFormatError],
+      ['letters only', 'DDDD', postcodeFormatError],
+      ['digits only', '12345', postcodeFormatError],
+      [
+        'longer than 8 characters',
+        'SW1A 1AA EXTRA',
+        'Postcode must be 8 characters or fewer'
+      ]
+    ])(
+      'shows the postcode error when the postcode is %s',
+      async (_, postcode, errorMessage) => {
+        const document = await loadErroredPage({
+          formVariant: 'individual',
+          ...validAddress,
+          postcode
+        })
+
+        expectInputError({ document, inputLabel: postcodeLabel, errorMessage })
+        expect(getByLabelText(document, postcodeLabel)).toHaveValue(postcode)
+      }
+    )
 
     it('keeps the submitted values when re-showing the form with errors', async () => {
       const document = await loadErroredPage(
