@@ -1,5 +1,6 @@
 import joi from 'joi'
 import { createSessionNamespace } from '../../../common/helpers/session-namespace/index.js'
+import enterAddressValidation from '../../enter-address/form-validation.js'
 import enterNrlReferenceValidation from '../../enter-nrl-reference/form-validation.js'
 import acceptLevyValidation from '../../accept-levy/form-validation.js'
 import originalReferenceValidation from '../../original-reference/form-validation.js'
@@ -44,19 +45,21 @@ const levy = joi.object({
   units: joi.number().integer().min(1).max(maxInteger).required()
 })
 
-// The enter address answers, hand-written rather than extracted from the page
-// schema: the fullName rule is conditional on the hidden formVariant field,
-// which is never saved, and the postcode rule normalises values that are
-// already normalised here. Length caps mirror the page validation.
+// The enter address answers. The text fields are hand-written with the page
+// validation's length caps, because the fullName rule is conditional on the
+// hidden formVariant field, which is never saved. The postcode is the page's
+// own rule, so the two cannot drift.
 const maxTextLength = 255
-const maxPostcodeLength = 8
 
 const fullName = joi.string().max(maxTextLength).allow('').optional()
 const addressLine1 = joi.string().max(maxTextLength).allow('').optional()
 const addressLine2 = joi.string().max(maxTextLength).allow('').optional()
 const townOrCity = joi.string().max(maxTextLength).allow('').optional()
 const county = joi.string().max(maxTextLength).allow('').optional()
-const postcode = joi.string().max(maxPostcodeLength).allow('').optional()
+const postcode = enterAddressValidation()
+  .extract('postcode')
+  .allow('')
+  .optional()
 
 // A snapshot of who was submitting, taken when the address is confirmed, so
 // the review page and the eventual commitment certificate record have the
