@@ -143,6 +143,23 @@ describe('requestToUseSession', () => {
     expect(loggedErrorPaths(request)).toContain(originalReferenceKey)
   })
 
+  describe('address', () => {
+    it.each([
+      ['no schema error for the longest postcode', 'ABCD 123', false],
+      ['a schema error for a longer postcode', 'ABCDEFGH12', true]
+    ])('logs %s', (_, postcode, expected) => {
+      const request = createSessionRequest({
+        session: {
+          requestToUse: { ...savedNrlReference, address: { postcode } }
+        }
+      })
+
+      requestToUseSession.save(request, { variation: 'yes' })
+
+      expect(loggedErrorPaths(request).includes('address')).toBe(expected)
+    })
+  })
+
   describe('clearAccountAnswers', () => {
     it('clears the address and sign in answers but keeps the intended user type and other answers', () => {
       const request = createSessionRequest({

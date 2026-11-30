@@ -46,6 +46,8 @@ const validAddress = {
   postcode: 'DV1 6RP'
 }
 
+const postcodeLabel = 'Postcode'
+
 const agentFullName = 'Trevor Barker'
 
 let seededSession = null
@@ -572,6 +574,27 @@ describe('Enter address page', () => {
       })
       expect(document.title).toMatch(/^Error: What is your address\? - /)
     })
+
+    it.each([
+      ['punctuation only', '!!!!!', 'Enter a full UK postcode'],
+      [
+        'longer than 8 characters',
+        'SW1A 1AA EXTRA',
+        'Postcode must be 8 characters or fewer'
+      ]
+    ])(
+      'shows the postcode error when the postcode is %s',
+      async (_, postcode, errorMessage) => {
+        const document = await loadErroredPage({
+          formVariant: 'individual',
+          ...validAddress,
+          postcode
+        })
+
+        expectInputError({ document, inputLabel: postcodeLabel, errorMessage })
+        expect(getByLabelText(document, postcodeLabel)).toHaveValue(postcode)
+      }
+    )
 
     it('keeps the submitted values when re-showing the form with errors', async () => {
       const document = await loadErroredPage(

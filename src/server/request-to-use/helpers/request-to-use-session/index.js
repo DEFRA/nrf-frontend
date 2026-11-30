@@ -49,7 +49,7 @@ const levy = joi.object({
 // which is never saved, and the postcode rule normalises values that are
 // already normalised here. Length caps mirror the page validation.
 const maxTextLength = 255
-const maxPostcodeLength = 10
+const maxPostcodeLength = 8
 
 const fullName = joi.string().max(maxTextLength).allow('').optional()
 const addressLine1 = joi.string().max(maxTextLength).allow('').optional()

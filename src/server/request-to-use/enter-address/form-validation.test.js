@@ -129,7 +129,10 @@ describe('enter address form validation', () => {
       ['extra spaces in the middle', 'DV1   6RP', postcode],
       ['hyphens', 'DV1-6RP', postcodeNoSpace],
       ['brackets', '(DV1) 6RP', postcode],
-      ['full stops', 'DV1.6RP', postcodeNoSpace]
+      ['full stops', 'DV1.6RP', postcodeNoSpace],
+      ['letters only', 'ZZZZ', 'ZZZZ'],
+      ['digits only', '12345', '12345'],
+      ['the longest accepted, 8 characters', 'ABCD 123', 'ABCD 123']
     ])('accepts a postcode with %s', (_, postcode, normalised) => {
       const { error, value } = getSchema().validate({
         ...validRequiredData,
@@ -147,23 +150,36 @@ describe('enter address form validation', () => {
       expect(error.details[0].message).toBe('Enter postcode')
     })
 
-    it('fails when only punctuation is left after normalising', () => {
-      const { error } = getSchema().validate({
-        ...validRequiredData,
-        postcode: '-.-'
-      })
-      expect(error.details[0].message).toBe('Enter postcode')
+    it.each([
+      ['punctuation only', '-.-'],
+      ['exclamation marks only', '!!!!!'],
+      ['a hyphen between spaces', ' - '],
+      ['more punctuation than the length limit', '!!!!!!!!!!!']
+    ])('fails with the format error when the postcode is %s', (_, postcode) => {
+      const { error } = getSchema().validate(
+        { ...validRequiredData, postcode },
+        { abortEarly: false }
+      )
+      expect(error.details).toHaveLength(1)
+      expect(error.details[0].message).toBe('Enter a full UK postcode')
     })
 
-    it('fails when the postcode is longer than 10 characters after normalising', () => {
-      const { error } = getSchema().validate({
-        ...validRequiredData,
-        postcode: 'SW1A 1AA EXTRA'
-      })
-      expect(error.details[0].message).toBe(
-        'Postcode must be 10 characters or fewer'
-      )
-    })
+    it.each([
+      ['a valid postcode and extra text', 'SW1A 1AA EXTRA'],
+      ['ten letters or digits', 'ABCDEFGH12']
+    ])(
+      'fails when the postcode is longer than 8 characters after normalising: %s',
+      (_, postcode) => {
+        const { error } = getSchema().validate(
+          { ...validRequiredData, postcode },
+          { abortEarly: false }
+        )
+        expect(error.details).toHaveLength(1)
+        expect(error.details[0].message).toBe(
+          'Postcode must be 8 characters or fewer'
+        )
+      }
+    )
   })
 
   describe('optional fields', () => {

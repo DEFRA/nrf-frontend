@@ -1,13 +1,14 @@
 import joi from 'joi'
 
 const maxTextLength = 255
-const maxPostcodeLength = 10
+const maxPostcodeLength = 8
 
 const fullNameErrorMessage = 'Enter the full name'
 const addressLine1ErrorMessage =
   'Enter address line 1, typically the building and street'
 const townOrCityErrorMessage = 'Enter town or city'
 const postcodeErrorMessage = 'Enter postcode'
+const postcodeFormatErrorMessage = 'Enter a full UK postcode'
 
 // The variant is a hidden input set by the server when the form is rendered,
 // so it only fails validation when the payload has been tampered with or is
@@ -16,6 +17,34 @@ const formVariantErrorMessage = 'Enter the details for the request to use'
 
 const maxLengthMessage = (field) =>
   `${field} must be ${maxTextLength} characters or fewer`
+
+/**
+ * Normalises the postcode as typed and checks it in the same rule: once a
+ * rule fails, Joi runs the next rule on the value as typed, and the server
+ * shows every failed rule as its own error summary link.
+ * @param {string} value - the trimmed postcode as typed
+ * @param {import('joi').CustomHelpers<string>} helpers
+ * @returns {string | import('joi').ErrorReport} the normalised postcode
+ */
+const postcodeValidator = (value, helpers) => {
+  // Accept postcodes in any format: strip punctuation, collapse
+  // whitespace runs and uppercase. Keep a space only when it sits
+  // between the two postcode parts (before the final three
+  // characters); strip every other space. Never add or move one.
+  const postcode = value
+    .replace(/[^a-zA-Z0-9 ]/g, '')
+    .replace(/\s+/g, ' ')
+    .toUpperCase()
+    .replace(/ (?![A-Z0-9]{3}$)/g, '')
+
+  if (!/[A-Z0-9]/.test(postcode)) {
+    return helpers.error('postcode.format')
+  }
+
+  return postcode.length > maxPostcodeLength
+    ? helpers.error('postcode.tooLong')
+    : postcode
+}
 
 export default function formValidation() {
   return joi.object({
@@ -77,20 +106,13 @@ export default function formValidation() {
     postcode: joi
       .string()
       .trim()
-      // Accept postcodes in any format: strip punctuation, collapse
-      // whitespace runs and uppercase. Keep a space only when it sits
-      // between the two postcode parts (before the final three
-      // characters); strip every other space. Never add or move one.
-      .replace(/[^a-zA-Z0-9 ]/g, '')
-      .replace(/\s+/g, ' ')
-      .uppercase()
-      .replace(/ (?![A-Z0-9]{3}$)/g, '')
-      .max(maxPostcodeLength)
+      .custom(postcodeValidator)
       .required()
       .messages({
         'string.empty': postcodeErrorMessage,
         'any.required': postcodeErrorMessage,
-        'string.max': `Postcode must be ${maxPostcodeLength} characters or fewer`
+        'postcode.format': postcodeFormatErrorMessage,
+        'postcode.tooLong': `Postcode must be ${maxPostcodeLength} characters or fewer`
       })
   })
 }
