@@ -1,11 +1,12 @@
 import joi from 'joi'
 import {
+  addressSchema,
+  maxAddressLineLength,
   maxPostcodeLength,
-  postcodeSchema,
   sanitizedText
 } from '@defra/nrf-library'
 
-const maxTextLength = 255
+const maxFullNameLength = 255
 
 const fullNameErrorMessage = 'Enter the full name'
 const addressLine1ErrorMessage =
@@ -19,35 +20,29 @@ const postcodeFormatErrorMessage = 'Enter a full UK postcode'
 // from a stale render (the POST route bounces those back to a fresh form).
 const formVariantErrorMessage = 'Enter the details for the request to use'
 
-const maxLengthMessage = (field) =>
-  `${field} must be ${maxTextLength} characters or fewer`
+const maxLengthMessage = (field, max = maxAddressLineLength) =>
+  `${field} must be ${max} characters or fewer`
 
 /**
  * A required line of the address. Text that is only angle brackets is
  * empty once sanitised, so it gets the same message as a blank line.
- * @param {{ field: string, requiredMessage: string }} params
+ * @param {{ key: string, field: string, requiredMessage: string }} params
  * @returns {import('joi').StringSchema}
  */
-const requiredText = ({ field, requiredMessage }) =>
-  sanitizedText(maxTextLength)
-    .min(1)
-    .required()
-    .messages({
-      'string.empty': requiredMessage,
-      'string.min': requiredMessage,
-      'any.required': requiredMessage,
-      'string.max': maxLengthMessage(field)
-    })
+const requiredLine = ({ key, field, requiredMessage }) =>
+  addressSchema.extract(key).messages({
+    'string.empty': requiredMessage,
+    'string.min': requiredMessage,
+    'any.required': requiredMessage,
+    'string.max': maxLengthMessage(field)
+  })
 
 /**
- * @param {string} field
+ * @param {{ key: string, field: string }} params
  * @returns {import('joi').StringSchema}
  */
-const optionalText = (field) =>
-  sanitizedText(maxTextLength)
-    .allow('')
-    .optional()
-    .messages({ 'string.max': maxLengthMessage(field) })
+const optionalLine = ({ key, field }) =>
+  addressSchema.extract(key).messages({ 'string.max': maxLengthMessage(field) })
 
 export default function formValidation() {
   return joi.object({
@@ -59,8 +54,10 @@ export default function formValidation() {
         'any.required': formVariantErrorMessage,
         'any.only': formVariantErrorMessage
       }),
-    fullName: sanitizedText(maxTextLength)
-      .messages({ 'string.max': maxLengthMessage('Full name') })
+    fullName: sanitizedText(maxFullNameLength)
+      .messages({
+        'string.max': maxLengthMessage('Full name', maxFullNameLength)
+      })
       .when('formVariant', {
         is: 'agent',
         then: joi.string().min(1).required().messages({
@@ -70,17 +67,22 @@ export default function formValidation() {
         }),
         otherwise: joi.string().allow('').optional()
       }),
-    addressLine1: requiredText({
+    addressLine1: requiredLine({
+      key: 'addressLine1',
       field: 'Address line 1',
       requiredMessage: addressLine1ErrorMessage
     }),
-    addressLine2: optionalText('Address line 2'),
-    townOrCity: requiredText({
+    addressLine2: optionalLine({
+      key: 'addressLine2',
+      field: 'Address line 2'
+    }),
+    townOrCity: requiredLine({
+      key: 'townOrCity',
       field: 'Town or city',
       requiredMessage: townOrCityErrorMessage
     }),
-    county: optionalText('County'),
-    postcode: postcodeSchema.messages({
+    county: optionalLine({ key: 'county', field: 'County' }),
+    postcode: addressSchema.extract('postcode').messages({
       'string.empty': postcodeErrorMessage,
       'any.required': postcodeErrorMessage,
       'postcode.format': postcodeFormatErrorMessage,
