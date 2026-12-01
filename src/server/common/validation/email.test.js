@@ -1,5 +1,6 @@
 import joi from 'joi'
-import { emailField, emailErrorMessages, maxEmailLength } from './email.js'
+import { maxEmailLength } from '@defra/nrf-library'
+import { emailField, emailErrorMessages } from './email.js'
 
 const validate = (schema, value) =>
   joi.object({ email: schema }).validate({ email: value })
@@ -36,21 +37,8 @@ describe('emailField', () => {
     expect(error.message).toBe(emailErrorMessages.maxLength)
   })
 
-  describe('with noSpaces', () => {
-    it('rejects an email containing spaces with the spaces message', () => {
-      const { error } = validate(
-        emailField({ noSpaces: true }),
-        'a b@example.com'
-      )
-      expect(error.message).toBe(emailErrorMessages.spaces)
-    })
-
-    it('still accepts a well-formed email', () => {
-      const { error } = validate(
-        emailField({ noSpaces: true }),
-        'person@example.com'
-      )
-      expect(error).toBeUndefined()
-    })
+  it('rejects an email containing spaces with the spaces message', () => {
+    const { error } = validate(emailField(), 'a b@example.com')
+    expect(error.message).toBe(emailErrorMessages.spaces)
   })
 })

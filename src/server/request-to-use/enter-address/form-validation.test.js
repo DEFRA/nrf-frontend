@@ -106,6 +106,15 @@ describe('enter address form validation', () => {
         'Address line 1 must be 255 characters or fewer'
       )
     })
+
+    it('applies the length limit to the line once angle brackets are stripped', () => {
+      const { error, value } = getSchema().validate({
+        ...validRequiredData,
+        addressLine1: `${'<'.repeat(10)}${'a'.repeat(250)}`
+      })
+      expect(error).toBeUndefined()
+      expect(value.addressLine1).toBe('a'.repeat(250))
+    })
   })
 
   describe('townOrCity', () => {
@@ -215,5 +224,48 @@ describe('enter address form validation', () => {
       })
       expect(error).toBeUndefined()
     })
+  })
+
+  describe('markup', () => {
+    it('strips angle brackets from every text field', () => {
+      const { value } = getSchema().validate({
+        ...validRequiredData,
+        formVariant: 'agent',
+        fullName: '<b>Trevor</b>',
+        addressLine1: '<script>1 Development Road',
+        addressLine2: 'Building <2>',
+        townOrCity: 'Development>',
+        county: '<Devonshire'
+      })
+
+      expect(value).toMatchObject({
+        fullName: 'bTrevor/b',
+        addressLine1: 'script1 Development Road',
+        addressLine2: 'Building 2',
+        townOrCity: 'Development',
+        county: 'Devonshire'
+      })
+    })
+
+    it.each([
+      ['fullName', 'Enter the full name'],
+      [
+        'addressLine1',
+        'Enter address line 1, typically the building and street'
+      ],
+      ['townOrCity', 'Enter town or city']
+    ])(
+      'fails %s with its required error when it is only angle brackets',
+      (field, message) => {
+        const { error } = getSchema().validate({
+          ...validRequiredData,
+          formVariant: 'agent',
+          fullName: 'Trevor Barker',
+          [field]: '<>'
+        })
+
+        expect(error.message).toBe(message)
+      }
+    )
   })
 })

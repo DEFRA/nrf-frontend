@@ -1,4 +1,5 @@
 import joi from 'joi'
+import { sanitizedText } from '@defra/nrf-library'
 import { browserLogsController } from './controller.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 
@@ -25,12 +26,7 @@ const ERROR_TYPE_VALUES = [
   'EvalError'
 ]
 
-// Strip angle brackets from freeform fields — two simple character replacements
-// with no quantifier backtracking, avoiding ReDoS on malformed input
-const sanitizedString = joi
-  .string()
-  .max(MAX_STRING_LENGTH)
-  .custom((value) => value.replace(/</g, '').replace(/>/g, ''))
+const sanitizedString = sanitizedText(MAX_STRING_LENGTH)
 
 const payloadSchema = joi.object({
   level: joi.string().valid('error', 'warn', 'info', 'debug').default('error'),
