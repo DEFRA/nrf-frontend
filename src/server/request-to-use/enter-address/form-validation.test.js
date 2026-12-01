@@ -106,6 +106,15 @@ describe('enter address form validation', () => {
         'Address line 1 must be 255 characters or fewer'
       )
     })
+
+    it('applies the length limit to the line once angle brackets are stripped', () => {
+      const { error, value } = getSchema().validate({
+        ...validRequiredData,
+        addressLine1: `${'<'.repeat(10)}${'a'.repeat(250)}`
+      })
+      expect(error).toBeUndefined()
+      expect(value.addressLine1).toBe('a'.repeat(250))
+    })
   })
 
   describe('townOrCity', () => {
