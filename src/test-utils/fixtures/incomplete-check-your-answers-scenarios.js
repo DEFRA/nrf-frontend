@@ -1,4 +1,7 @@
-import { incompleteCheckYourAnswersSessions } from './check-your-answers-sessions.js'
+import {
+  checkYourAnswersSessions,
+  incompleteCheckYourAnswersSessions
+} from './check-your-answers-sessions.js'
 import { agentClaims, singleOrgEmployeeClaims } from './defra-id-org-claims.js'
 
 // The complete request to use answers with one required answer left blank
@@ -24,6 +27,16 @@ export const incompleteCheckYourAnswersScenarios = [
     scenario: 'the address was entered under another Defra ID account',
     claims: singleOrgEmployeeClaims,
     session: incompleteCheckYourAnswersSessions.addressForAnotherAccount
+  },
+  {
+    scenario: 'the Defra ID account of an employee has no name',
+    claims: {
+      ...singleOrgEmployeeClaims,
+      name: '',
+      firstName: '',
+      lastName: ''
+    },
+    session: checkYourAnswersSessions.employee
   },
   {
     scenario: 'an agent has not entered the full name',

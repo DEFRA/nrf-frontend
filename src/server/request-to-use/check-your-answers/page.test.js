@@ -517,7 +517,14 @@ describe('Check your answers page', () => {
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/request-to-use/confirmation')
     expect(requests).toEqual([
-      { createCommitmentCertificate: true, levy: recalculatedLevy }
+      {
+        createCommitmentCertificate: true,
+        levy: recalculatedLevy,
+        developerFullName: accountFullName,
+        address: reviewDetailsAddress,
+        amendment: { isAmendment: false },
+        quote: { planningType: 'full-planning-permission' }
+      }
     ])
   })
 

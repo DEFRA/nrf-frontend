@@ -37,9 +37,14 @@ const hasPlanningAmendmentAnswers = (requestToUse) => {
  * @param {object} params
  * @param {object | null} params.requestToUse - the request to use session data
  * @param {object} [params.address] - the saved enter address answers, already checked against the signed in relationship
+ * @param {string} [params.accountFullName] - the signed in user's name from their Defra ID account
  * @returns {boolean}
  */
-export function areRequiredAnswersComplete({ requestToUse, address } = {}) {
+export function areRequiredAnswersComplete({
+  requestToUse,
+  address,
+  accountFullName
+} = {}) {
   const actualUserType = requestToUse?.signin?.actualUserType
   const hasValidReference =
     referenceParam.validate(requestToUse?.nrlReference).error === undefined
@@ -49,8 +54,10 @@ export function areRequiredAnswersComplete({ requestToUse, address } = {}) {
     address?.postcode
   ]
   // Only an agent types the developer's name; for everyone else it comes from
-  // their Defra ID account
-  const hasFullName = actualUserType !== 'agent' || Boolean(address?.fullName)
+  // their Defra ID account, which can have none
+  const hasFullName = Boolean(
+    actualUserType === 'agent' ? address?.fullName : accountFullName
+  )
 
   return (
     hasValidReference &&

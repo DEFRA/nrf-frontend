@@ -40,9 +40,10 @@ describe('redirectWhenAnswersIncomplete', () => {
 
   it.each(incompleteCheckYourAnswersScenarios)(
     'should redirect to the review and amend page when $scenario',
-    ({ session }) => {
+    ({ claims, session }) => {
       const request = createCheckYourAnswersRequest({
-        requestToUse: session
+        requestToUse: session,
+        profile: claims
       })
       // Left by a failed submit whose form page the review page replaces
       saveValidationFlashToCache(request, validationFlash)
