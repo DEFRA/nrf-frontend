@@ -216,4 +216,47 @@ describe('enter address form validation', () => {
       expect(error).toBeUndefined()
     })
   })
+
+  describe('markup', () => {
+    it('strips angle brackets from every text field', () => {
+      const { value } = getSchema().validate({
+        ...validRequiredData,
+        formVariant: 'agent',
+        fullName: '<b>Trevor</b>',
+        addressLine1: '<script>1 Development Road',
+        addressLine2: 'Building <2>',
+        townOrCity: 'Development>',
+        county: '<Devonshire'
+      })
+
+      expect(value).toMatchObject({
+        fullName: 'bTrevor/b',
+        addressLine1: 'script1 Development Road',
+        addressLine2: 'Building 2',
+        townOrCity: 'Development',
+        county: 'Devonshire'
+      })
+    })
+
+    it.each([
+      ['fullName', 'Enter the full name'],
+      [
+        'addressLine1',
+        'Enter address line 1, typically the building and street'
+      ],
+      ['townOrCity', 'Enter town or city']
+    ])(
+      'fails %s with its required error when it is only angle brackets',
+      (field, message) => {
+        const { error } = getSchema().validate({
+          ...validRequiredData,
+          formVariant: 'agent',
+          fullName: 'Trevor Barker',
+          [field]: '<>'
+        })
+
+        expect(error.message).toBe(message)
+      }
+    )
+  })
 })
