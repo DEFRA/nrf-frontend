@@ -12,7 +12,7 @@ import { getDisplayName } from '../../../common/helpers/get-organisation-heading
 /**
  * Only the amendment answers that apply: the session can still hold answers
  * given before the user changed an earlier one, and the backend rejects those.
- * @param {object} requestToUse - the request to use session data
+ * @param {{ variation?: string, originalCommitted?: string, originalNrlReference?: string }} requestToUse - the request to use session data
  * @returns {RequestToUseAnswers['amendment']}
  */
 const toAmendment = ({
@@ -35,9 +35,9 @@ const toAmendment = ({
  * their Defra ID account.
  * @param {object} params
  * @param {object} params.requestToUse - the request to use session data
- * @param {object} params.address - the saved enter address answers, already checked against the signed-in relationship
- * @param {object} params.quote - the quote session data
- * @param {object} params.profile - the Defra ID profile from the auth credentials
+ * @param {RequestToUseAnswers['address'] & { fullName: string }} params.address - the saved enter address answers, already checked against the signed-in relationship
+ * @param {{ planningType?: string } | null} params.quote - the quote session data
+ * @param {{ name?: string, firstName?: string, lastName?: string }} params.profile - the Defra ID profile from the auth credentials
  * @returns {RequestToUseAnswers}
  */
 export function buildRequestToUseAnswers({
@@ -53,6 +53,6 @@ export function buildRequestToUseAnswers({
     developerFullName: isAgent ? fullName : getDisplayName(profile),
     address: addressLines,
     amendment: toAmendment(requestToUse),
-    quote: { planningType: quote.planningType }
+    quote: { planningType: quote?.planningType }
   }
 }
