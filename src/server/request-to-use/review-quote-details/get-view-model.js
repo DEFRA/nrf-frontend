@@ -5,6 +5,7 @@ import { routePath as changePlanningTypePath } from '../change/planning-type/rou
 import { routePath as changeConfirmHousingPath } from '../change/confirm-housing/route-path.js'
 import { routePath as changeUnitNumberPath } from '../change/unit-number/route-path.js'
 import { routePath as changeBoundaryTypePath } from '../change/boundary-type/route-path.js'
+import { getRequestEmailAddress } from '../helpers/request-email-address/index.js'
 
 /**
  * Change actions link to the change alias for that answer; rows without one
@@ -40,18 +41,6 @@ const boundaryAnswer = (data) => {
     visuallyHiddenText: 'red line boundary'
   }
 }
-
-/**
- * The email address the request is made under: the signed-in Defra ID
- * account's, or the quote's own until the user signs in. A signed-in profile
- * without an email leaves the row out rather than show the quote's.
- * @param {object} params
- * @param {import('../../common/helpers/get-signed-in-user.js').SignedInUser} [params.signedInUser] - undefined when signed out
- * @param {object} [params.quote] - the quote session data
- * @returns {string | undefined} the row value
- */
-const emailAddress = ({ signedInUser, quote }) =>
-  signedInUser ? signedInUser.email : quote?.email
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
@@ -109,7 +98,9 @@ export default function getViewModel({ session, signedInUser } = {}) {
     // No change action: the email address cannot be changed from this page.
     {
       key: { text: 'Email address' },
-      value: { text: emailAddress({ signedInUser, quote: session?.quote }) }
+      value: {
+        text: getRequestEmailAddress({ signedInUser, quote: session?.quote })
+      }
     }
   ].filter((row) => row.value.text != null)
 

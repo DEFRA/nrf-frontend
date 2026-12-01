@@ -7,6 +7,7 @@ import { originalCommittedOptions } from '../original-committed/options.js'
 import { defraAccountUserTypeOptions } from '../defra-account-user-type/options.js'
 import { changeAction } from '../helpers/change-action/index.js'
 import { addressAnswerHtml } from '../helpers/address-answer-html/index.js'
+import { getRequestEmailAddress } from '../helpers/request-email-address/index.js'
 import { getAddressForRelationship } from '../helpers/request-to-use-session/index.js'
 import { routePath as changeAcceptLevyPath } from '../change/accept-levy/route-path.js'
 import { routePath as changeVariationPath } from '../change/variation/route-path.js'
@@ -188,10 +189,10 @@ const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
  * The saved quote's own answers, read-only: changes go through the review
  * and amend page, linked below the list. Housing units only apply when the
  * development has housing. The email address is the one the request is made
- * under: the signed-in Defra ID account's, never the quote's.
+ * under, as getRequestEmailAddress gives it.
  * @param {object} params
  * @param {object} [params.quote] - the quote session data saved when the quote was created
- * @param {string} [params.emailAddress] - the signed-in user's email address
+ * @param {string | undefined} [params.emailAddress] - the email address the request is made under
  * @returns {Array<object>} summary list rows for the quote's development details
  */
 const developmentDetailsRows = ({ quote, emailAddress }) =>
@@ -251,7 +252,10 @@ export default function getViewModel({ session, signedInUser } = {}) {
     }),
     developmentDetailsRows: developmentDetailsRows({
       quote: session?.quote,
-      emailAddress: signedInUser?.email
+      emailAddress: getRequestEmailAddress({
+        signedInUser,
+        quote: session?.quote
+      })
     }),
     confirmInformationOptions,
     reviewQuotePath: reviewQuoteDetailsPath,
