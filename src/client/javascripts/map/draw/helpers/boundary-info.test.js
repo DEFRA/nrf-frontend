@@ -527,6 +527,48 @@ describe('wireBoundaryInfoPanel', () => {
     )
   })
 
+  it('logs the error and re-enables the save button when following the redirect fails', async () => {
+    mswServer.use(
+      http.post(CHECK_URL, () => HttpResponse.json({})),
+      http.post(SAVE_URL, () =>
+        HttpResponse.redirect('http://localhost:3000/quote/email', 303)
+      ),
+      http.get(
+        'http://localhost:3000/quote/email',
+        () => new HttpResponse(null)
+      )
+    )
+    const navigationError = new Error('Navigation blocked')
+    vi.stubGlobal('location', {
+      ...window.location,
+      assign: vi.fn(() => {
+        throw navigationError
+      })
+    })
+    const loggerErrorSpy = vi
+      .spyOn(logger, 'error')
+      .mockImplementation(() => {})
+
+    const interactiveMap = wireAndReady()
+    interactiveMap._emit('draw:created', { geometry: {} })
+    await vi.waitFor(() =>
+      expect(panelHidden('[data-boundary-action="save"]')).toBe(false)
+    )
+
+    const saveButton = document
+      .getElementById(PANEL_ROOT_ID)
+      .querySelector('[data-boundary-action="save"]')
+    saveButton.click()
+
+    await vi.waitFor(() =>
+      expect(loggerErrorSpy).toHaveBeenCalledWith(
+        navigationError,
+        'Failed to save the boundary and continue'
+      )
+    )
+    expect(saveButton.disabled).toBe(false)
+  })
+
   it('re-enables the save button when the save request does not redirect', async () => {
     mswServer.use(
       http.post(CHECK_URL, () => HttpResponse.json({})),

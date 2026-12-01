@@ -1,6 +1,6 @@
+import { addressAnswerHtml } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { changeAction } from '../helpers/change-action/index.js'
-import { addressAnswerHtml } from '../helpers/address-answer-html/index.js'
 import { getAddressForRelationship } from '../helpers/request-to-use-session/index.js'
 import { routePath as enterAddressPath } from '../enter-address/route-path.js'
 import { routePath as readThisPath } from '../read-this/route-path.js'

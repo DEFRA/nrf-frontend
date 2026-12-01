@@ -5,6 +5,7 @@ import {
   renderPanel,
   setSaveButtonDisabled
 } from './boundary-info-panel.js'
+import { logger } from '../../../logger/index.js'
 import { postJson } from './post-json.js'
 import { stopTileLoading } from './stop-tile-loading.js'
 import { ALL_LAYER_IDS } from '../../shared-helpers/datasets.js'
@@ -202,7 +203,12 @@ function onSaveClick(state, { saveAndContinueUrl, csrfToken }, clickEvent) {
     return
   }
 
-  submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state })
+  submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }).catch(
+    (error) => {
+      setSaveButtonDisabled(false)
+      logger.error(error, 'Failed to save the boundary and continue')
+    }
+  )
 }
 
 /**
