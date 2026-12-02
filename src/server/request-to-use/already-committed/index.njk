@@ -1,0 +1,23 @@
+{% extends "layouts/page.njk" %}
+
+{% block pageTitle %}{{ pageTitle }}{% endblock %}
+
+{% block beforeContent %}
+  {{ backLink({href: backLinkPath}) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds-from-desktop">
+
+    <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+
+    <p class="govuk-body">This NRL reference has already been used to commit to using the nature restoration levy.</p>
+
+    <p class="govuk-body">To request to use the nature restoration levy, you will need to use the NRL reference on the quote email you were sent.</p>
+
+    <p class="govuk-body">If you want to get another quote, you can <a href="{{ startPagePath }}" class="govuk-link">get a quote at any time</a>.</p>
+
+  </div>
+</div>
+{% endblock %}
