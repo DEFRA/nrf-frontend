@@ -12,3 +12,8 @@ export const mockUser = {
 // quote fixtures were created with the mock user's email, so signing in with
 // this one is the only way a test can tell the two apart
 export const defraIdAccountEmail = 'signed-in@example.com'
+
+// The mock user as a Defra ID profile that carries no email address
+export const mockUserWithoutEmail = Object.fromEntries(
+  Object.entries(mockUser).filter(([key]) => key !== 'email')
+)

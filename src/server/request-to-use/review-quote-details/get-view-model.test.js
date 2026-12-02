@@ -4,7 +4,8 @@ import { findSummaryListRow } from '../../../test-utils/find-summary-list-row.js
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import {
   defraIdAccountEmail,
-  mockUser
+  mockUser,
+  mockUserWithoutEmail
 } from '../../../test-utils/fixtures/mock-user.js'
 
 const completeQuote = reviewQuoteSession.quote
@@ -123,8 +124,7 @@ describe('Review and amend your quote details view model', () => {
   )
 
   it('omits the email address row when the signed-in user has no email address', () => {
-    const { email: _email, ...profileWithoutEmail } = mockUser
-    const view = viewFor(completeQuote, profileWithoutEmail)
+    const view = viewFor(completeQuote, mockUserWithoutEmail)
 
     expect(findSummaryListRow(view, rowKeys.email)).toBeUndefined()
     expect(view.rows.map((row) => row.key.text)).toEqual(

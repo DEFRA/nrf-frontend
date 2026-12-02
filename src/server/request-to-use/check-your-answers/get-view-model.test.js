@@ -359,10 +359,9 @@ describe('Check your answers view model', () => {
   })
 
   it('omits the email address row when the signed-in user has no email address', () => {
-    const { email: _email, ...accountWithoutEmail } = signedInUser
     const view = getViewModel({
       ...agentData,
-      signedInUser: accountWithoutEmail
+      signedInUser: { ...signedInUser, email: undefined }
     })
 
     expect(
