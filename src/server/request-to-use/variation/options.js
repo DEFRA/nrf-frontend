@@ -1,4 +1,1 @@
-export const variationOptions = [
-  { value: 'yes', text: 'Yes' },
-  { value: 'no', text: 'No' }
-]
+export { yesNoOptions as variationOptions } from '@defra/nrf-library'

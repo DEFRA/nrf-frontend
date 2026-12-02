@@ -1,4 +1,1 @@
-export const hasNrlReferenceOptions = [
-  { value: 'yes', text: 'Yes' },
-  { value: 'no', text: 'No' }
-]
+export { yesNoOptions as hasNrlReferenceOptions } from '@defra/nrf-library'

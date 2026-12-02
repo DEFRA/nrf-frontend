@@ -1,16 +1,13 @@
 import joi from 'joi'
+import { boundaryEntryTypeSchema } from '@defra/nrf-library'
 
 const errorMessage = 'Select how you would like to show your red line boundary'
 
-export default function () {
+export default function formValidation() {
   return joi.object({
-    boundaryEntryType: joi
-      .string()
-      .valid('draw', 'upload')
-      .required()
-      .messages({
-        'any.required': errorMessage,
-        'any.only': errorMessage
-      })
+    boundaryEntryType: boundaryEntryTypeSchema.messages({
+      'any.required': errorMessage,
+      'any.only': errorMessage
+    })
   })
 }
