@@ -7,7 +7,7 @@ import { routePath as enterNrlReferencePath } from '../server/request-to-use/ent
 /**
  * Prime a retrieve quote session with an NRL reference saved and no email
  * entered yet, by driving the real routes. Returns the session cookie.
- * @param {object} server
+ * @param {import('@hapi/hapi').Server} server
  * @returns {Promise<string>}
  */
 export async function withSavedNrlReferenceSession(server) {

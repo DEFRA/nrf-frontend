@@ -7,7 +7,7 @@ const fallbackHeading =
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the NRL reference has already been used for a previous commitment page
+ * @returns {{ pageTitle: string, pageHeading: string, backLinkPath: string, startPagePath: string }} view model for the NRL reference has already been used for a previous commitment page
  */
 export default function getViewModel({ session } = {}) {
   const reference = session?.retrieveQuote?.nrlReference
