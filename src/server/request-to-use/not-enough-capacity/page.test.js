@@ -1,39 +1,30 @@
 import { getByRole, getByText, queryByRole } from '@testing-library/dom'
-import { seedRequestToUseSessionWith } from '../../../test-utils/setup-seeded-request-to-use-server.js'
-import { setupTestServer } from '../../../test-utils/setup-test-server.js'
-import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { followBackLink } from '../../../test-utils/follow-back-link.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
+import { setupChangePlanningPageTest } from '../../../test-utils/setup-change-planning-page-test.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 
 const pagePath = '/request-to-use/not-enough-capacity'
 const startPagePath = '/manage/start-page'
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
 const reviewQuoteDetailsHeading = `Review and amend the quote details for ${fullQuote.reference}`
+const checkYourAnswersBackLinkPath =
+  '/request-to-use/check-your-answers?change=true'
+const checkYourAnswersHeading = 'Check your answers'
 const expectedHeading = 'Not enough capacity remaining'
 const habitatsRegulationsUrl =
   'https://www.gov.uk/guidance/habitats-regulations-assessments-protecting-a-european-site'
 
-setupMswServer()
-
 describe('Not enough capacity remaining page', () => {
-  const getServer = setupTestServer()
-  let sessionToSeed = null
+  const { getServer, signedInCookie, seedSession } =
+    setupChangePlanningPageTest()
 
-  beforeAll(() => {
-    seedRequestToUseSessionWith(getServer(), () => sessionToSeed)
-  })
-
-  beforeEach(() => {
-    sessionToSeed = { nrlReference: fullQuote.reference }
-  })
-
-  const load = async () =>
+  const load = async (requestUrl = pagePath) =>
     loadPage({
-      requestUrl: pagePath,
+      requestUrl,
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -91,6 +82,37 @@ describe('Not enough capacity remaining page', () => {
     )
   })
 
+  it('should send the Back link to the check your answers page when sent from there', async () => {
+    const document = await load(`${pagePath}?change=true`)
+
+    expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      checkYourAnswersBackLinkPath
+    )
+  })
+
+  it('should return to the check your answers page when the Back link is followed', async () => {
+    // That page renders only for a complete request; the amendment answer is
+    // the one answer the seeded session leaves out
+    seedSession({ variation: 'no' })
+    const cookie = await signedInCookie()
+
+    const backPath = await followBackLink({
+      requestUrl: `${pagePath}?change=true`,
+      server: getServer(),
+      cookie
+    })
+    const document = await loadPage({
+      requestUrl: backPath,
+      server: getServer(),
+      cookie
+    })
+
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      checkYourAnswersHeading
+    )
+  })
+
   it('should leave the Learn about capacity link going nowhere, in a new tab', async () => {
     const document = await load()
 
@@ -114,7 +136,7 @@ describe('Not enough capacity remaining page', () => {
   })
 
   it('should redirect to the start page without a valid session', async () => {
-    sessionToSeed = null
+    seedSession(null)
 
     const response = await getResponse({
       server: getServer(),

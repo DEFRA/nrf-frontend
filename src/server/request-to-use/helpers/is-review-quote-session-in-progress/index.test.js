@@ -45,7 +45,6 @@ const changeDeleteQuotePath = '/request-to-use/change/delete-quote'
 const changeDeleteQuoteDetailsPath =
   '/request-to-use/change/delete-quote-details'
 const notEnoughCapacityPath = '/request-to-use/not-enough-capacity'
-const changeNotEnoughCapacityPath = '/request-to-use/change/not-enough-capacity'
 
 describe('checkForValidReviewQuoteSession', () => {
   it('continues on the review quote details page when the session is valid', () => {
@@ -215,7 +214,6 @@ describe('checkForValidReviewQuoteSession', () => {
     changeDeleteQuotePath,
     changeDeleteQuoteDetailsPath,
     notEnoughCapacityPath,
-    changeNotEnoughCapacityPath,
     '/request-to-use/original-reference-not-matched',
     '/request-to-use/original-boundary-not-matched'
   ])('continues on %s when the session is valid', (path) => {
@@ -250,7 +248,6 @@ describe('checkForValidReviewQuoteSession', () => {
     changeDeleteQuotePath,
     changeDeleteQuoteDetailsPath,
     notEnoughCapacityPath,
-    changeNotEnoughCapacityPath,
     '/request-to-use/original-reference-not-matched',
     '/request-to-use/original-boundary-not-matched'
   ])('redirects %s to the start page when there is no session', (path) => {

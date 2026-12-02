@@ -15,7 +15,6 @@ const pagesThatLinkBackToCheckYourAnswers = [
   '/request-to-use/change/accept-levy',
   '/request-to-use/change/delete-quote-details',
   '/request-to-use/change/enter-address',
-  '/request-to-use/change/not-enough-capacity',
   '/request-to-use/change/original-committed',
   '/request-to-use/change/original-reference',
   '/request-to-use/change/variation'

@@ -11,7 +11,7 @@ export { routePath }
  *     tags:
  *       - RequestToUse
  *     summary: Not enough capacity remaining page
- *     description: Renders the dropout page shown when a request to use asks for more housing units than the Environmental Delivery Plan has capacity remaining
+ *     description: Renders the dropout page shown when a request to use asks for more housing units than the Environmental Delivery Plan has capacity remaining. The Back link returns to the review and amend page, or to the check your answers page when the request carries the change flag
  *     responses:
  *       200:
  *         description: HTML dropout page
