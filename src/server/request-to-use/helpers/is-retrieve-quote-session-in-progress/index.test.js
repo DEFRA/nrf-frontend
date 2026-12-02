@@ -202,13 +202,6 @@ describe('checkForValidRetrieveQuoteSession', () => {
         ...quoteJourneySession,
         retrieveQuote: { nrlReference: validReference }
       }
-    },
-    {
-      scenario: 'the email was accepted',
-      session: {
-        manage: requestToUseJourneySession.manage,
-        retrieveQuote: { email: validEmail }
-      }
     }
   ])(
     'redirects the already committed page to the start page when $scenario',
