@@ -19,11 +19,13 @@ import {
 
 const validReference = fullQuote.reference
 const validEmail = fullQuote.email.address
+const alreadyCommittedPath = '/request-to-use/already-committed'
 const guardedPaths = [
   haveNrlReferencePath,
   enterNrlReferencePath,
   enterEmailPath,
-  noNrlReferencePath
+  noNrlReferencePath,
+  alreadyCommittedPath
 ]
 
 describe('checkForValidRetrieveQuoteSession', () => {
@@ -86,7 +88,12 @@ describe('checkForValidRetrieveQuoteSession', () => {
     expect(h.redirect).toHaveBeenCalledWith(startPath)
   })
 
-  it.each([haveNrlReferencePath, enterNrlReferencePath, noNrlReferencePath])(
+  it.each([
+    haveNrlReferencePath,
+    enterNrlReferencePath,
+    noNrlReferencePath,
+    alreadyCommittedPath
+  ])(
     'redirects %s to the start page when only an email remains after it was accepted',
     (path) => {
       const h = createMockRedirectToolkit()
@@ -106,7 +113,7 @@ describe('checkForValidRetrieveQuoteSession', () => {
     }
   )
 
-  it.each([haveNrlReferencePath, enterNrlReferencePath])(
+  it.each([haveNrlReferencePath, enterNrlReferencePath, alreadyCommittedPath])(
     'continues on %s after a dropout, when the email sits alongside other answers',
     (path) => {
       const h = createMockRedirectToolkit()
@@ -174,6 +181,42 @@ describe('checkForValidRetrieveQuoteSession', () => {
 
       checkForValidRetrieveQuoteSession(
         createRetrieveQuoteRequest({ path: quoteNotMatchedPath, session }),
+        h
+      )
+
+      expect(h.redirect).toHaveBeenCalledWith(startPath)
+    }
+  )
+
+  it.each([
+    {
+      scenario: 'only the have an NRL reference answer is saved',
+      session: {
+        manage: requestToUseJourneySession.manage,
+        retrieveQuote: { hasNrlReference: 'yes' }
+      }
+    },
+    {
+      scenario: 'the quote journey was chosen',
+      session: {
+        ...quoteJourneySession,
+        retrieveQuote: { nrlReference: validReference }
+      }
+    },
+    {
+      scenario: 'the email was accepted',
+      session: {
+        manage: requestToUseJourneySession.manage,
+        retrieveQuote: { email: validEmail }
+      }
+    }
+  ])(
+    'redirects the already committed page to the start page when $scenario',
+    ({ session }) => {
+      const h = createMockRedirectToolkit()
+
+      checkForValidRetrieveQuoteSession(
+        createRetrieveQuoteRequest({ path: alreadyCommittedPath, session }),
         h
       )
 

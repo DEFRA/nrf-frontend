@@ -4,8 +4,6 @@ import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 
 const reference = fullQuote.reference
 const expectedHeading = `${reference} has already been used for a previous commitment`
-const fallbackHeading =
-  'This NRL reference has already been used for a previous commitment'
 const enterNrlReferencePath = '/request-to-use/enter-nrl-reference'
 const startPagePath = '/manage/start-page'
 
@@ -33,9 +31,10 @@ describe('already committed page view model', () => {
       scenario: 'the NRL reference is empty',
       input: { session: { retrieveQuote: { nrlReference: '' } } }
     }
-  ])('should use the fallback heading when $scenario', ({ input }) => {
-    expect(getViewModel(input).pageHeading).toBe(fallbackHeading)
-    expect(getViewModel(input).pageTitle).toContain(fallbackHeading)
+  ])('should throw when $scenario', ({ input }) => {
+    expect(() => getViewModel(input)).toThrow(
+      'No NRL reference in the retrieve quote session'
+    )
   })
 
   it('should link back to the enter NRL reference page and on to the start page', () => {

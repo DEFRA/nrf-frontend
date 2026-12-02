@@ -2,6 +2,7 @@ import { getByRole, getByLabelText, queryByRole } from '@testing-library/dom'
 import { config } from '../../../config/config.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
+import { getResponse } from '../../../test-utils/get-response.js'
 import { followBackLink } from '../../../test-utils/follow-back-link.js'
 import { withSavedNrlReferenceSession } from '../../../test-utils/with-saved-nrl-reference-session.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
@@ -11,8 +12,6 @@ const enterNrlReferencePath = '/request-to-use/enter-nrl-reference'
 const enterNrlReferenceHeading = 'Enter your NRL reference'
 const startPagePath = '/manage/start-page'
 const expectedHeading = `${fullQuote.reference} has already been used for a previous commitment`
-const fallbackHeading =
-  'This NRL reference has already been used for a previous commitment'
 const quoteLinkName = 'get a quote at any time'
 const paragraphs = [
   'This NRL reference has already been used to commit to using the nature restoration levy.',
@@ -35,12 +34,14 @@ describe('NRL reference has already been used for a previous commitment page', (
     expect(document.title).toMatch(new RegExp(`^${expectedHeading}`))
   })
 
-  it('should show a general heading when no NRL reference is saved', async () => {
-    const document = await load()
+  it('should redirect to the start page when no NRL reference is saved', async () => {
+    const response = await getResponse({
+      server: getServer(),
+      requestUrl: pagePath
+    })
 
-    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
-      new RegExp(`^${fallbackHeading}$`)
-    )
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe(startPagePath)
   })
 
   it.each(paragraphs)('should show the text "%s"', async (paragraph) => {

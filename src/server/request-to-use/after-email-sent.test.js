@@ -64,17 +64,15 @@ const unreachablePaths = [
   enterNrlReferencePath,
   enterEmailPath,
   noNrlReferencePath,
-  quoteNotMatchedPath
+  quoteNotMatchedPath,
+  '/request-to-use/already-committed'
 ]
 
 const reachablePaths = [
   startPath,
   emailConfirmationPath,
   `${enterNrlReferencePath}?nrlReference=${fullQuote.reference}`,
-  '/request-to-use/delete-quote-confirmation',
-  // Unguarded until the commitment check that redirects here adds it to the
-  // retrieve quote session guard.
-  '/request-to-use/already-committed'
+  '/request-to-use/delete-quote-confirmation'
 ]
 
 // Pages with their own session checks, outside the retrieve quote journey's
