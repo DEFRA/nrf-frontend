@@ -6,13 +6,20 @@ import { getDisplayName } from '../../../common/helpers/get-organisation-heading
  * @property {string} developerFullName
  * @property {{ addressLine1: string, addressLine2: string, townOrCity: string, county: string, postcode: string }} address
  * @property {{ isAmendment: boolean, isOriginalNrl?: boolean, originalNrlReference?: string }} amendment
- * @property {{ planningType: string }} quote
+ * @property {{ planningType: string | undefined }} quote undefined when the quote session has gone, which the backend rejects
+ */
+
+/**
+ * @typedef {object} AmendmentSessionAnswers
+ * @property {string} [variation]
+ * @property {string} [originalCommitted]
+ * @property {string} [originalNrlReference]
  */
 
 /**
  * Only the amendment answers that apply: the session can still hold answers
  * given before the user changed an earlier one, and the backend rejects those.
- * @param {{ variation?: string, originalCommitted?: string, originalNrlReference?: string }} requestToUse - the request to use session data
+ * @param {AmendmentSessionAnswers} requestToUse - the request to use session data
  * @returns {RequestToUseAnswers['amendment']}
  */
 const toAmendment = ({
@@ -34,7 +41,7 @@ const toAmendment = ({
  * ID profile. An agent types the developer's name; everyone else's comes from
  * their Defra ID account.
  * @param {object} params
- * @param {object} params.requestToUse - the request to use session data
+ * @param {AmendmentSessionAnswers & { signin?: { actualUserType?: string } }} params.requestToUse - the request to use session data
  * @param {RequestToUseAnswers['address'] & { fullName: string }} params.address - the saved enter address answers, already checked against the signed-in relationship
  * @param {{ planningType?: string } | null} params.quote - the quote session data
  * @param {{ name?: string, firstName?: string, lastName?: string }} params.profile - the Defra ID profile from the auth credentials
