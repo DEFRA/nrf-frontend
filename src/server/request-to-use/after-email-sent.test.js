@@ -116,7 +116,9 @@ const pathsWithOwnSessionChecks = [
   '/request-to-use/check-your-answers',
   '/request-to-use/confirmation',
   '/request-to-use/original-reference-not-matched',
-  '/request-to-use/original-boundary-not-matched'
+  '/request-to-use/original-boundary-not-matched',
+  '/request-to-use/not-enough-capacity',
+  '/request-to-use/change/not-enough-capacity'
 ]
 
 describe('After the retrieve quote email is sent', () => {

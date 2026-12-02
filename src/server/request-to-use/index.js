@@ -41,10 +41,12 @@ import routesChangeOriginalReferenceNotMatched from './change/original-reference
 import routesChangeOriginalBoundaryNotMatched from './change/original-boundary-not-matched/routes.js'
 import routesChangeDeleteQuote from './change/delete-quote/routes.js'
 import routesChangeDeleteQuoteDetails from './change/delete-quote-details/routes.js'
+import routesChangeNotEnoughCapacity from './change/not-enough-capacity/routes.js'
 import routesRetrieveQuote from './retrieve-quote/routes.js'
 import routesLinkExpired from './link-expired/routes.js'
 import routesOriginalReferenceNotMatched from './original-reference-not-matched/routes.js'
 import routesOriginalBoundaryNotMatched from './original-boundary-not-matched/routes.js'
+import routesNotEnoughCapacity from './not-enough-capacity/routes.js'
 import { checkForValidRetrieveQuoteSession } from './helpers/is-retrieve-quote-session-in-progress/index.js'
 import { checkForValidReviewQuoteSession } from './helpers/is-review-quote-session-in-progress/index.js'
 
@@ -103,10 +105,12 @@ export const requestToUse = {
         ...routesChangeOriginalBoundaryNotMatched,
         ...routesChangeDeleteQuote,
         ...routesChangeDeleteQuoteDetails,
+        ...routesChangeNotEnoughCapacity,
         ...routesRetrieveQuote,
         ...routesLinkExpired,
         ...routesOriginalReferenceNotMatched,
-        ...routesOriginalBoundaryNotMatched
+        ...routesOriginalBoundaryNotMatched,
+        ...routesNotEnoughCapacity
       ])
     }
   }
