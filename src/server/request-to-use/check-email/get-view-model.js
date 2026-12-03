@@ -5,7 +5,7 @@ export const pageHeading = 'You have updated your email address'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the check email page
+ * @returns {{ pageTitle: string, pageHeading: string, checkEmailOptions: { value: string, text: string }[], formData: { checkEmail: string | undefined } }} view model for the check email page
  */
 export default function getViewModel({ session, signedInUser } = {}) {
   return {

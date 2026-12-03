@@ -1,9 +1,10 @@
 import { getByRole, getByText, queryByRole } from '@testing-library/dom'
 import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-test-server.js'
 import { seedRequestToUseSessionWith } from '../../../test-utils/setup-seeded-request-to-use-server.js'
-import { getResponse } from '../../../test-utils/get-response.js'
+import { getResponseAndCookie } from '../../../test-utils/get-response-and-cookie.js'
+import { followGetRedirect } from '../../../test-utils/follow-get-redirect.js'
+import { followSignOut } from '../../../test-utils/follow-sign-out.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
-import { mergeCookies } from '../../../test-utils/merge-cookies.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
@@ -16,10 +17,12 @@ import {
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
 import {
   defraIdAccountEmail,
+  mockUser,
   mockUserWithoutEmail
 } from '../../../test-utils/fixtures/mock-user.js'
 import { otherEmailEmployeeClaims } from '../../../test-utils/fixtures/defra-id-org-claims.js'
 import { acceptedRequest } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
+import { reviewDetailsAddress } from '../../../test-utils/fixtures/review-details-personas.js'
 import { savedQuote } from '../../../test-utils/fixtures/saved-quote.js'
 import { magicLinkToken } from '../../../test-utils/fixtures/magic-link-token.js'
 
@@ -30,6 +33,7 @@ const hintText =
 const errorMessage = 'Select if you want to continue with this email address'
 const continueLabel = `Continue with ${defraIdAccountEmail}`
 const signInAgainLabel = 'Sign in again with a different email address'
+const continueAnswer = 'continue'
 const enterAddressPath = '/request-to-use/enter-address'
 const enterAddressHeading = 'What is the address for CDP Child Org 1?'
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
@@ -39,7 +43,6 @@ const defraAccountUserTypePath = '/request-to-use/defra-account-user-type'
 const signInPath = '/auth/sign-in'
 const signInAgainPath = '/auth/sign-in-again'
 const signOutPath = '/auth/sign-out'
-const signedOutPath = '/login/signed-out'
 const startPath = '/manage/start-page'
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 
@@ -58,7 +61,7 @@ afterEach(() => {
 
 // Signs in over a complete quote session, with the answers the journey has
 // saved by the time the enter address page is reached
-const signInWithQuoteSession = async ({ claims } = {}) => {
+const signInWithQuoteSession = async (claims = otherEmailEmployeeClaims) => {
   seededSession = acceptedRequest
   const { cookie } = await signIn({
     claims,
@@ -67,18 +70,8 @@ const signInWithQuoteSession = async ({ claims } = {}) => {
   return cookie
 }
 
-// A GET that keeps the latest session cookie, for a chain of redirects
-const get = async (requestUrl, cookie) => {
-  const response = await getResponse({
-    server: getServer(),
-    requestUrl,
-    cookie
-  })
-  return {
-    response,
-    cookie: mergeCookies(cookie, response.headers['set-cookie'])
-  }
-}
+const get = (requestUrl, cookie) =>
+  getResponseAndCookie({ server: getServer(), requestUrl, cookie })
 
 // Answers the review and amendment questions an already signed-in user meets
 // after the magic link, up to the first page that needs their signed-in details
@@ -87,8 +80,11 @@ const reachEnterAddressStep = async (cookie) => {
   mockReadQuote(mswServer, savedQuote)
   mockRecalculateLevy(mswServer)
 
-  const link = await get(magicLink, cookie)
-  let current = link.cookie
+  let current = await followGetRedirect({
+    server: getServer(),
+    url: magicLink,
+    cookie
+  })
   for (const [requestUrl, formData] of [
     [reviewQuoteDetailsPath, {}],
     [acceptLevyPath, { acceptLevy: 'yes' }],
@@ -122,16 +118,13 @@ const signOutToSignInAgain = async (cookie) => {
   expect(again.response.statusCode).toBe(302)
   expect(again.response.headers.location).toBe(signOutPath)
 
-  const signedOut = await get(signOutPath, again.cookie)
+  const { signedOut, endSessionUrl, callback } = await followSignOut({
+    server: getServer(),
+    cookie: again.cookie
+  })
   expect(signedOut.response.statusCode).toBe(302)
-  const endSessionUrl = new URL(signedOut.response.headers.location)
   expect(endSessionUrl.searchParams.get('post_logout_redirect_uri')).toMatch(
     /\/login\/signed-out$/
-  )
-
-  const callback = await get(
-    `${signedOutPath}?state=${endSessionUrl.searchParams.get('state')}`,
-    signedOut.cookie
   )
   expect(callback.response.statusCode).toBe(302)
   expect(callback.response.headers.location).toBe(signInPath)
@@ -151,7 +144,7 @@ describe('You have updated your email address page', () => {
     const challenge = await submitForm({
       requestUrl: pagePath,
       server: getServer(),
-      formData: { checkEmail: 'continue' }
+      formData: { checkEmail: continueAnswer }
     })
 
     expect(challenge.response.statusCode).toBe(303)
@@ -181,7 +174,7 @@ describe('You have updated your email address page', () => {
     const document = await loadPage({
       requestUrl: pagePath,
       server: getServer(),
-      cookie: await signInWithQuoteSession({ claims: otherEmailEmployeeClaims })
+      cookie: await signInWithQuoteSession()
     })
 
     expect(document.title).toMatch(/^You have updated your email address - /)
@@ -207,7 +200,7 @@ describe('You have updated your email address page', () => {
     const document = await loadPage({
       requestUrl: pagePath,
       server: getServer(),
-      cookie: await signInWithQuoteSession({ claims: otherEmailEmployeeClaims })
+      cookie: await signInWithQuoteSession()
     })
 
     expect(
@@ -222,7 +215,7 @@ describe('You have updated your email address page', () => {
     const document = await loadPage({
       requestUrl: pagePath,
       server: getServer(),
-      cookie: await signInWithQuoteSession({ claims: otherEmailEmployeeClaims })
+      cookie: await signInWithQuoteSession()
     })
 
     expect(
@@ -231,9 +224,7 @@ describe('You have updated your email address page', () => {
   })
 
   it('should hold the enter address page until the user continues, then let it open', async () => {
-    const cookie = await signInWithQuoteSession({
-      claims: otherEmailEmployeeClaims
-    })
+    const cookie = await signInWithQuoteSession()
 
     const held = await get(enterAddressPath, cookie)
     expect(held.response.statusCode).toBe(302)
@@ -242,7 +233,7 @@ describe('You have updated your email address page', () => {
     const { response, cookie: continued } = await submitForm({
       requestUrl: pagePath,
       server: getServer(),
-      formData: { checkEmail: 'continue' },
+      formData: { checkEmail: continueAnswer },
       cookie
     })
     expect(response.statusCode).toBe(303)
@@ -262,13 +253,8 @@ describe('You have updated your email address page', () => {
     const { response } = await submitForm({
       requestUrl: enterAddressPath,
       server: getServer(),
-      formData: {
-        formVariant: 'employee',
-        addressLine1: '1 Development Road',
-        townOrCity: 'Development',
-        postcode: 'DV1 6RP'
-      },
-      cookie: await signInWithQuoteSession({ claims: otherEmailEmployeeClaims })
+      formData: { formVariant: 'employee', ...reviewDetailsAddress },
+      cookie: await signInWithQuoteSession()
     })
 
     expect(response.statusCode).toBe(303)
@@ -279,8 +265,8 @@ describe('You have updated your email address page', () => {
     const { cookie } = await submitForm({
       requestUrl: pagePath,
       server: getServer(),
-      formData: { checkEmail: 'continue' },
-      cookie: await signInWithQuoteSession({ claims: otherEmailEmployeeClaims })
+      formData: { checkEmail: continueAnswer },
+      cookie: await signInWithQuoteSession()
     })
 
     const document = await loadPage({
@@ -303,13 +289,14 @@ describe('You have updated your email address page', () => {
     },
     {
       scenario: 'goes straight on when the new email address matches the quote',
+      claims: mockUser,
       asked: false
     }
   ])(
     'should sign out and sign in again, then $scenario',
     async ({ claims, asked }) => {
       const backAtSignIn = await signOutToSignInAgain(
-        await signInWithQuoteSession({ claims: otherEmailEmployeeClaims })
+        await signInWithQuoteSession()
       )
 
       const { response, cookie } = await signIn({
@@ -349,9 +336,7 @@ describe('You have updated your email address page', () => {
         requestUrl: pagePath,
         server: getServer(),
         formData,
-        cookie: await signInWithQuoteSession({
-          claims: otherEmailEmployeeClaims
-        })
+        cookie: await signInWithQuoteSession()
       })
 
       expect(response.statusCode).toBe(303)
@@ -375,7 +360,7 @@ describe('You have updated your email address page', () => {
   it.each([
     {
       scenario: 'the email address matches the quote email',
-      claims: undefined
+      claims: mockUser
     },
     {
       scenario: 'the account has no email address',
@@ -384,7 +369,7 @@ describe('You have updated your email address page', () => {
   ])(
     'should go on to the enter address page when $scenario',
     async ({ claims }) => {
-      const cookie = await signInWithQuoteSession({ claims })
+      const cookie = await signInWithQuoteSession(claims)
 
       const { response } = await get(pagePath, cookie)
       expect(response.statusCode).toBe(302)
@@ -393,7 +378,7 @@ describe('You have updated your email address page', () => {
       const submitted = await submitForm({
         requestUrl: pagePath,
         server: getServer(),
-        formData: { checkEmail: 'continue' },
+        formData: { checkEmail: continueAnswer },
         cookie
       })
       expect(submitted.response.statusCode).toBe(303)
@@ -409,6 +394,7 @@ describe('You have updated your email address page', () => {
     },
     {
       scenario: 'goes straight to enter address when the email address matches',
+      claims: mockUser,
       asked: false
     }
   ])(
@@ -450,7 +436,7 @@ describe('You have updated your email address page', () => {
     const { response, cookie: continued } = await submitForm({
       requestUrl: pagePath,
       server: getServer(),
-      formData: { checkEmail: 'continue' },
+      formData: { checkEmail: continueAnswer },
       cookie: walked
     })
     expect(response.statusCode).toBe(303)

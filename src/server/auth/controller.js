@@ -299,6 +299,8 @@ export const signOutController = {
         error,
         'Failed to build Defra ID sign-out URL; signed out locally only'
       )
+      // The signed-out callback that acts on a sign in again never comes
+      request.yar.clear(SIGN_IN_AGAIN_SESSION_KEY)
       return h.redirect(startPath)
     }
   },

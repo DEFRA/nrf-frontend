@@ -8,7 +8,7 @@ import { routePath as checkEmailPath } from '../check-email/route-path.js'
  * request has already been sent to sign in by the route's auth.
  * @param {import('@hapi/hapi').Request} request
  * @param {import('@hapi/hapi').ResponseToolkit} h
- * @returns {symbol | import('@hapi/hapi').ResponseObject} continue, or a redirect to the check email page that takes over the request
+ * @returns {import('@hapi/hapi').Lifecycle.ReturnValue} continue, or a redirect to the check email page that takes over the request
  */
 export function redirectWhenEmailDiffers(request, h) {
   if (!mustCheckEmail(request)) {

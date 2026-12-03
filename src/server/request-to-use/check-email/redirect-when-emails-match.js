@@ -7,7 +7,7 @@ import { routePath as enterAddressPath } from '../enter-address/route-path.js'
  * address differs from the quote's, so anyone else is sent on to enter address.
  * @param {import('@hapi/hapi').Request} request
  * @param {import('@hapi/hapi').ResponseToolkit} h
- * @returns {symbol | import('@hapi/hapi').ResponseObject} continue, or a redirect to enter address that takes over the request
+ * @returns {import('@hapi/hapi').Lifecycle.ReturnValue} continue, or a redirect to enter address that takes over the request
  */
 export function redirectWhenEmailsMatch(request, h) {
   if (mustShowCheckEmail(request)) {

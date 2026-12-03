@@ -536,6 +536,8 @@ describe('Auth Controllers', () => {
       // Local sign-out still completes
       expect(mockSessionCache.drop).toHaveBeenCalledWith('test-session-id')
       expect(clearAccountAnswers).toHaveBeenCalledWith(request)
+      // No Defra ID callback follows, so a sign in again is not left pending
+      expect(request.yar.clear).toHaveBeenCalledWith('signInAgain')
       expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     })
   })
