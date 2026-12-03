@@ -5,14 +5,18 @@ import getViewModel from './get-view-model.js'
 import { routePath as enterNrlReferencePath } from '../enter-nrl-reference/route-path.js'
 import { routePath as emailConfirmationPath } from '../email-confirmation/route-path.js'
 import { routePath as quoteNotMatchedPath } from '../quote-not-matched/route-path.js'
-import { routePath as haveNrlReferencePath } from '../have-nrl-reference/route-path.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-retrieve-quote-session.js'
+import { withSavedNrlReferenceSession } from '../../../test-utils/with-saved-nrl-reference-session.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
-import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import {
+  fullQuote,
+  committedQuote
+} from '../../../test-utils/fixtures/quote.js'
+import { followBackLink } from '../../../test-utils/follow-back-link.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
@@ -27,6 +31,7 @@ const formatMessage =
   'Enter an email address in the correct format, like name@example.com'
 const validEmail = fullQuote.email.address
 const otherEmail = 'other@example.com'
+const alreadyCommittedPath = '/request-to-use/already-committed'
 
 const mswServer = setupMswServer()
 
@@ -35,20 +40,7 @@ describe('Enter your email address page', () => {
   let sessionCookie
 
   beforeEach(async () => {
-    const cookie = await withValidRetrieveQuoteSession(getServer())
-    const { cookie: haveReferenceCookie } = await submitForm({
-      requestUrl: haveNrlReferencePath,
-      server: getServer(),
-      formData: { hasNrlReference: 'yes' },
-      cookie
-    })
-    const { cookie: referenceCookie } = await submitForm({
-      requestUrl: enterNrlReferencePath,
-      server: getServer(),
-      formData: { nrlReference: fullQuote.reference },
-      cookie: haveReferenceCookie
-    })
-    sessionCookie = referenceCookie
+    sessionCookie = await withSavedNrlReferenceSession(getServer())
     mockEmailQuoteLink(mswServer)
   })
 
@@ -145,6 +137,43 @@ describe('Enter your email address page', () => {
       ).toHaveValue(fullQuote.reference)
     }
   )
+
+  it('should go to the already committed page when the quote is committed, then back to the entered NRL reference', async () => {
+    mockEmailQuoteLink(mswServer, committedQuote)
+    const { response, cookie } = await submitForm({
+      requestUrl: routePath,
+      server: getServer(),
+      formData: { email: validEmail },
+      cookie: sessionCookie
+    })
+    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.headers.location).toBe(alreadyCommittedPath)
+
+    const alreadyCommittedDocument = await loadPage({
+      requestUrl: alreadyCommittedPath,
+      server: getServer(),
+      cookie
+    })
+    expect(
+      getByRole(alreadyCommittedDocument, 'heading', { level: 1 })
+    ).toHaveTextContent(
+      `${committedQuote.reference} has already been used for a previous commitment`
+    )
+
+    const backLinkPath = await followBackLink({
+      requestUrl: alreadyCommittedPath,
+      server: getServer(),
+      cookie
+    })
+    const enterNrlReferenceDocument = await loadPage({
+      requestUrl: backLinkPath,
+      server: getServer(),
+      cookie
+    })
+    expect(
+      getByLabelText(enterNrlReferenceDocument, 'Enter your NRL reference')
+    ).toHaveValue(committedQuote.reference)
+  })
 
   it('should show the submitted email when returning from the quote not matched page', async () => {
     const { cookie } = await submitForm({

@@ -43,7 +43,7 @@ export { routePath }
  *                 example: name@example.com
  *     responses:
  *       303:
- *         description: Redirect to the email confirmation page when a quote matches the NRL reference and email, to the quote not matched page when none does, or back to the form on validation failure
+ *         description: Redirect to the email confirmation page when a quote matches the NRL reference and email, to the already committed page when the matched quote has already been committed, to the quote not matched page when none matches, or back to the form on validation failure
  */
 export default [
   {

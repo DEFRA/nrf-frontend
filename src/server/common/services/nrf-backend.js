@@ -39,10 +39,18 @@ export const getQuoteFromBackend = async ({ reference }) =>
   getRequestFromBackend({ endpointPath: `/quotes/${reference}` })
 
 /**
+ * @typedef {object} EmailQuoteLinkResult
+ * @property {boolean} matched - a quote exists for the NRL reference and email
+ * @property {boolean} committed - the matched quote has already been committed
+ */
+
+/**
  * Asks the backend to email a magic link for the quote with this NRL reference
- * and email address. The backend sends nothing unless both match.
+ * and email address. The backend sends nothing unless both match, nor when the
+ * matched quote has already been committed.
  * @param {{ nrlReference: string, email: string }} params
- * @returns {Promise<boolean>} whether a quote matched, so a link was sent
+ * @returns {Promise<EmailQuoteLinkResult>} a link was sent only when a quote
+ * matched and is not committed
  */
 export const requestEmailQuoteLinkFromBackend = async ({
   nrlReference,
@@ -52,7 +60,7 @@ export const requestEmailQuoteLinkFromBackend = async ({
     endpointPath: '/quotes/email-quote-link',
     payload: { reference: nrlReference, email }
   })
-  return payload.matched
+  return { matched: payload.matched, committed: payload.committed }
 }
 
 /**
