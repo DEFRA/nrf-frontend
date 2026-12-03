@@ -5,11 +5,13 @@ import {
   signOutOidcController
 } from './controller.js'
 import { changeOrganisationController } from './change-organisation.js'
+import { signInAgainController } from './sign-in-again.js'
 import {
   CHANGE_ORGANISATION_PATH,
   RETURN_PATH,
   AUTH_SIGN_IN_PATH,
   AUTH_SIGN_OUT_PATH,
+  SIGN_IN_AGAIN_PATH,
   SIGNED_OUT_PATH
 } from './auth-urls.js'
 
@@ -45,6 +47,21 @@ import {
  *     responses:
  *       302:
  *         description: Redirect to sign-in
+ * /auth/sign-in-again:
+ *   get:
+ *     tags:
+ *       - Auth
+ *     summary: Sign in again
+ *     description: Remembers the page to return to, then signs the user out. The sign-out callback then sends them to sign in instead of the start page.
+ *     parameters:
+ *       - in: query
+ *         name: redirectTo
+ *         schema:
+ *           type: string
+ *         description: Relative path to return to after the user signs in again. Anything else returns the user to the start page.
+ *     responses:
+ *       302:
+ *         description: Redirect to sign-out, or to the start page when the user is not signed in
  * /login/return:
  *   get:
  *     tags:
@@ -104,7 +121,7 @@ import {
  *         description: Base64url-encoded state parameter
  *     responses:
  *       303:
- *         description: Redirect to home page
+ *         description: Redirect to home page, or to sign-in when the user asked to sign in again
  */
 export const auth = {
   plugin: {
@@ -120,6 +137,11 @@ export const auth = {
           method: 'GET',
           path: CHANGE_ORGANISATION_PATH,
           ...changeOrganisationController
+        },
+        {
+          method: 'GET',
+          path: SIGN_IN_AGAIN_PATH,
+          ...signInAgainController
         },
         {
           method: 'GET',

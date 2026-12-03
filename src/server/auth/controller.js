@@ -11,6 +11,7 @@ import {
   RETURN_PATH,
   SIGNED_OUT_PATH
 } from './auth-urls.js'
+import { SIGN_IN_AGAIN_SESSION_KEY } from './sign-in-again.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { buildFrontendUrl } from '../common/helpers/build-frontend-url.js'
 import { routePath as startPath } from '../manage/start-page/route-path.js'
@@ -332,7 +333,13 @@ export const signOutOidcController = {
     }
 
     logger.info('Sign-out callback completed')
-    return h.redirect(startPath)
+
+    // A sign in asked for again comes straight back to sign in, which returns
+    // the user to the page it named
+    const signInAgain = request.yar.get(SIGN_IN_AGAIN_SESSION_KEY) === true
+    request.yar.clear(SIGN_IN_AGAIN_SESSION_KEY)
+
+    return h.redirect(signInAgain ? AUTH_SIGN_IN_PATH : startPath)
   },
   options: {
     auth: false // No authentication required for logout callback

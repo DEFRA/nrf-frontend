@@ -5,6 +5,7 @@ import getViewModel from './get-view-model.js'
 import formValidation from './form-validation.js'
 import getNextPage from './get-next-page.js'
 import { redirectWhenFormVariantMismatch } from './redirect-when-form-variant-mismatch.js'
+import { redirectWhenEmailDiffers } from './redirect-when-email-differs.js'
 import { routeId, routePath } from './route-path.js'
 
 export { routePath }
@@ -22,7 +23,7 @@ const postController = createPostController({
  *     tags:
  *       - RequestToUse
  *     summary: Enter address page
- *     description: Renders the Enter address page in one of three variants (developer details, individual address or organisation address) chosen by the user's account context. The user must be signed in with Defra ID.
+ *     description: Renders the Enter address page in one of three variants (developer details, individual address or organisation address) chosen by the user's account context. The user must be signed in with Defra ID. A signed-in user whose Defra ID email address differs from the quote's is first sent to the check email page, until they choose to continue with it.
  *     responses:
  *       200:
  *         description: HTML page
@@ -31,7 +32,7 @@ const postController = createPostController({
  *             schema:
  *               type: string
  *       302:
- *         description: Redirect to Defra ID sign-in if not authenticated
+ *         description: Redirect to Defra ID sign-in if not authenticated, or to the check email page when the signed-in email address differs from the quote's
  *   post:
  *     tags:
  *       - RequestToUse
@@ -69,13 +70,14 @@ const postController = createPostController({
  *                 type: string
  *     responses:
  *       303:
- *         description: Redirect to the review details page, or back to the form on validation failure or a stale or tampered variant field
+ *         description: Redirect to the review details page, to the check email page when the signed-in email address differs from the quote's, or back to the form on validation failure or a stale or tampered variant field
  */
 export default [
   {
     method: 'GET',
     path: routePath,
     rules: { requireAuth: true },
+    options: { pre: [{ method: redirectWhenEmailDiffers }] },
     ...requestToUseController({
       routeId,
       getViewModel
@@ -87,7 +89,10 @@ export default [
     rules: { requireAuth: true },
     options: {
       ...postController.options,
-      pre: [{ method: redirectWhenFormVariantMismatch }]
+      pre: [
+        { method: redirectWhenEmailDiffers },
+        { method: redirectWhenFormVariantMismatch }
+      ]
     },
     handler: postController.handler
   }

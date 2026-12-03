@@ -8,6 +8,7 @@ import originalReferenceValidation from '../../original-reference/form-validatio
 import defraAccountUserTypeValidation from '../../defra-account-user-type/form-validation.js'
 import variationValidation from '../../variation/form-validation.js'
 import originalCommittedValidation from '../../original-committed/form-validation.js'
+import checkEmailValidation from '../../check-email/form-validation.js'
 import { getEnterAddressVariant } from '../get-enter-address-variant/index.js'
 
 const nrlReference = enterNrlReferenceValidation().extract('nrlReference')
@@ -83,9 +84,12 @@ const relationshipId = joi.string().max(maxTextLength).optional()
 
 // intendedUserType is the user's answer before signing in, kept as a record
 // only. actualUserType, organisation and relationshipId come from the Defra ID
-// account the user signed in with and are cleared when they switch account.
+// account the user signed in with and are cleared when they switch account. So
+// is checkEmail: it says the user chose to continue with that account's email
+// address, which says nothing about the next account's.
 const signin = joi.object({
   intendedUserType: intendedUserType.optional(),
+  checkEmail: checkEmailValidation().extract('checkEmail').optional(),
   actualUserType,
   organisation,
   relationshipId

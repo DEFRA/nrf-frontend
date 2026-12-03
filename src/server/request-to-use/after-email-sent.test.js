@@ -89,6 +89,7 @@ const pathsWithOwnSessionChecks = [
   '/request-to-use/defra-account-individual',
   '/request-to-use/defra-account-organisation',
   '/request-to-use/defra-account-agent',
+  '/request-to-use/check-email',
   changePlanningTypePath,
   changeConfirmHousingPath,
   changeUnitNumberPath,

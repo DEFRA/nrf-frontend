@@ -7,8 +7,10 @@ import { mockUser } from './fixtures/mock-user.js'
 const SIGNING_SECRET = 'test-signing-secret-not-for-production'
 
 /**
- * MSW handlers that let a test server complete a Defra ID sign-in: the OIDC
- * well-known document and the token endpoint.
+ * MSW handlers that let a test server complete a Defra ID sign-in and sign-out:
+ * the OIDC well-known document and the token endpoint. The end session
+ * endpoint is listed but never called: a test drives the redirect back to the
+ * service itself, as the browser would after Defra ID signs out.
  * @param {Object} [options]
  * @param {() => object} [options.getClaims] - Returns the claims the token endpoint issues, read on each request so tests can override them
  * @returns {import('msw').RequestHandler[]}
@@ -26,7 +28,8 @@ export function defraIdSignInHandlers({ getClaims = () => mockUser } = {}) {
       HttpResponse.json({
         issuer: defraIdBaseUrl,
         authorization_endpoint: `${defraIdBaseUrl}/authorize`,
-        token_endpoint: tokenUrl
+        token_endpoint: tokenUrl,
+        end_session_endpoint: `${defraIdBaseUrl}/logout`
       })
     ),
     http.post(tokenUrl, () => {
