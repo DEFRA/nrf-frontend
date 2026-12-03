@@ -50,3 +50,9 @@ export const fullQuote = {
     }
   ]
 }
+
+/** A quote that has already been committed to, so it cannot be retrieved. */
+export const committedQuote = {
+  ...fullQuote,
+  commitmentCertificateCreatedAt: '2026-01-15T10:00:00.000Z'
+}

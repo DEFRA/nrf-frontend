@@ -4,7 +4,10 @@ import { createSessionRequest } from '../../../test-utils/create-session-request
 import { createMockRedirectToolkit } from '../../../test-utils/create-mock-redirect-toolkit.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockEmailQuoteLink } from '../../../test-utils/mock-get-quote.js'
-import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import {
+  fullQuote,
+  committedQuote
+} from '../../../test-utils/fixtures/quote.js'
 import { quoteUploadSession } from '../../../test-utils/fixtures/upload-session.js'
 
 const nrlReference = fullQuote.reference
@@ -64,21 +67,36 @@ describe('enterEmailPostController', () => {
     })
   })
 
-  it('should keep every journey key when no quote matches', async () => {
-    const request = buildRequest()
-
-    await submitEmail({ request, email: otherEmail })
-
-    const keptKeys = clearedKeys.filter((key) => key !== 'retrieveQuote')
-    for (const key of keptKeys) {
-      expect(request.yar.get(key), `${key} should be kept`).toEqual(
-        seededSession[key]
-      )
-    }
-    expect(request.yar.get('manage')).toEqual(manage)
-    expect(request.yar.get('retrieveQuote')).toEqual({
-      ...retrieveQuoteAnswers,
+  it.each([
+    {
+      scenario: 'no quote matches',
+      arrange: () => undefined,
       email: otherEmail
-    })
-  })
+    },
+    {
+      scenario: 'the matched quote is committed',
+      arrange: () => mockEmailQuoteLink(mswServer, committedQuote),
+      email: matchingEmail
+    }
+  ])(
+    'should keep every journey key when $scenario',
+    async ({ arrange, email }) => {
+      arrange()
+      const request = buildRequest()
+
+      await submitEmail({ request, email })
+
+      const keptKeys = clearedKeys.filter((key) => key !== 'retrieveQuote')
+      for (const key of keptKeys) {
+        expect(request.yar.get(key), `${key} should be kept`).toEqual(
+          seededSession[key]
+        )
+      }
+      expect(request.yar.get('manage')).toEqual(manage)
+      expect(request.yar.get('retrieveQuote')).toEqual({
+        ...retrieveQuoteAnswers,
+        email
+      })
+    }
+  )
 })

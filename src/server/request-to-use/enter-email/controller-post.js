@@ -13,12 +13,14 @@ export const enterEmailPostController = {
     }
 
     const { email } = request.payload
-    const quoteMatched = await requestEmailQuoteLinkFromBackend({
+    const result = await requestEmailQuoteLinkFromBackend({
       nrlReference,
       email
     })
 
-    if (quoteMatched) {
+    // A committed quote keeps the journey answers: the already committed page
+    // shows the NRL reference and links back to the page that entered it.
+    if (result.matched && !result.committed) {
       clearJourneySessions(request)
     }
 
@@ -27,8 +29,6 @@ export const enterEmailPostController = {
     // on the email page from the dropout page's back link.
     retrieveQuoteSession.save(request, { email })
 
-    return h
-      .redirect(getNextPage(quoteMatched))
-      .code(statusCodes.redirectAfterPost)
+    return h.redirect(getNextPage(result)).code(statusCodes.redirectAfterPost)
   }
 }
