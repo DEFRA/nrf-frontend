@@ -170,20 +170,25 @@ export const deleteRequestToBackend = async ({ endpointPath }) => {
 /**
  * Records that the commitment certificate has been created for the quote,
  * with the levy calculation the user accepted, which the backend adds to the
- * quote's calculation history. The backend rejects a repeat call, and whatever
- * went wrong upstream the user sees the 500 error page, so every failure is
- * wrapped as an internal error.
- * @param {{ reference: string, levy: object }} params levy is the impact assessor's recalculation, as saved in the request to use session
+ * quote's calculation history, and the request to use answers, which it saves
+ * on the quote. The backend rejects a repeat call, and whatever went wrong
+ * upstream the user sees the 500 error page, so every failure is wrapped as an
+ * internal error.
+ * @param {object} params
+ * @param {string} params.reference
+ * @param {import('./nrf-impact-assessor.js').LevyCalculation} params.levy the impact assessor's recalculation, as saved in the request to use session
+ * @param {import('../../request-to-use/helpers/build-request-to-use-answers/index.js').RequestToUseAnswers} params.answers
  * @returns {Promise<object>} the Wreck response ({ res, payload })
  */
 export const createCommitmentCertificateInBackend = async ({
   reference,
-  levy
+  levy,
+  answers
 }) => {
   try {
     return await patchRequestToBackend({
       endpointPath: `/quotes/${reference}/commitment-certificate`,
-      payload: { createCommitmentCertificate: true, levy }
+      payload: { createCommitmentCertificate: true, levy, ...answers }
     })
   } catch (error) {
     logger.error(

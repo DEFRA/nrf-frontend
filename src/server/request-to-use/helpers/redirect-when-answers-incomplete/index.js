@@ -1,3 +1,4 @@
+import { getDisplayName } from '../../../common/helpers/get-organisation-heading-data.js'
 import { statusCodes } from '../../../common/constants/status-codes.js'
 import { clearValidationFlashFromCache } from '../../../common/helpers/form-validation-session/index.js'
 import { routePath as reviewQuoteDetailsPath } from '../../review-quote-details/route-path.js'
@@ -19,7 +20,8 @@ import {
 export function redirectWhenAnswersIncomplete(request, h) {
   const complete = areRequiredAnswersComplete({
     requestToUse: requestToUseSession.get(request),
-    address: getAddressForCurrentAccount(request)
+    address: getAddressForCurrentAccount(request),
+    accountFullName: getDisplayName(request.auth.credentials?.profile)
   })
 
   if (complete) {
