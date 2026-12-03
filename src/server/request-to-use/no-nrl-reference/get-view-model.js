@@ -5,9 +5,9 @@ export const pageHeading =
   'You need a quote before you can request to use the nature restoration levy'
 
 /**
- * @param {object} _data - unused: the page renders no saved answers
- * @param {object} [_query] - unused: the parsed request query
- * @returns {object} view model for the no NRL reference page
+ * @param {unknown} _data - unused: the page renders no saved answers
+ * @param {import('@hapi/hapi').RequestQuery} [_query] - unused: the parsed request query
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the no NRL reference page
  */
 export default function getViewModel() {
   return {

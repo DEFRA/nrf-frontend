@@ -23,7 +23,7 @@ export function setupSeededRequestToUseAnswers({ getServer, signIn }) {
   })
 
   /**
-   * @param {object | null} answers - the request to use answers to save after every later response; null saves none
+   * @param {import('../server/common/types/session.js').RequestToUseSessionData | null} answers - the request to use answers to save after every later response; null saves none
    * @returns {void}
    */
   function setSession(answers) {
@@ -34,8 +34,8 @@ export function setupSeededRequestToUseAnswers({ getServer, signIn }) {
    * Seeds the answers, then signs in as the persona over a completed quote
    * session, so a page's guards see both the saved quote and the answers.
    * @param {object} options
-   * @param {object} [options.claims] - the Defra ID token claims of the persona to sign in as
-   * @param {object | null} options.session - the request to use answers to seed
+   * @param {Record<string, unknown>} [options.claims] - the Defra ID token claims of the persona to sign in as
+   * @param {import('../server/common/types/session.js').RequestToUseSessionData | null} options.session - the request to use answers to seed
    * @returns {Promise<string>} the signed-in session cookie
    */
   async function signInWithAnswers({ claims, session: answers }) {

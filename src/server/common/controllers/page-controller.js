@@ -6,17 +6,17 @@ import { getQuoteDataFromCache } from '../../quote/helpers/quote-session-cache/i
 
 /**
  * @typedef {object} PageData
- * @property {object} viewModel - what `getViewModel` returned, rendered as the template context
- * @property {object} [formSubmitData] - the values the template shows in its form fields
- * @property {object} [context] - extra template context, overridden by `viewModel`
+ * @property {import('../types/view-model.js').ViewModel} viewModel - what `getViewModel` returned, rendered as the template context
+ * @property {Record<string, unknown>} [formSubmitData] - the values the template shows in its form fields
+ * @property {Record<string, unknown>} [context] - extra template context, overridden by `viewModel`
  */
 
 /**
  * @typedef {object} ResolvePageDataParams
  * @property {import('@hapi/hapi').Request} request
- * @property {{ validationErrors: object, formSubmitData: object } | null} flash - the validation state flashed by a failed form post, already cleared from the session
+ * @property {{ validationErrors: Record<string, unknown>, formSubmitData: Record<string, unknown> } | null} flash - the validation state flashed by a failed form post, already cleared from the session
  * @property {Function} getViewModel
- * @property {(request: import('@hapi/hapi').Request) => object | null} [getSessionData]
+ * @property {(request: import('@hapi/hapi').Request) => Record<string, unknown> | null} [getSessionData]
  */
 
 /**

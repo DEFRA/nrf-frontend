@@ -23,7 +23,7 @@ function buildBase(level, message) {
 
 export const logger = {
   /**
-   * @param {Object} meta - Event metadata (e.g. { action: 'map-load', ... })
+   * @param {Record<string, unknown>} meta - Event metadata (e.g. { action: 'map-load', ... })
    * @param {string} message
    */
   info(meta, message) {

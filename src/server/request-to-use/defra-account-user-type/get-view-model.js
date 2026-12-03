@@ -7,7 +7,7 @@ export const pageHeading =
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the who are you requesting to use the levy for page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the who are you requesting to use the levy for page
  */
 export default function getViewModel({ session } = {}) {
   return {

@@ -12,7 +12,7 @@ const routeId = 'what-would-you-like-to-do'
 /**
  * @param {import('@hapi/hapi').Request} request
  * @param {{ whatWouldYouLikeToDo: string }} payload - the validated payload
- * @returns {object | null} the saved what would you like to do data
+ * @returns {import('../../common/types/session.js').ManageSessionData | null} the saved what would you like to do data
  */
 const saveWhatWouldYouLikeToDo = (request, { whatWouldYouLikeToDo }) =>
   selectJourney({ request, journey: whatWouldYouLikeToDo })

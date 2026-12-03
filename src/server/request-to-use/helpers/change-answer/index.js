@@ -26,8 +26,8 @@ export const checkYourAnswersBackLinkPath = `${checkYourAnswersPath}?change=true
  * there, not to the journey's previous page.
  * @param {object} params
  * @param {string} params.backLinkPath - where the change page's back link goes
- * @param {(...args: any[]) => object} params.getQuotePageViewModel - the page's view model
- * @returns {(...args: any[]) => object} the change page's view model, taking the same arguments
+ * @param {(...args: any[]) => import('../../../common/types/view-model.js').ViewModel} params.getQuotePageViewModel - the page's view model
+ * @returns {(...args: any[]) => import('../../../common/types/view-model.js').ViewModel} the change page's view model, taking the same arguments
  */
 export const withBackLink =
   ({ backLinkPath, getQuotePageViewModel }) =>

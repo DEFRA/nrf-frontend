@@ -5,7 +5,7 @@ const fallbackHeading = 'This NRL reference does not match our records'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the original reference not matched page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the original reference not matched page
  */
 export default function getViewModel({ session } = {}) {
   const reference = session?.requestToUse?.originalNrlReference

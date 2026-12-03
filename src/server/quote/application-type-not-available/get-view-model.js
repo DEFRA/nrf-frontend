@@ -7,9 +7,9 @@ const pageHeading =
 const pageTitle = 'Not available for planning type'
 
 /**
- * @param {object} _quoteData - unused: the page renders no cached answers
- * @param {object} [query] - the parsed request query
- * @returns {object} view model for the application-type-not-available page
+ * @param {import('../../common/types/session.js').QuoteSessionData} _quoteData - unused: the page renders no cached answers
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the application-type-not-available page
  */
 export default function getViewModel(_quoteData, query = {}) {
   return {

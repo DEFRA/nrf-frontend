@@ -21,7 +21,7 @@ export const savePath = '/quote/draw-boundary/save'
  * @param {string} params.checkPath
  * @param {string} params.savePath
  * @param {import('@hapi/hapi').Lifecycle.Method} [params.saveHandler=saveBoundaryHandler]
- * @returns {Array<object>} the check and save route configs
+ * @returns {import('@hapi/hapi').ServerRoute[]} the check and save route configs
  */
 export const createDrawBoundaryApiRoutes = ({
   checkPath: checkRoutePath = checkPath,

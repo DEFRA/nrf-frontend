@@ -19,7 +19,7 @@ const notMatchedBackLinks = new Map([
  * A retry from a not matched page returns to that page until the reference is
  * corrected; any other edit returns to the check your answers page.
  * @param {import('../../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the change original-reference page
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change original-reference page
  */
 export default function getViewModel(input) {
   return withBackLink({

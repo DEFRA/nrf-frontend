@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 import { createMockInteractiveMap } from './mock-interactive-map.js'
 
 /**
- * @param {object} mocks
+ * @param {Record<string, import('vitest').Mock>} mocks - the hoisted module mocks
  */
 export function configureMocks(mocks) {
   const mockMap = createMockInteractiveMap()

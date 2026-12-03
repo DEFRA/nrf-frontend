@@ -4,7 +4,7 @@ export const pageHeading = 'We have sent you an email'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the we have sent you an email page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the we have sent you an email page
  */
 export default function getViewModel({ session } = {}) {
   return {

@@ -191,7 +191,7 @@ function renderResults(results, { areaEl, perimeterEl, intersectionsEl }) {
 }
 
 /**
- * @param {{ summary?: string, error?: string, results?: object }} params
+ * @param {{ summary?: string, error?: string, results?: import('../../../../../server/common/types/boundary.js').BoundaryCheck }} params
  */
 export function renderPanel({ summary, error, results }) {
   const panelRoot = getPanelRoot()

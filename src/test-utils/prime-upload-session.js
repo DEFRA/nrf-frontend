@@ -6,10 +6,10 @@ import { routePath as uploadBoundaryPath } from '../server/quote/upload-boundary
  * minted and the pending upload id is stored against the session, exactly as
  * a real user would. Returns the combined session cookie.
  * @param {object} params
- * @param {object} params.server
+ * @param {import('@hapi/hapi').Server} params.server
  * @param {string} [params.uploadPagePath] - the upload page to visit
  *   (default: the quote journey's)
- * @param {(server: object) => Promise<string>} [params.primeSession] - how the
+ * @param {(server: import('@hapi/hapi').Server) => Promise<string>} [params.primeSession] - how the
  *   session is primed before the visit (default: the quote journey's answers)
  */
 export async function primeUploadSession({

@@ -1,7 +1,7 @@
 const MAP_ELEMENT_ID = 'draw-boundary-map'
 
 /**
- * @param {{ csrfToken?: string, backLinkPath?: string, boundaryValidationUrl?: string, saveAndContinueUrl?: string, existingBoundaryGeojson?: object, existingBoundaryMetadata?: object }} [params]
+ * @param {{ csrfToken?: string, backLinkPath?: string, boundaryValidationUrl?: string, saveAndContinueUrl?: string, existingBoundaryGeojson?: import('geojson').Feature, existingBoundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata'] }} [params]
  */
 export function createMapElement({
   csrfToken = 'csrf-token',

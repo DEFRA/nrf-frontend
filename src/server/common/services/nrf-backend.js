@@ -10,8 +10,8 @@ const logger = createLogger()
 /**
  * Build headers for backend calls: trace header, any extra headers, and the
  * service-to-service x-api-key when configured.
- * @param {object} [extraHeaders]
- * @returns {object}
+ * @param {Record<string, string>} [extraHeaders]
+ * @returns {Record<string, string>}
  */
 export const backendHeaders = (extraHeaders) =>
   buildServiceHeaders({
@@ -79,7 +79,7 @@ export const redeemEmailQuoteLinkToken = async ({ reference, token }) => {
 
 /**
  * Asks the backend whether a boundary matches the saved boundary of the original quote.
- * @param {{ originalReference: string, currentBoundaryGeoJson: object }} params
+ * @param {{ originalReference: string, currentBoundaryGeoJson: import('../types/boundary.js').GeoJson }} params
  * currentBoundaryGeoJson is the WGS84 geometry, in the shape the backend returns saved boundaries
  * @returns {Promise<{ originalFound: boolean, boundariesMatch?: boolean }>}
  * originalFound is false when the backend has no committed quote for the original reference
@@ -156,7 +156,7 @@ export const patchRequestToBackend = async ({ endpointPath, payload }) => {
  * the user sees the 500 error page, so every failure is wrapped as an internal
  * error rather than rethrown (a rethrown Wreck 404 would render the 404 page).
  * @param {{ endpointPath: string }} params
- * @returns {Promise<object>} the Wreck response ({ res, payload })
+ * @returns {Promise<{ res: import('http').IncomingMessage, payload: unknown }>} the Wreck response ({ res, payload })
  */
 export const deleteRequestToBackend = async ({ endpointPath }) => {
   try {
@@ -186,7 +186,7 @@ export const deleteRequestToBackend = async ({ endpointPath }) => {
  * @param {string} params.reference
  * @param {import('./nrf-impact-assessor.js').LevyCalculation} params.levy the impact assessor's recalculation, as saved in the request to use session
  * @param {import('../../request-to-use/helpers/build-request-to-use-answers/index.js').RequestToUseAnswers} params.answers
- * @returns {Promise<object>} the Wreck response ({ res, payload })
+ * @returns {Promise<{ res: import('http').IncomingMessage, payload: unknown }>} the Wreck response ({ res, payload })
  */
 export const createCommitmentCertificateInBackend = async ({
   reference,

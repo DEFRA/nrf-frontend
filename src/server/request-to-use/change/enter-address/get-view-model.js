@@ -7,7 +7,7 @@ import { checkYourAnswersBackLinkPath } from '../../helpers/change-answer/index.
  * check your answers page returns there, not to the last pre-sign-in
  * question.
  * @param {import('../../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the change enter address page
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change enter address page
  */
 export default function getViewModel(input) {
   return {

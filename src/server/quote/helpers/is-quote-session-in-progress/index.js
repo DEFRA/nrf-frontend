@@ -24,7 +24,7 @@ const isExempt = (path) => exemptPaths.has(path)
  * @param {string} params.planningType
  * @param {string} params.path - the intercepted request path
  * @param {import('@hapi/hapi').ResponseToolkit} params.h
- * @param {object} params.query - the parsed request query
+ * @param {import('@hapi/hapi').RequestQuery} params.query - the parsed request query
  * @returns {import('@hapi/hapi').Lifecycle.ReturnValue | undefined} takeover
  * redirect, or undefined to fall through to the next check
  */
@@ -46,7 +46,7 @@ const redirectIfPlanningTypeOther = ({ planningType, path, h, query }) => {
  * @param {string} params.isHousing
  * @param {string} params.path - the intercepted request path
  * @param {import('@hapi/hapi').ResponseToolkit} params.h
- * @param {object} params.query - the parsed request query
+ * @param {import('@hapi/hapi').RequestQuery} params.query - the parsed request query
  * @returns {import('@hapi/hapi').Lifecycle.ReturnValue | undefined} takeover
  * redirect, or undefined to fall through to the next check
  */

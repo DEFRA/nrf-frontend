@@ -11,8 +11,8 @@ import {
  * would discard the user's work the moment they looked at the other
  * option. Shared by the quote journey and the request to use change alias.
  * @param {import('@hapi/hapi').Request} request
- * @param {object} payload - the validated payload
- * @returns {object} the merged quote session data
+ * @param {{ boundaryEntryType: string }} payload - the validated payload
+ * @returns {import('../../common/types/session.js').QuoteSessionData} the merged quote session data
  */
 export default function saveBoundaryEntryTypeToCache(request, payload) {
   const savedBoundary = getQuoteDataFromCache(request)?.boundaryGeojson ?? null

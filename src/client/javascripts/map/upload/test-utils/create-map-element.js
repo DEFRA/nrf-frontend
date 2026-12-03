@@ -1,7 +1,7 @@
 const MAP_ELEMENT_ID = 'boundary-map'
 
 /**
- * @param {{ existingBoundaryGeojson?: object|string, existingBoundaryMetadata?: object|string }} [params]
+ * @param {{ existingBoundaryGeojson?: import('geojson').Feature|string, existingBoundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata']|string }} [params]
  */
 export function createMapElement({
   existingBoundaryGeojson,
