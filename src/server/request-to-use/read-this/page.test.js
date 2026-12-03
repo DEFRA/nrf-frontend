@@ -6,6 +6,8 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
+import { findSummaryListRowElement } from '../../../test-utils/find-summary-list-row.js'
+import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
 import {
   agentClaims,
   citizenClaims,
@@ -144,9 +146,13 @@ describe('Details to read before you request to use the nature restoration levy 
   })
 
   it.each(incompleteSessions)(
-    'should redirect to the review and amend page when $scenario',
+    'should redirect to the review and amend page, showing the email address of the signed-in account, when $scenario',
     async ({ claims, session }) => {
-      const cookie = await signInWithAnswers({ claims, session })
+      // The quote was created with another email address
+      const cookie = await signInWithAnswers({
+        claims: { ...claims, email: defraIdAccountEmail },
+        session
+      })
 
       const response = await getResponse({
         server: getServer(),
@@ -164,6 +170,9 @@ describe('Details to read before you request to use the nature restoration levy 
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
         /^Review and amend the quote details/
       )
+      expect(
+        findSummaryListRowElement(document, 'Email address')
+      ).toHaveTextContent(defraIdAccountEmail)
     }
   )
 

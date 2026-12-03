@@ -4,13 +4,13 @@ import { routePath } from './routes.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
 import { routePath as startPath } from '../../manage/start-page/route-path.js'
-import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../test-utils/setup-seeded-request-to-use-server.js'
-import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { failIfBackendCalled } from '../../../test-utils/fail-if-backend-called.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { mergeCookies } from '../../../test-utils/merge-cookies.js'
+import { findSummaryListRowElement } from '../../../test-utils/find-summary-list-row.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-retrieve-quote-session.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
@@ -21,12 +21,12 @@ import {
 } from '../../../test-utils/mock-get-quote.js'
 import { savedQuote } from '../../../test-utils/fixtures/saved-quote.js'
 import { magicLinkToken } from '../../../test-utils/fixtures/magic-link-token.js'
+import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
+import { singleOrgEmployeeClaims } from '../../../test-utils/fixtures/defra-id-org-claims.js'
 import {
   boundaryGeojson,
   boundaryGeojsonWithExcludedArea
 } from '../../../test-utils/fixtures/boundary-geojson.js'
-
-const mswServer = setupMswServer()
 
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
@@ -34,7 +34,7 @@ const changeUnitNumberPath = '/request-to-use/change/unit-number'
 const acceptLevyPath = '/request-to-use/accept-levy'
 
 describe('Review and amend the quote details page', () => {
-  const getServer = setupTestServer()
+  const { getServer, signIn, mswServer } = setupSignedInTestServer()
   const getSeededServer = setupSeededRequestToUseServer()
 
   it('should redirect to the start page when there is no session', async () => {
@@ -128,6 +128,31 @@ describe('Review and amend the quote details page', () => {
     ).toHaveTextContent(
       'Updates may result in a recalculation of available capacity and the levy amount.'
     )
+  })
+
+  it('should show the email address of the signed-in account when the magic link is opened while already signed in', async () => {
+    // The quote was created with another email address
+    mockRedeemToken(mswServer)
+    mockReadQuote(mswServer, savedQuote)
+    const { cookie: signedInCookie } = await signIn({
+      claims: { ...singleOrgEmployeeClaims, email: defraIdAccountEmail }
+    })
+
+    const { headers } = await getResponse({
+      server: getServer(),
+      requestUrl: magicLink,
+      cookie: signedInCookie
+    })
+    const cookie = mergeCookies(signedInCookie, headers['set-cookie'])
+
+    const document = await loadPage({
+      requestUrl: routePath,
+      server: getServer(),
+      cookie
+    })
+    const emailAddressRow = findSummaryListRowElement(document, 'Email address')
+    expect(emailAddressRow).toHaveTextContent(defraIdAccountEmail)
+    expect(queryByRole(emailAddressRow, 'link')).not.toBeInTheDocument()
   })
 
   it('should link each changeable answer to its change page', async () => {

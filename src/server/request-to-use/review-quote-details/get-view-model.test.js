@@ -2,14 +2,20 @@ import { describe, expect, it } from 'vitest'
 import getViewModel from './get-view-model.js'
 import { findSummaryListRow } from '../../../test-utils/find-summary-list-row.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
+import {
+  defraIdAccountEmail,
+  mockUser,
+  mockUserWithoutEmail
+} from '../../../test-utils/fixtures/mock-user.js'
 
 const completeQuote = reviewQuoteSession.quote
 
 // The heading names the NRL reference, which lives in the request to use
 // session rather than the quote session.
-const viewFor = (quote) =>
+const viewFor = (quote, signedInUser) =>
   getViewModel({
-    session: { quote, requestToUse: reviewQuoteSession.requestToUse }
+    session: { quote, requestToUse: reviewQuoteSession.requestToUse },
+    signedInUser
   })
 
 // Row keys and change link hidden texts are the user-visible summary list
@@ -92,10 +98,38 @@ describe('Review and amend your quote details view model', () => {
     }
   )
 
-  it('gives the email address row no change link', () => {
-    const row = findSummaryListRow(viewFor(completeQuote), rowKeys.email)
+  it.each([
+    ['when signed out', undefined, 'test@example.com'],
+    [
+      'when signed in with an email address different from the quote email',
+      { email: defraIdAccountEmail },
+      defraIdAccountEmail
+    ],
+    [
+      'when signed in with the same email address as the quote',
+      { email: mockUser.email },
+      'test@example.com'
+    ]
+  ])(
+    'shows the email address the request is made under %s',
+    (_scenario, signedInUser, expectedEmail) => {
+      const row = findSummaryListRow(
+        viewFor(completeQuote, signedInUser),
+        rowKeys.email
+      )
 
-    expect(row.actions).toBeUndefined()
+      expect(row.value.text).toBe(expectedEmail)
+      expect(row.actions).toBeUndefined()
+    }
+  )
+
+  it('omits the email address row when the signed-in user has no email address', () => {
+    const view = viewFor(completeQuote, mockUserWithoutEmail)
+
+    expect(findSummaryListRow(view, rowKeys.email)).toBeUndefined()
+    expect(view.rows.map((row) => row.key.text)).toEqual(
+      expectedRowKeys.filter((key) => key !== rowKeys.email)
+    )
   })
 
   it('omits rows whose answers are missing', () => {

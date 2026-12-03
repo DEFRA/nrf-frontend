@@ -26,6 +26,7 @@ import {
   incompleteCheckYourAnswersSessions
 } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
+import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 
@@ -235,9 +236,13 @@ describe('Check your answers page', () => {
   })
 
   it.each(incompleteCheckYourAnswersScenarios)(
-    'should redirect to the review and amend page when $scenario',
+    'should redirect to the review and amend page, showing the email address of the signed-in account, when $scenario',
     async ({ claims, session }) => {
-      const cookie = await signInWithAnswers({ claims, session })
+      // The quote was created with another email address
+      const cookie = await signInWithAnswers({
+        claims: { ...claims, email: defraIdAccountEmail },
+        session
+      })
 
       const response = await getResponse({
         server: getAppServer(),
@@ -255,6 +260,9 @@ describe('Check your answers page', () => {
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
         /^Review and amend the quote details/
       )
+      expect(
+        findSummaryListRowElement(document, rowKeys.emailAddress)
+      ).toHaveTextContent(defraIdAccountEmail)
     }
   )
 
@@ -398,9 +406,10 @@ describe('Check your answers page', () => {
     ).toHaveAttribute('href', '/request-to-use/change/enter-address')
   })
 
-  it('should show the development details of the saved quote', async () => {
+  it('should show the development details of the saved quote, with the email address of the signed-in account', async () => {
+    // The quote was created with another email address
     const document = await loadSignedInPage({
-      claims: citizenClaims,
+      claims: { ...citizenClaims, email: defraIdAccountEmail },
       session: checkYourAnswersSessions.individual
     })
 
@@ -418,7 +427,7 @@ describe('Check your answers page', () => {
     ).toHaveTextContent('Added')
     expect(
       findSummaryListRowElement(document, rowKeys.emailAddress)
-    ).toHaveTextContent('test@example.com')
+    ).toHaveTextContent(defraIdAccountEmail)
   })
 
   it('should link to the review and amend page to update the development details', async () => {
@@ -430,6 +439,41 @@ describe('Check your answers page', () => {
     expect(
       getByRole(document, 'link', { name: 'review your quote' })
     ).toHaveAttribute('href', reviewQuoteDetailsPath)
+  })
+
+  it('should show the email address of the signed-in account, here and on the review and amend page it links to', async () => {
+    // The quote was created with another email address
+    const cookie = await signInWithAnswers({
+      claims: { ...citizenClaims, email: defraIdAccountEmail },
+      session: checkYourAnswersSessions.individual
+    })
+
+    const document = await loadPage({
+      requestUrl: pagePath,
+      server: getAppServer(),
+      cookie
+    })
+    const emailAddressRow = findSummaryListRowElement(
+      document,
+      rowKeys.emailAddress
+    )
+    expect(emailAddressRow).toHaveTextContent(defraIdAccountEmail)
+    expect(queryByRole(emailAddressRow, 'link')).not.toBeInTheDocument()
+
+    const reviewQuoteHref = getByRole(document, 'link', {
+      name: 'review your quote'
+    }).getAttribute('href')
+    const reviewQuote = await loadPage({
+      requestUrl: reviewQuoteHref,
+      server: getAppServer(),
+      cookie
+    })
+    const reviewEmailAddressRow = findSummaryListRowElement(
+      reviewQuote,
+      rowKeys.emailAddress
+    )
+    expect(reviewEmailAddressRow).toHaveTextContent(defraIdAccountEmail)
+    expect(queryByRole(reviewEmailAddressRow, 'link')).not.toBeInTheDocument()
   })
 
   it('should show the recalculation warning', async () => {

@@ -5,6 +5,7 @@ import { routePath as changePlanningTypePath } from '../change/planning-type/rou
 import { routePath as changeConfirmHousingPath } from '../change/confirm-housing/route-path.js'
 import { routePath as changeUnitNumberPath } from '../change/unit-number/route-path.js'
 import { routePath as changeBoundaryTypePath } from '../change/boundary-type/route-path.js'
+import { getRequestEmailAddress } from '../helpers/request-email-address/index.js'
 
 /**
  * Change actions link to the change alias for that answer; rows without one
@@ -45,7 +46,7 @@ const boundaryAnswer = (data) => {
  * @param {import('../controller-get.js').ViewModelInput} [input]
  * @returns {object} view model for the review and amend the quote details page
  */
-export default function getViewModel({ session } = {}) {
+export default function getViewModel({ session, signedInUser } = {}) {
   // The quote answers plus the NRL reference the heading names, which lives in
   // the request to use session rather than the quote session.
   const data = {
@@ -97,7 +98,9 @@ export default function getViewModel({ session } = {}) {
     // No change action: the email address cannot be changed from this page.
     {
       key: { text: 'Email address' },
-      value: { text: data?.email }
+      value: {
+        text: getRequestEmailAddress({ signedInUser, quote: session?.quote })
+      }
     }
   ].filter((row) => row.value.text != null)
 
