@@ -41,8 +41,8 @@ const UPLOAD_REJECTION_CODES = new Set([
 /**
  * @param {object} params
  * @param {string} params.failureReason
- * @param {object} params.request
- * @param {object} params.h
+ * @param {import('@hapi/hapi').Request} params.request
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
  * @param {string} params.retryUploadBoundaryPath
  */
 function redirectToUploadWithError({
@@ -66,8 +66,8 @@ function redirectToUploadWithError({
 /**
  * @param {object} params
  * @param {string} params.uploadId
- * @param {object} params.request
- * @param {object} params.h
+ * @param {import('@hapi/hapi').Request} params.request
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
  * @param {string} params.retryUploadBoundaryPath - where a rejected upload retries
  * @param {string} params.previewPath - where a checked boundary continues
  */

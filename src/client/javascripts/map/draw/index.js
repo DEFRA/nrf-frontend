@@ -39,7 +39,7 @@ const STYLES_PANEL_TOP_RIGHT = {
 const TOP_LEFT_SEARCH_SECOND = { slot: 'top-left', showLabel: false, order: 2 }
 
 /**
- * @param {{ datasetsPlugin: object, mapKeyPlugin: object, mapStylesPlugin: object, scaleBarPlugin: object, interactPlugin: object, drawPlugin: object, searchPlugin: object }} params
+ * @param {{ datasetsPlugin: import('../shared-helpers/map-types.js').MapPlugin, mapKeyPlugin: import('../shared-helpers/map-types.js').MapPlugin, mapStylesPlugin: import('../shared-helpers/map-types.js').MapPlugin, scaleBarPlugin: import('../shared-helpers/map-types.js').MapPlugin, interactPlugin: import('../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../shared-helpers/map-types.js').DrawPlugin, searchPlugin: import('../shared-helpers/map-types.js').MapPlugin }} params
  */
 function buildMapPlugins({
   datasetsPlugin,
@@ -93,8 +93,8 @@ function buildMapPlugins({
 }
 
 /**
- * @param {object} interactiveMap
- * @param {{ mapElement: HTMLElement, interactPlugin: object, drawPlugin: object, initialFeature: object|null }} params
+ * @param {import('../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {{ mapElement: HTMLElement, interactPlugin: import('../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../shared-helpers/map-types.js').DrawPlugin, initialFeature: import('geojson').Feature|null }} params
  */
 function wireDrawBoundaryMap(
   interactiveMap,

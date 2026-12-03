@@ -8,9 +8,9 @@ const pageHeading = 'Draw your boundary on a map'
 const pageTitle = 'Draw boundary'
 
 /**
- * @param {object} [quoteData] - the quote session data
- * @param {object} [query] - the parsed request query
- * @returns {object} view model for the draw boundary page
+ * @param {import('../../common/types/session.js').QuoteSessionData} [quoteData] - the quote session data
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the draw boundary page
  */
 export default function getViewModel(quoteData = {}, query = {}) {
   const existingBoundaryGeojson =

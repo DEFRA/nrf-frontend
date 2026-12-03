@@ -6,8 +6,8 @@
  * @param {import('joi').ObjectSchema} params.schema - schema for the stored object
  * @returns {{
  *   init: (request: import('@hapi/hapi').Request) => void,
- *   get: (request: import('@hapi/hapi').Request) => object | null,
- *   save: (request: import('@hapi/hapi').Request, data: object) => object | null,
+ *   get: (request: import('@hapi/hapi').Request) => Record<string, unknown> | null,
+ *   save: (request: import('@hapi/hapi').Request, data: Record<string, unknown>) => Record<string, unknown> | null,
  *   clear: (request: import('@hapi/hapi').Request) => void
  * }} namespace functions
  */

@@ -5,7 +5,7 @@ export const pageHeading = 'Enter your email address'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} template data
+ * @returns {import('../../common/types/view-model.js').ViewModel} template data
  */
 export default function getViewModel({ session } = {}) {
   return {

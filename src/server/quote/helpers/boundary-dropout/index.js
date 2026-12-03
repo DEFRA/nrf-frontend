@@ -7,7 +7,7 @@ import { routePath as notInEdpPath } from '../../not-in-edp/route-path.js'
  * (including its intersect lists) before redirecting to a dropout, so a
  * continue from check your answers or the review page can rerun the same
  * decision without calling the boundary check again.
- * @param {object} [quoteData] - the cached quote data
+ * @param {import('../../../common/types/session.js').QuoteSessionData} [quoteData] - the cached quote data
  * @returns {string | undefined} the quote journey's dropout path, or undefined
  *   when the boundary is eligible or not saved yet
  */

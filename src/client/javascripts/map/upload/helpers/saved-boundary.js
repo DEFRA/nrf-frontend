@@ -6,14 +6,14 @@
 // render the shape without making it selectable/editable in the draw tool.
 
 /**
- * @param {object} map - MapLibre map instance
+ * @param {import('maplibre-gl').Map} map - MapLibre map instance
  * @param {object} options
  * @param {string} options.sourceId
- * @param {object} options.geojson
+ * @param {import('geojson').GeoJSON} options.geojson
  * @param {string} options.color
  * @param {number} options.fillOpacity
  * @param {number} options.lineWidth
- * @param {object} [options.linePaint]
+ * @param {import('maplibre-gl').LineLayerSpecification['paint']} [options.linePaint]
  * @returns {boolean}
  */
 export function renderSavedBoundary(
@@ -77,8 +77,8 @@ const BOUNDARY_FILL_OPACITY = 0.1
 const BOUNDARY_LINE_WIDTH = 2
 
 /**
- * @param {object} map
- * @param {object|null} initialFeature
+ * @param {import('maplibre-gl').Map} map
+ * @param {import('geojson').Feature|null} initialFeature
  */
 export function wireSavedBoundary(map, initialFeature) {
   // A single once('style.load', ...) listener can miss the point at which

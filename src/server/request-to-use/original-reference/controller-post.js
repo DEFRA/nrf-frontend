@@ -9,7 +9,7 @@ import getNextPage from './get-next-page.js'
 
 /**
  * @typedef {object} OriginalReferenceRedirects
- * @property {(sessionData: object) => string} nextPageAfterMatch - where a matching reference continues to
+ * @property {(sessionData: import('../../common/types/session.js').RequestToUseSessionData) => string} nextPageAfterMatch - where a matching reference continues to
  * @property {string} referenceNotMatchedPath - where an unknown reference goes
  * @property {string} boundaryNotMatchedPath - where a reference with a different boundary goes
  */
@@ -17,7 +17,7 @@ import getNextPage from './get-next-page.js'
 /**
  * @param {object} params
  * @param {{ originalFound: boolean, boundariesMatch?: boolean }} params.comparison
- * @param {object} params.sessionData - the saved request to use session data
+ * @param {import('../../common/types/session.js').RequestToUseSessionData} params.sessionData - the saved request to use session data
  * @param {OriginalReferenceRedirects} params.redirects
  * @returns {string} path of the page to redirect to
  */

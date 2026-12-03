@@ -14,11 +14,11 @@ const pageHeading =
 const pageTitle = 'Excluded area'
 
 /**
- * @param {object} [quoteData] - the cached quote data; read for the boundary
+ * @param {import('../../common/types/session.js').QuoteSessionData} [quoteData] - the cached quote data; read for the boundary
  * entry type and the intersecting EDP/exclusion labels
- * @param {object} [query] - the parsed request query; fromSummary links back
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query; fromSummary links back
  *   to check your answers instead
- * @returns {object} view model for the excluded-area page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the excluded-area page
  */
 export default function getViewModel(quoteData = {}, query = {}) {
   const { boundaryEntryType, boundaryGeojson } = quoteData

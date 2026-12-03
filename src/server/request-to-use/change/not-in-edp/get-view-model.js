@@ -12,12 +12,12 @@ import { resolveBoundaryStepBackLink } from '../../../quote/helpers/boundary-ste
  * boundary steps: an edit from the review page goes back to the boundary page
  * it came from, not to the quote journey's. A dropout reached by continuing
  * from the review page links back there instead.
- * @param {object} [quoteData] - the quote session data; read for the boundary
+ * @param {import('../../../common/types/session.js').QuoteSessionData} [quoteData] - the quote session data; read for the boundary
  *   entry type so the back link returns to the change page the boundary came
  *   from
- * @param {object} [query] - the parsed request query; fromSummary links back
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query; fromSummary links back
  *   to the review page instead
- * @returns {object} view model for the change not in EDP page
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change not in EDP page
  */
 export default function getViewModel(quoteData = {}, query = {}) {
   const backLinkPath = isFromSummary(query)

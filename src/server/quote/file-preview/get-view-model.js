@@ -10,10 +10,10 @@ const pageTitle = 'File preview'
 
 /**
  * @param {object} params
- * @param {object} [params.boundaryGeojson]
+ * @param {import('../../common/types/boundary.js').BoundaryCheck} [params.boundaryGeojson]
  * @param {string} [params.boundaryFailureReason]
  * @param {string} [params.boundaryFilename]
- * @param {object} [params.query]
+ * @param {import('@hapi/hapi').RequestQuery} [params.query]
  */
 export default function getViewModel({
   boundaryGeojson,

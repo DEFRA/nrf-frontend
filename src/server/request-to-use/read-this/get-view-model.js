@@ -9,7 +9,7 @@ export const pageHeading =
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the details to read before you request to use the nature restoration levy page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the details to read before you request to use the nature restoration levy page
  * @throws {Error} when the session holds no levy: the review and amend quote details page saves it before the user reaches this page
  */
 export default function getViewModel({ session } = {}) {

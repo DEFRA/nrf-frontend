@@ -6,7 +6,7 @@ const pageHeading = 'Details do not match'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the original boundary not matched page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the original boundary not matched page
  */
 export default function getViewModel({ session } = {}) {
   return {

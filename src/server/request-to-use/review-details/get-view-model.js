@@ -18,7 +18,7 @@ export const pageHeadingPersonal = 'Review and confirm your details'
  * resolved account type and organisation are written to the session once, so
  * this and any later page read them back without re-reading the claims.
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the review and confirm the developer details page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the review and confirm the developer details page
  */
 export default function getViewModel({ session, signedInUser } = {}) {
   const { signin } = session?.requestToUse ?? {}

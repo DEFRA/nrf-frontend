@@ -40,7 +40,7 @@ export const defraIdentity = {
 
 /**
  * Custom authentication scheme that stores session data in Yar instead of cookies
- * @param {Object} sessionCache - Session cache instance
+ * @param {import('@hapi/catbox').Policy<ReturnType<typeof createUserSession>, import('@hapi/catbox').PolicyOptions<ReturnType<typeof createUserSession>>>} sessionCache - Session cache instance
  * @returns {Function} Scheme function
  */
 function yarSessionScheme(sessionCache) {
@@ -100,8 +100,8 @@ function isTokenValid(token) {
 
 /**
  * Creates a new user session from the OAuth token exchange credentials
- * @param {Object} credentials - Credentials built in auth/controller.js
- * @returns {Object} User session object
+ * @param {{ profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, expiresIn: number }} credentials - Credentials built in auth/controller.js
+ * @returns {{ sessionId: string, isAuthenticated: boolean, profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, role: string, scope: string[] }} User session object
  */
 export function createUserSession(credentials) {
   return {

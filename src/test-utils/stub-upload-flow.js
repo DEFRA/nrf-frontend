@@ -5,7 +5,7 @@ import { config } from '../config/config.js'
  * Stub the backend upload endpoints so the boundary check fails with the
  * given error code, exercising the full upload → check → rejection flow.
  * @param {object} params
- * @param {object} params.mswServer
+ * @param {import('msw/node').SetupServerApi} params.mswServer
  * @param {string} params.uploadId
  * @param {string} params.errorCode
  * @param {number} params.status
