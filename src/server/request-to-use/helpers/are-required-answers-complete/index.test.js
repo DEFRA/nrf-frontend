@@ -5,8 +5,14 @@ import {
   incompleteCheckYourAnswersSessions
 } from '../../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { malformedReference } from '../../../../test-utils/fixtures/quote.js'
+import { accountFullName } from '../../../../test-utils/fixtures/review-details-personas.js'
 
 const complete = checkYourAnswersSessions.employee
+
+// Checks the answers of a user whose Defra ID account has a name, unless the
+// test says otherwise
+const isComplete = (params) =>
+  areRequiredAnswersComplete({ accountFullName, ...params })
 
 describe('areRequiredAnswersComplete', () => {
   it.each(['agent', 'employee', 'individual'])(
@@ -15,7 +21,7 @@ describe('areRequiredAnswersComplete', () => {
       const session = checkYourAnswersSessions[persona]
 
       expect(
-        areRequiredAnswersComplete({
+        isComplete({
           requestToUse: session,
           address: session.address
         })
@@ -27,7 +33,7 @@ describe('areRequiredAnswersComplete', () => {
     const { address, ...answers } = complete
 
     expect(
-      areRequiredAnswersComplete({
+      isComplete({
         requestToUse: answers,
         address: { ...address, addressLine2: '', county: '' }
       })
@@ -49,9 +55,7 @@ describe('areRequiredAnswersComplete', () => {
       requestToUse: { ...complete, originalCommitted: 'yes' }
     }
   ])('should be complete when $scenario', ({ requestToUse }) => {
-    expect(
-      areRequiredAnswersComplete({ requestToUse, address: complete.address })
-    ).toBe(true)
+    expect(isComplete({ requestToUse, address: complete.address })).toBe(true)
   })
 
   it.each([
@@ -138,11 +142,37 @@ describe('areRequiredAnswersComplete', () => {
       address: { ...complete.address, postcode: '' }
     },
     {
+      scenario: 'an employee has no name on their Defra ID account',
+      requestToUse: complete,
+      address: complete.address,
+      accountFullName: ''
+    },
+    {
+      scenario: 'an individual has no name on their Defra ID account',
+      requestToUse: checkYourAnswersSessions.individual,
+      address: checkYourAnswersSessions.individual.address,
+      accountFullName: undefined
+    },
+    {
       scenario: 'an agent has not entered the full name',
       requestToUse: incompleteCheckYourAnswersSessions.agentWithoutFullName,
       address: incompleteCheckYourAnswersSessions.agentWithoutFullName.address
     }
-  ])('should be incomplete when $scenario', ({ requestToUse, address }) => {
-    expect(areRequiredAnswersComplete({ requestToUse, address })).toBe(false)
+  ])('should be incomplete when $scenario', (params) => {
+    const { scenario: _scenario, ...answers } = params
+
+    expect(isComplete(answers)).toBe(false)
+  })
+
+  it('should be complete for an agent whose own Defra ID account has no name', () => {
+    const session = checkYourAnswersSessions.agent
+
+    expect(
+      isComplete({
+        requestToUse: session,
+        address: session.address,
+        accountFullName: ''
+      })
+    ).toBe(true)
   })
 })
