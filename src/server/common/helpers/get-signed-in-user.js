@@ -6,6 +6,7 @@ import {
 /**
  * @typedef {object} SignedInUser
  * @property {string} displayName
+ * @property {string} [email] - the email address the user signed in with
  * @property {string | null} orgOrUserName - the name for the organisation heading
  * @property {string | null} changeOrganisationUrl
  * @property {string} [currentRelationshipId]

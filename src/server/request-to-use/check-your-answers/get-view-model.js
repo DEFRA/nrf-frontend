@@ -7,6 +7,7 @@ import { variationOptions } from '../variation/options.js'
 import { originalCommittedOptions } from '../original-committed/options.js'
 import { defraAccountUserTypeOptions } from '../defra-account-user-type/options.js'
 import { changeAction } from '../helpers/change-action/index.js'
+import { getRequestEmailAddress } from '../helpers/request-email-address/index.js'
 import { getAddressForRelationship } from '../helpers/request-to-use-session/index.js'
 import { routePath as changeAcceptLevyPath } from '../change/accept-levy/route-path.js'
 import { routePath as changeVariationPath } from '../change/variation/route-path.js'
@@ -187,11 +188,14 @@ const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
 /**
  * The saved quote's own answers, read-only: changes go through the review
  * and amend page, linked below the list. Housing units only apply when the
- * development has housing.
- * @param {object} quote - the quote session data saved when the quote was created
+ * development has housing. The email address is the one the request is made
+ * under, as getRequestEmailAddress gives it.
+ * @param {object} params
+ * @param {object} [params.quote] - the quote session data saved when the quote was created
+ * @param {string | undefined} [params.emailAddress] - the email address the request is made under
  * @returns {Array<object>} summary list rows for the quote's development details
  */
-const developmentDetailsRows = (quote) =>
+const developmentDetailsRows = ({ quote, emailAddress }) =>
   [
     {
       key: { text: 'Planning permission type' },
@@ -222,7 +226,7 @@ const developmentDetailsRows = (quote) =>
     },
     {
       key: { text: 'Email address' },
-      value: { text: quote?.email }
+      value: { text: emailAddress }
     }
   ].filter((row) => row.value.text != null)
 
@@ -246,7 +250,13 @@ export default function getViewModel({ session, signedInUser } = {}) {
       address,
       accountFullName: signedInUser?.displayName
     }),
-    developmentDetailsRows: developmentDetailsRows(session?.quote),
+    developmentDetailsRows: developmentDetailsRows({
+      quote: session?.quote,
+      emailAddress: getRequestEmailAddress({
+        signedInUser,
+        quote: session?.quote
+      })
+    }),
     confirmInformationOptions,
     reviewQuotePath: reviewQuoteDetailsPath,
     // The Delete quote details link opens the delete page's change alias,
