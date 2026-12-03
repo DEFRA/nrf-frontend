@@ -5,6 +5,7 @@ import { routePath as enterEmailPath } from '../../enter-email/route-path.js'
 import { routePath as emailConfirmationPath } from '../../email-confirmation/route-path.js'
 import { routePath as noNrlReferencePath } from '../../no-nrl-reference/route-path.js'
 import { routePath as quoteNotMatchedPath } from '../../quote-not-matched/route-path.js'
+import { routePath as alreadyCommittedPath } from '../../already-committed/route-path.js'
 import { nrlReferenceField } from '../../enter-nrl-reference/form-validation.js'
 import { retrieveQuoteSession } from '../retrieve-quote-session/index.js'
 import {
@@ -23,7 +24,8 @@ const guardedPaths = new Set([
   enterNrlReferencePath,
   enterEmailPath,
   noNrlReferencePath,
-  quoteNotMatchedPath
+  quoteNotMatchedPath,
+  alreadyCommittedPath
 ])
 
 /**
@@ -38,15 +40,21 @@ const hasValidPrefillReference = ({ path, query }) =>
  * A saved email with no other answer is what remains after the email was
  * accepted (the confirmation page keeps it to display), so it does not make
  * the retrieve quote pages reachable again. The enter your email address page
- * also needs a saved NRL reference, and the details do not match dropout needs
- * both an NRL reference and an email, which is what a failed match leaves.
+ * and the already committed dropout also need a saved NRL reference, whose
+ * heading shows it, and the details do not match dropout needs both an NRL
+ * reference and an email, which is what a failed match leaves.
  * @param {import('@hapi/hapi').Request} request
  * @returns {boolean} whether the retrieve quote answers hold what this page needs
  */
 const hasRequiredAnswers = (request) => {
   const answers = retrieveQuoteSession.get(request)
   if (answers === null) return false
-  if (request.path === enterEmailPath) return Boolean(answers.nrlReference)
+  if (
+    request.path === enterEmailPath ||
+    request.path === alreadyCommittedPath
+  ) {
+    return Boolean(answers.nrlReference)
+  }
   if (request.path === quoteNotMatchedPath) {
     return Boolean(answers.nrlReference && answers.email)
   }

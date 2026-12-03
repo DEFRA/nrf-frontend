@@ -64,7 +64,8 @@ const unreachablePaths = [
   enterNrlReferencePath,
   enterEmailPath,
   noNrlReferencePath,
-  quoteNotMatchedPath
+  quoteNotMatchedPath,
+  '/request-to-use/already-committed'
 ]
 
 const reachablePaths = [
