@@ -233,13 +233,24 @@ describe('Do you accept this nature restoration levy amount page without a levy'
     }))
   })
 
-  it('should show a server error when the levy has not been calculated', async () => {
-    const response = await getResponse({
-      server: getServer(),
-      requestUrl: '/request-to-use/accept-levy',
-      cookie: await withCompleteQuoteSession(getServer())
-    })
+  // The levy is cleared when the housing units or boundary change, so the
+  // browser's back and forward buttons can reach these pages without one
+  it.each([
+    '/request-to-use/accept-levy',
+    '/request-to-use/change/accept-levy'
+  ])(
+    'should redirect %s to the review and amend page when the levy has not been calculated',
+    async (requestUrl) => {
+      const response = await getResponse({
+        server: getServer(),
+        requestUrl,
+        cookie: await withCompleteQuoteSession(getServer())
+      })
 
-    expect(response.statusCode).toBe(500)
-  })
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe(
+        '/request-to-use/review-quote-details'
+      )
+    }
+  )
 })

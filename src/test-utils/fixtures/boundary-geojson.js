@@ -91,6 +91,32 @@ export const boundaryGeojsonWithEdp = {
   }
 }
 
+// An eligible boundary drawn differently from boundaryGeojsonWithEdp, the one
+// a complete quote session saves, for a change that replaces it
+export const redrawnBoundaryGeojsonWithEdp = {
+  ...boundaryGeojsonWithEdp,
+  boundaryGeometryWgs84: {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [0, 0],
+              [2, 0],
+              [2, 2],
+              [0, 0]
+            ]
+          ]
+        },
+        properties: {}
+      }
+    ]
+  }
+}
+
 export const boundaryGeojsonWithExcludedArea = {
   ...boundaryGeojson,
   // The impact assessor populates intersectingEdps even when an excluded

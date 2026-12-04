@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   clearAccountAnswers,
+  clearLevy,
   getAddressForCurrentAccount,
   requestToUseSession,
   saveEnterAddress
@@ -231,6 +232,28 @@ describe('requestToUseSession', () => {
       clearAccountAnswers(request)
 
       expect(requestToUseSession.get(request)).toBeNull()
+    })
+  })
+
+  describe('clearLevy', () => {
+    it('clears the levy and the accepted levy but keeps the other answers', () => {
+      const request = createSessionRequest({
+        session: {
+          requestToUse: {
+            ...savedNrlReference,
+            levy: recalculatedLevy,
+            variation: 'no'
+          }
+        }
+      })
+
+      clearLevy(request)
+
+      expect(requestToUseSession.get(request)).toEqual({
+        nrlReference: fullQuote.reference,
+        variation: 'no'
+      })
+      expect(request.logger.error).not.toHaveBeenCalled()
     })
   })
 

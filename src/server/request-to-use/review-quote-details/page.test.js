@@ -27,6 +27,7 @@ import {
   boundaryGeojson,
   boundaryGeojsonWithExcludedArea
 } from '../../../test-utils/fixtures/boundary-geojson.js'
+import { changedHousingUnits } from '../../../test-utils/fixtures/quote.js'
 
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
@@ -282,7 +283,7 @@ describe('Review and amend the quote details page', () => {
     const { cookie } = await submitForm({
       requestUrl: changeUnitNumberPath,
       server: getSeededServer(),
-      formData: { housingUnits: 50 },
+      formData: { housingUnits: changedHousingUnits },
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
 
@@ -293,7 +294,9 @@ describe('Review and amend the quote details page', () => {
       cookie
     })
 
-    expect(requests.map(({ body }) => body.units)).toEqual([50])
+    expect(requests.map(({ body }) => body.units)).toEqual([
+      changedHousingUnits
+    ])
   })
 
   it('should not record a commitment certificate when the user continues and then leaves without accepting the levy', async () => {
