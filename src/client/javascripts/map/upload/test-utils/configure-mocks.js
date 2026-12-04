@@ -8,7 +8,6 @@ export function configureMocks(mocks, mapInstance) {
   const mockMap = { on: vi.fn() }
 
   mocks.interactiveMapConstruct.mockReturnValue(mockMap)
-  mocks.maplibreProvider.mockReturnValue({ provider: 'maplibre' })
   mocks.mapStylesPlugin.mockReturnValue({ id: 'mapStyles' })
   mocks.scaleBarPlugin.mockReturnValue({ id: 'scaleBar' })
   mocks.datasetsPlugin.mockReturnValue({ id: 'datasets' })

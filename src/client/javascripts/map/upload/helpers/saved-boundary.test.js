@@ -1,5 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
+import {
+  boundaryFillOpacity,
+  boundaryLineWidth,
+  boundaryStrokeColor
+} from '../../../../../test-utils/fixtures/boundary-style.js'
 import { renderSavedBoundary, wireSavedBoundary } from './saved-boundary.js'
 
 function createMapMock() {
@@ -72,7 +77,7 @@ describe('renderSavedBoundary', () => {
       source: 'boundary',
       paint: {
         'fill-color': '#d4351c',
-        'fill-opacity': 0.1
+        'fill-opacity': boundaryFillOpacity
       }
     })
     expect(map.addLayer).toHaveBeenCalledWith({
@@ -144,8 +149,8 @@ describe('wireSavedBoundary', () => {
       expect.objectContaining({
         id: 'boundary-fill',
         paint: expect.objectContaining({
-          'fill-color': 'rgba(212,53,28,1)',
-          'fill-opacity': 0.1
+          'fill-color': boundaryStrokeColor,
+          'fill-opacity': boundaryFillOpacity
         })
       })
     )
@@ -153,8 +158,8 @@ describe('wireSavedBoundary', () => {
       expect.objectContaining({
         id: 'boundary-line',
         paint: expect.objectContaining({
-          'line-color': 'rgba(212,53,28,1)',
-          'line-width': 2
+          'line-color': boundaryStrokeColor,
+          'line-width': boundaryLineWidth
         })
       })
     )

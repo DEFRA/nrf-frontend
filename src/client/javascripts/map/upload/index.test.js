@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { validGeojson } from '../../../../test-utils/fixtures/boundary-map-geojson.js'
+import {
+  boundaryFillOpacity,
+  boundaryLineWidth,
+  boundaryStrokeColor
+} from '../../../../test-utils/fixtures/boundary-style.js'
 import { createInteractiveMapConstructMock } from '../test-utils/interactive-map-construct-mock.js'
 import { createModuleLoader } from '../test-utils/module-loader.js'
 import { createMapElement } from './test-utils/create-map-element.js'
@@ -11,7 +16,6 @@ const MAP_ELEMENT_ID = 'boundary-map'
 
 const mocks = vi.hoisted(() => ({
   interactiveMapConstruct: vi.fn(),
-  maplibreProvider: vi.fn(),
   mapStylesPlugin: vi.fn(),
   scaleBarPlugin: vi.fn(),
   datasetsPlugin: vi.fn(),
@@ -22,9 +26,6 @@ vi.mock('@defra/interactive-map', () => ({
   InteractiveMap: createInteractiveMapConstructMock(
     mocks.interactiveMapConstruct
   )
-}))
-vi.mock('@defra/interactive-map/providers/maplibre', () => ({
-  default: mocks.maplibreProvider
 }))
 vi.mock('@defra/interactive-map/plugins/map-styles', () => ({
   default: mocks.mapStylesPlugin
@@ -135,8 +136,8 @@ describe('upload preview map init', () => {
       type: 'fill',
       source: 'boundary',
       paint: {
-        'fill-color': 'rgba(212,53,28,1)',
-        'fill-opacity': 0.1
+        'fill-color': boundaryStrokeColor,
+        'fill-opacity': boundaryFillOpacity
       }
     })
     expect(mapInstance.addLayer).toHaveBeenCalledWith({
@@ -144,8 +145,8 @@ describe('upload preview map init', () => {
       type: 'line',
       source: 'boundary',
       paint: {
-        'line-color': 'rgba(212,53,28,1)',
-        'line-width': 2
+        'line-color': boundaryStrokeColor,
+        'line-width': boundaryLineWidth
       }
     })
   })

@@ -1,7 +1,6 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import webpack from 'webpack'
 import CopyPlugin from 'copy-webpack-plugin'
 import TerserPlugin from 'terser-webpack-plugin'
 import { WebpackAssetsManifest } from 'webpack-assets-manifest'
@@ -174,12 +173,6 @@ export default {
   },
   plugins: [
     new WebpackAssetsManifest(),
-    // @defra/interactive-map's datasets plugin lazily loads ESRI and
-    // OpenLayers adapter chunks that we never trigger (we only ever
-    // configure the maplibre provider), but webpack still needs to resolve
-    // them to build those chunks. @arcgis/core and ol are huge, unused peer
-    // dependencies we don't want to install just to satisfy that resolution.
-    new webpack.IgnorePlugin({ resourceRegExp: /^(ol(\/|$)|@arcgis\/core)/ }),
     new CopyPlugin({
       patterns: [
         {
@@ -207,14 +200,14 @@ export default {
         {
           from: path.join(
             interactiveMapPath,
-            'plugins/beta/map-styles/dist/css/index.css'
+            'plugins/map-styles/dist/css/index.css'
           ),
           to: 'interactive-map/plugins/map-styles/index.css'
         },
         {
           from: path.join(
             interactiveMapPath,
-            'plugins/beta/scale-bar/dist/css/index.css'
+            'plugins/scale-bar/dist/css/index.css'
           ),
           to: 'interactive-map/plugins/scale-bar/index.css'
         },
@@ -238,6 +231,13 @@ export default {
             'plugins/map-key/dist/css/index.css'
           ),
           to: 'interactive-map/plugins/map-key/index.css'
+        },
+        {
+          from: path.join(
+            interactiveMapPath,
+            'plugins/draw/dist/css/index.css'
+          ),
+          to: 'interactive-map/plugins/draw/index.css'
         },
         {
           from: path.join(dirname, 'src/client/data/vts'),

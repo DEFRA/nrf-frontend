@@ -1,5 +1,4 @@
 import { InteractiveMap } from '@defra/interactive-map'
-import maplibreProvider from '@defra/interactive-map/providers/maplibre'
 import {
   DEFAULT_MAP_CENTER,
   DRAW_MAP_MAX_ZOOM
@@ -22,7 +21,6 @@ export function createInteractiveMap(
 
   return new InteractiveMap(mapElementId, {
     behaviour: 'inline',
-    mapProvider: maplibreProvider(),
     mapStyle: mapStyles[0],
     center: center || DEFAULT_MAP_CENTER,
     bounds,

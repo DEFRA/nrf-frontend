@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@defra/interactive-map/plugins/interact', () => ({
   default: vi.fn()
 }))
-vi.mock('@defra/interactive-map/plugins/draw-ml', () => ({ default: vi.fn() }))
+vi.mock('@defra/interactive-map/plugins/draw', () => ({ default: vi.fn() }))
 
 import { wireDrawTools } from './draw-tools.js'
 import { trackDocumentListeners } from '../../../../../test-utils/track-document-listeners.js'

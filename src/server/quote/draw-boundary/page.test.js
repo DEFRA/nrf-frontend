@@ -62,6 +62,11 @@ describe('Draw boundary page', () => {
     )
     expect(mapKeyCss).toBeInTheDocument()
 
+    const drawCss = document.querySelector(
+      'link[href*="interactive-map/plugins/draw/index.css"]'
+    )
+    expect(drawCss).toBeInTheDocument()
+
     const mapScript = document.querySelector('script[src*="draw-boundary-map"]')
     expect(mapScript).toBeInTheDocument()
     expect(mapScript).toHaveAttribute(
