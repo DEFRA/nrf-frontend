@@ -16,6 +16,10 @@ ruleTester.run('no-object-jsdoc-type', noObjectJsdocType, {
     fn(' * @returns {Promise<UserRow | undefined>}'),
     fn(' * @typedef {object} UserRow\n * @property {string} id'),
     fn(' * Reads Object.keys of the session.\n * @param {string} key'),
+    fn(' * @param {{ a: { b: { c: string } } }} params'),
+    fn(
+      ' * @returns {{\n *   init: () => void,\n *   get: () => string\n * }} namespace functions'
+    ),
     '/* @param {object} notJsdoc */\nexport const g = 1\n'
   ],
   invalid: [
@@ -37,6 +41,16 @@ ruleTester.run('no-object-jsdoc-type', noObjectJsdocType, {
     },
     {
       code: fn(' * @param {Array<Object>} rows'),
+      errors: [{ messageId: 'objectType' }]
+    },
+    {
+      code: fn(' * @param {{ a: { b: { c: object } } }} params'),
+      errors: [{ messageId: 'objectType' }]
+    },
+    {
+      code: fn(
+        ' * @returns {{\n *   get: () => object | null\n * }} namespace functions'
+      ),
       errors: [{ messageId: 'objectType' }]
     }
   ]
