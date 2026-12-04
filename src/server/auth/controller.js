@@ -9,6 +9,7 @@ import {
   AUTH_SIGN_IN_PATH,
   CHANGE_ORGANISATION_QUERY_PARAM,
   RETURN_PATH,
+  SIGN_IN_AGAIN_QUERY_PARAM,
   SIGNED_OUT_PATH
 } from './auth-urls.js'
 import { statusCodes } from '../common/constants/status-codes.js'
@@ -107,6 +108,11 @@ export const signInController = {
     authUrl.searchParams.set('serviceId', config.get('defraId.serviceId'))
     if (request.query[CHANGE_ORGANISATION_QUERY_PARAM] === 'true') {
       authUrl.searchParams.set('forceReselection', 'true')
+    }
+    if (request.query[SIGN_IN_AGAIN_QUERY_PARAM] === 'true') {
+      // Defra ID shows its sign-in screen again, whatever account is signed
+      // in there, so another can be picked
+      authUrl.searchParams.set('prompt', 'login')
     }
 
     // Generate and store state for CSRF protection
