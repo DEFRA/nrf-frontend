@@ -28,10 +28,10 @@ The boundary check result page and the draw boundary page use [@defra/interactiv
 
 ### Key details
 
-- **UMD builds via CopyPlugin** — the ESM distribution has its own webpack runtime which conflicts with ours. The UMD builds are copied to `.public/interactive-map/` instead (see `CopyPlugin` in `webpack.config.js`). Core and MapLibre provider go in separate subdirectories because both ship an `index.js`.
+- **Bundled ESM** — the package's ESM build is bundled by webpack, which also emits MapLibre's web worker as a `/public/<hash>.mjs` asset. The package sets the worker URL itself, so we don't configure it. Only the package's CSS files are copied, by `CopyPlugin` in `webpack.config.js`.
 - **Separate webpack entry points** — each map page has its own entry (`upload-preview-map`, `draw-boundary-map`) so map code is only loaded on pages that need it.
 - **Server-side coordinate projection** — the impact assessor API defaults to returning geometry in WGS84 (EPSG:4326), which MapLibre requires. No client-side reprojection is needed.
-- **CSP** — map `<script>` tags must include `nonce="{{ nonce }}"` (Blankie). MapLibre needs `workerSrc`/`childSrc` set to `['self', 'blob:']` for web workers, and the `MAP_STYLE_URL` origin is added to `connectSrc` automatically.
+- **CSP** — map `<script>` tags must include `nonce="{{ nonce }}"` (Blankie). MapLibre's worker is same-origin, covered by `'self'` in `workerSrc`; `blob:` is only needed if assets are served cross-origin, when MapLibre wraps the worker in a blob URL, and the `MAP_STYLE_URL` origin is added to `connectSrc` automatically.
 - **`MAP_STYLE_URL`** — set this env var to a [Mapbox Style Spec](https://maplibre.org/maplibre-style-spec/) URL (e.g. OS Maps). Defaults to MapLibre demo tiles for local dev.
 
 ## Other docs

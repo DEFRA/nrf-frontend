@@ -69,7 +69,7 @@ export function wireSavedBoundary(
   interactiveMap,
   { drawPlugin, initialFeature, boundaryInfoPanel }
 ) {
-  // The draw-ml plugin creates its underlying MapboxDraw control asynchronously
+  // The draw plugin creates its underlying MapboxDraw control asynchronously
   // (a React effect gated on the map being ready), so drawPlugin.addFeature is a
   // no-op if called straight from 'map:ready' — it silently drops the feature
   // because the control doesn't exist yet. 'draw:ready' fires once that control

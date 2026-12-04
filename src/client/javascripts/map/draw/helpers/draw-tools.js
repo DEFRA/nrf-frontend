@@ -1,5 +1,10 @@
 import createInteractPlugin from '@defra/interactive-map/plugins/interact'
-import createDrawMLPlugin from '@defra/interactive-map/plugins/draw-ml'
+import createDrawPlugin from '@defra/interactive-map/plugins/draw'
+import {
+  BOUNDARY_FILL_COLOR,
+  BOUNDARY_LINE_WIDTH,
+  BOUNDARY_STROKE_COLOR
+} from '../../shared-helpers/constants.js'
 import { EDIT_ACTION, PANEL_ROOT_ID } from './boundary-info-panel.js'
 import { wireDrawStartPanel } from './draw-start-panel.js'
 import { buildDrawToolsMenuItems } from './draw-tools-menu.js'
@@ -20,7 +25,11 @@ export function createDrawToolsPlugins() {
     deselectOnClickOutside: true
   })
 
-  const drawPlugin = createDrawMLPlugin()
+  const drawPlugin = createDrawPlugin({
+    shapeStroke: BOUNDARY_STROKE_COLOR,
+    shapeFill: BOUNDARY_FILL_COLOR,
+    strokeWidth: BOUNDARY_LINE_WIDTH
+  })
 
   return { interactPlugin, drawPlugin }
 }

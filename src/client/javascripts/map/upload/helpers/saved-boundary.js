@@ -1,3 +1,9 @@
+import {
+  BOUNDARY_FILL_OPACITY,
+  BOUNDARY_LINE_WIDTH,
+  BOUNDARY_STROKE_COLOR
+} from '../../shared-helpers/constants.js'
+
 // Renders the saved boundary as a static, non-interactive GeoJSON source with
 // fixed fill/line paint layers. This is only for read-only preview use (e.g.
 // the upload-preview map). The draw map hydrates the saved boundary into
@@ -66,16 +72,6 @@ export function renderSavedBoundary(
 
 const BOUNDARY_SOURCE_ID = 'boundary'
 
-// Copied from the shapeStroke/shapeFill/strokeWidth defaults in
-// @defra/interactive-map's draw-ml plugin
-// (node_modules/@defra/interactive-map/plugins/beta/draw-ml/src/defaults.js).
-// That plugin has no public API for these values, so this is duplicated by
-// hand to keep the read-only preview visually matching the boundary drawn by
-// the draw tool.
-const BOUNDARY_COLOR = 'rgba(212,53,28,1)'
-const BOUNDARY_FILL_OPACITY = 0.1
-const BOUNDARY_LINE_WIDTH = 2
-
 /**
  * @param {object} map
  * @param {object|null} initialFeature
@@ -100,7 +96,7 @@ export function wireSavedBoundary(map, initialFeature) {
     renderSavedBoundary(map, {
       sourceId: BOUNDARY_SOURCE_ID,
       geojson: initialFeature,
-      color: BOUNDARY_COLOR,
+      color: BOUNDARY_STROKE_COLOR,
       fillOpacity: BOUNDARY_FILL_OPACITY,
       lineWidth: BOUNDARY_LINE_WIDTH
     })

@@ -7,18 +7,13 @@ const mockConstruct = vi.hoisted(() => vi.fn())
 vi.mock('@defra/interactive-map', () => ({
   InteractiveMap: createInteractiveMapConstructMock(mockConstruct)
 }))
-vi.mock('@defra/interactive-map/providers/maplibre', () => ({
-  default: vi.fn()
-}))
 
-import maplibreProvider from '@defra/interactive-map/providers/maplibre'
 import { createInteractiveMap } from './create-interactive-map.js'
 
 describe('createInteractiveMap', () => {
   it('creates the map with the expected default options', () => {
     const mapInstance = { id: 'map' }
     mockConstruct.mockReturnValue(mapInstance)
-    maplibreProvider.mockReturnValue({ provider: 'maplibre' })
     const mapStyles = [{ id: 'style-1' }]
     const plugins = [{ id: 'plugin-1' }]
 

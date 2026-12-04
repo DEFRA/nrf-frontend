@@ -8,7 +8,6 @@ export function configureMocks(mocks) {
   const mockMap = createMockInteractiveMap()
 
   mocks.interactiveMapConstruct.mockReturnValue(mockMap)
-  mocks.maplibreProvider.mockReturnValue({ provider: 'maplibre' })
   mocks.mapStylesPlugin.mockReturnValue({ id: 'mapStyles' })
   mocks.scaleBarPlugin.mockReturnValue({ id: 'scaleBar' })
   mocks.searchPlugin.mockReturnValue({ id: 'search' })
@@ -19,7 +18,7 @@ export function configureMocks(mocks) {
     clear: vi.fn(),
     selectFeature: vi.fn()
   })
-  mocks.drawMLPlugin.mockReturnValue({
+  mocks.drawPlugin.mockReturnValue({
     newPolygon: vi.fn(),
     editFeature: vi.fn(),
     deleteFeature: vi.fn(),
@@ -31,7 +30,7 @@ export function configureMocks(mocks) {
   return {
     _mock: mocks.interactiveMapConstruct,
     _mockMap: mockMap,
-    drawMLPlugin: mocks.drawMLPlugin,
+    drawPlugin: mocks.drawPlugin,
     _emit(eventName, ...args) {
       mockMap.on.mock.calls
         .filter((c) => c[0] === eventName)

@@ -17,12 +17,11 @@ const mswServer = setupMswServer()
 
 const mocks = vi.hoisted(() => ({
   interactiveMapConstruct: vi.fn(),
-  maplibreProvider: vi.fn(),
   mapStylesPlugin: vi.fn(),
   scaleBarPlugin: vi.fn(),
   searchPlugin: vi.fn(),
   interactPlugin: vi.fn(),
-  drawMLPlugin: vi.fn(),
+  drawPlugin: vi.fn(),
   datasetsPlugin: vi.fn(),
   mapKeyPlugin: vi.fn()
 }))
@@ -31,9 +30,6 @@ vi.mock('@defra/interactive-map', () => ({
   InteractiveMap: createInteractiveMapConstructMock(
     mocks.interactiveMapConstruct
   )
-}))
-vi.mock('@defra/interactive-map/providers/maplibre', () => ({
-  default: mocks.maplibreProvider
 }))
 vi.mock('@defra/interactive-map/plugins/map-styles', () => ({
   default: mocks.mapStylesPlugin
@@ -47,8 +43,8 @@ vi.mock('@defra/interactive-map/plugins/search', () => ({
 vi.mock('@defra/interactive-map/plugins/interact', () => ({
   default: mocks.interactPlugin
 }))
-vi.mock('@defra/interactive-map/plugins/draw-ml', () => ({
-  default: mocks.drawMLPlugin
+vi.mock('@defra/interactive-map/plugins/draw', () => ({
+  default: mocks.drawPlugin
 }))
 vi.mock('@defra/interactive-map/plugins/datasets', () => ({
   default: mocks.datasetsPlugin
@@ -243,7 +239,7 @@ describe('draw boundary map init', () => {
 
     await loadModule()
     mockDefra._emit('map:ready', { map: createMockMapInstance() })
-    const drawPlugin = mockDefra.drawMLPlugin.mock.results[0].value
+    const drawPlugin = mockDefra.drawPlugin.mock.results[0].value
     expect(drawPlugin.addFeature).not.toHaveBeenCalled()
 
     mockDefra._emit('draw:ready')
@@ -302,7 +298,7 @@ describe('draw boundary map init', () => {
 
     editButton().click()
 
-    const drawPlugin = mockDefra.drawMLPlugin.mock.results[0].value
+    const drawPlugin = mockDefra.drawPlugin.mock.results[0].value
     expect(drawPlugin.editFeature).toHaveBeenCalledWith(expect.any(String))
   })
 
