@@ -4,7 +4,6 @@ import {
   DRAW_MAP_MAX_ZOOM
 } from '../../shared-helpers/constants.js'
 import { ENGLAND_MAX_BOUNDS } from '../../../../../shared/england-max-bounds.js'
-import { configureMaplibreWorker } from '../../shared-helpers/configure-maplibre-worker.js'
 import { transformRequest } from '../../shared-helpers/transform-request.js'
 
 const DEFAULT_ZOOM = 8.5
@@ -17,8 +16,6 @@ export function createInteractiveMap(
   mapElementId,
   { mapStyles, plugins, bounds, center }
 ) {
-  configureMaplibreWorker()
-
   return new InteractiveMap(mapElementId, {
     behaviour: 'inline',
     mapStyle: mapStyles[0],
