@@ -1,4 +1,8 @@
-import { currentRelationshipId, firstOrgName } from './defra-id-org-claims.js'
+import {
+  currentRelationshipId,
+  firstOrgId,
+  firstOrgName
+} from './defra-id-org-claims.js'
 
 // The developer's name the agent types on the enter address page, and the
 // name Defra ID reports for the signed-in employee or individual.
@@ -23,7 +27,10 @@ export const reviewDetailsSessions = {
     address: { ...reviewDetailsAddress, fullName: developerFullName },
     signin: {
       actualUserType: 'agent',
-      organisation: { organisationName: agentOrganisationName },
+      organisation: {
+        organisationName: agentOrganisationName,
+        organisationId: firstOrgId
+      },
       relationshipId: currentRelationshipId
     }
   },
@@ -31,7 +38,10 @@ export const reviewDetailsSessions = {
     address: { ...reviewDetailsAddress, fullName: '' },
     signin: {
       actualUserType: 'employee',
-      organisation: { organisationName: firstOrgName },
+      organisation: {
+        organisationName: firstOrgName,
+        organisationId: firstOrgId
+      },
       relationshipId: currentRelationshipId
     }
   },

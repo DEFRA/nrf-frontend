@@ -2,11 +2,11 @@ import joi from 'joi'
 import {
   addressSchema,
   maxAddressLineLength,
+  maxFullNameLength,
   maxPostcodeLength,
+  requestToUseUserTypes,
   sanitizedText
 } from '@defra/nrf-library'
-
-const maxFullNameLength = 255
 
 const fullNameErrorMessage = 'Enter the full name'
 const addressLine1ErrorMessage =
@@ -48,7 +48,7 @@ export default function formValidation() {
   return joi.object({
     formVariant: joi
       .string()
-      .valid('individual', 'employee', 'agent')
+      .valid(...requestToUseUserTypes)
       .required()
       .messages({
         'any.required': formVariantErrorMessage,
