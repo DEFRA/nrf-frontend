@@ -2,6 +2,7 @@ import { fullQuote, originalNrlReference } from './quote.js'
 import { recalculatedLevy } from './levy.js'
 import { secondRelationshipId } from './defra-id-org-claims.js'
 import { reviewDetailsSessions } from './review-details-personas.js'
+import { defraIdAccountEmail } from './mock-user.js'
 
 // What the pages after the review page add to the enter address answers: the
 // NRL reference, the levy calculation, the accepted levy and the planning
@@ -11,6 +12,13 @@ export const acceptedRequest = {
   levy: recalculatedLevy,
   acceptLevy: 'yes',
   variation: 'no'
+}
+
+// The sign in values saved when the user continues with the signed-in Defra ID
+// email address on the check email page
+export const continuedEmailCheck = {
+  checkEmail: 'continue',
+  continuedWithEmail: defraIdAccountEmail
 }
 
 // A complete request to use session for each persona, in the shape the pages

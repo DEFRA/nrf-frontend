@@ -1,4 +1,4 @@
-import { defraIdAccountEmail } from './mock-user.js'
+import { anotherDefraIdAccountEmail, defraIdAccountEmail } from './mock-user.js'
 
 export const currentRelationshipId = '81d48d6c-6e94-f011-b4cc-000d3ac28f39'
 
@@ -34,6 +34,13 @@ export const singleOrgEmployeeClaims = {
 export const otherEmailEmployeeClaims = {
   ...singleOrgEmployeeClaims,
   email: defraIdAccountEmail
+}
+
+// A second account with a different email address: an employee of another
+// organisation
+export const otherEmailOtherOrgEmployeeClaims = {
+  ...otherOrgEmployeeClaims,
+  email: anotherDefraIdAccountEmail
 }
 
 export const multiOrgEmployeeClaims = {

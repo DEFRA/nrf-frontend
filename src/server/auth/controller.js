@@ -96,6 +96,11 @@ function clearSignedInUserAnswers(request) {
  */
 export const signInController = {
   async handler(request, h) {
+    // The signed-out page has already acted on a sign in again before sending
+    // the user here, so one still stored belongs to a sign-out the user turned
+    // back from
+    request.yar.clear(SIGN_IN_AGAIN_SESSION_KEY)
+
     // Build the OAuth authorization URL manually to include serviceId and policy
     const oidcConfig = await getOidcConfig(logger)
 

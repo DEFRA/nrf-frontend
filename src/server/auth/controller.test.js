@@ -79,7 +79,8 @@ describe('Auth Controllers', () => {
       const request = {
         query: {},
         yar: {
-          set: vi.fn()
+          set: vi.fn(),
+          clear: vi.fn()
         }
       }
       const h = {
@@ -115,7 +116,7 @@ describe('Auth Controllers', () => {
 
       const request = {
         query: { 'change-organisation': 'true' },
-        yar: { set: vi.fn() }
+        yar: { set: vi.fn(), clear: vi.fn() }
       }
       const h = {
         redirect: vi.fn((url) => ({ redirect: url }))
@@ -135,7 +136,8 @@ describe('Auth Controllers', () => {
       const request = {
         query: {},
         yar: {
-          set: vi.fn()
+          set: vi.fn(),
+          clear: vi.fn()
         }
       }
       const h = {

@@ -70,7 +70,7 @@ const postController = createPostController({
  *                 type: string
  *     responses:
  *       303:
- *         description: Redirect to the review details page, to the check email page when the signed-in email address differs from the quote's, or back to the form on validation failure or a stale or tampered variant field
+ *         description: Redirect to the review details page, or back to the form on validation failure or a stale or tampered variant field. When the signed-in email address differs from the quote's and has not been continued with, redirect to the check email page instead; the submitted address is kept for when the user comes back
  */
 export default [
   {

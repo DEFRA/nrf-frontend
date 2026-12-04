@@ -249,8 +249,8 @@ describe('You have updated your email address page', () => {
     )
   })
 
-  it('should send a post to the enter address page on to the check too', async () => {
-    const { response } = await submitForm({
+  it('should send a post to the enter address page on to the check, keeping the address typed there', async () => {
+    const { response, cookie } = await submitForm({
       requestUrl: enterAddressPath,
       server: getServer(),
       formData: { formVariant: 'employee', ...reviewDetailsAddress },
@@ -259,6 +259,49 @@ describe('You have updated your email address page', () => {
 
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(pagePath)
+
+    const { cookie: continued } = await submitForm({
+      requestUrl: pagePath,
+      server: getServer(),
+      formData: { checkEmail: continueAnswer },
+      cookie
+    })
+    const document = await loadPage({
+      requestUrl: enterAddressPath,
+      server: getServer(),
+      cookie: continued
+    })
+    expect(
+      getByRole(document, 'textbox', { name: 'Address line 1' })
+    ).toHaveValue(reviewDetailsAddress.addressLine1)
+  })
+
+  it('should show none of the enter address page errors on the check', async () => {
+    const failed = await submitForm({
+      requestUrl: enterAddressPath,
+      server: getServer(),
+      formData: { formVariant: 'employee' },
+      cookie: await signInWithQuoteSession()
+    })
+
+    // The form sends the failed post back to itself, and the check sends that on
+    const form = await get(failed.response.headers.location, failed.cookie)
+    expect(form.response.statusCode).toBe(302)
+    expect(form.response.headers.location).toBe(pagePath)
+
+    const document = await loadPage({
+      requestUrl: pagePath,
+      server: getServer(),
+      cookie: form.cookie
+    })
+    expect(document.title).toMatch(/^You have updated your email address - /)
+    expect(
+      queryByRole(document, {
+        link: {
+          name: 'Enter address line 1, typically the building and street'
+        }
+      })
+    ).not.toBeInTheDocument()
   })
 
   it('should show the saved answer selected when the page is revisited', async () => {
