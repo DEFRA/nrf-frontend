@@ -30,15 +30,12 @@ const NAMED_TAGS = new Set(['param', 'arg', 'argument', 'property', 'prop'])
  * @returns {{ type: string, end: number } | null} the type and the index after its closing brace
  */
 const readBracedType = (text, start) => {
+  const depthChange = { '{': 1, '}': -1 }
   let depth = 0
   for (let index = start; index < text.length; index++) {
-    if (text[index] === '{') {
-      depth++
-    } else if (text[index] === '}') {
-      depth--
-      if (depth === 0) {
-        return { type: text.slice(start + 1, index), end: index + 1 }
-      }
+    depth += depthChange[text[index]] ?? 0
+    if (depth === 0) {
+      return { type: text.slice(start + 1, index), end: index + 1 }
     }
   }
   return null
@@ -60,7 +57,7 @@ const parseTag = (commentText, match) => {
   if (!braced) {
     return null
   }
-  const [, name = ''] = commentText.slice(braced.end).match(NAME_PATTERN) ?? []
+  const [, name = ''] = NAME_PATTERN.exec(commentText.slice(braced.end)) ?? []
   return { tag, type: braced.type, name, index: match.index }
 }
 
