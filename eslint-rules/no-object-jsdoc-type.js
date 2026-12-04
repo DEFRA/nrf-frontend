@@ -5,29 +5,73 @@
  * as in `@param {object} params` followed by `@param {string} params.reference`.
  */
 
-const TAG_PATTERN =
-  /@(param|arg|argument|returns?|property|prop)\s+\{((?:[^{}]|\{[^{}]*\})*)\}\s*(\[?[\w.$]+)?/g
+const TAG_PATTERN = /@(param|arg|argument|returns?|property|prop)\b/g
+const NAME_PATTERN = /^\s*\[?([\w.$]+)/
 const OBJECT_TYPE_PATTERN = /(^|[^\w.'"$])(object|Object)(?![\w'"$])/
-const BARE_OBJECT_PATTERN = /^\s*(object|Object)\s*[=?]?\s*$/
+const BARE_OBJECT_TYPES = new Set([
+  'object',
+  'Object',
+  'object=',
+  'Object=',
+  'object?',
+  'Object?'
+])
 const NAMED_TAGS = new Set(['param', 'arg', 'argument', 'property', 'prop'])
 
 /**
- * @param {string | undefined} rawName
- * @returns {string}
+ * @typedef {{ tag: string, type: string, name: string, index: number }} TagEntry
  */
-const tagName = (rawName) => (rawName ?? '').replace(/^\[/, '')
+
+/**
+ * Reads a JSDoc type from the brace at `start` to its matching brace, so
+ * nested shapes such as `{{ a: { b: string } }}` are read whole.
+ * @param {string} text
+ * @param {number} start - the index of the opening brace
+ * @returns {{ type: string, end: number } | null} the type and the index after its closing brace
+ */
+const readBracedType = (text, start) => {
+  let depth = 0
+  for (let index = start; index < text.length; index++) {
+    if (text[index] === '{') {
+      depth++
+    } else if (text[index] === '}') {
+      depth--
+      if (depth === 0) {
+        return { type: text.slice(start + 1, index), end: index + 1 }
+      }
+    }
+  }
+  return null
+}
 
 /**
  * @param {string} commentText - the text of one JSDoc block
- * @returns {Array<{ tag: string, type: string, name: string, index: number }>}
+ * @param {RegExpExecArray} match - a tag found by TAG_PATTERN
+ * @returns {TagEntry | null} null when the tag has no braced type
+ */
+const parseTag = (commentText, match) => {
+  const [tagText, tag] = match
+  const afterTag = match.index + tagText.length
+  const typeStart = afterTag + commentText.slice(afterTag).search(/\S/)
+  if (typeStart < afterTag || commentText[typeStart] !== '{') {
+    return null
+  }
+  const braced = readBracedType(commentText, typeStart)
+  if (!braced) {
+    return null
+  }
+  const [, name = ''] = commentText.slice(braced.end).match(NAME_PATTERN) ?? []
+  return { tag, type: braced.type, name, index: match.index }
+}
+
+/**
+ * @param {string} commentText - the text of one JSDoc block
+ * @returns {TagEntry[]}
  */
 const parseTags = (commentText) =>
-  [...commentText.matchAll(TAG_PATTERN)].map((match) => ({
-    tag: match[1],
-    type: match[2],
-    name: tagName(match[3]),
-    index: match.index
-  }))
+  [...commentText.matchAll(TAG_PATTERN)]
+    .map((match) => parseTag(commentText, match))
+    .filter(Boolean)
 
 /**
  * A bare `object` param or property is a container when sibling tags document
@@ -38,7 +82,7 @@ const parseTags = (commentText) =>
  */
 const isDocumentedContainer = (entry, entries) =>
   NAMED_TAGS.has(entry.tag) &&
-  BARE_OBJECT_PATTERN.test(entry.type) &&
+  BARE_OBJECT_TYPES.has(entry.type.replaceAll(/\s/g, '')) &&
   entry.name !== '' &&
   entries.some((other) => other.name.startsWith(`${entry.name}.`))
 
@@ -58,37 +102,40 @@ export const noObjectJsdocType = {
   },
   create(context) {
     const { sourceCode } = context
-    return {
-      Program() {
-        for (const comment of sourceCode.getAllComments()) {
-          if (comment.type !== 'Block' || !comment.value.startsWith('*')) {
+    // A JSDoc block's text starts after its opening slash and asterisk
+    const blockOpenerLength = '/*'.length
+
+    const checkComments = () => {
+      for (const comment of sourceCode.getAllComments()) {
+        if (comment.type !== 'Block' || !comment.value.startsWith('*')) {
+          continue
+        }
+        const entries = parseTags(comment.value)
+        for (const entry of entries) {
+          if (
+            !OBJECT_TYPE_PATTERN.test(entry.type) ||
+            isDocumentedContainer(entry, entries)
+          ) {
             continue
           }
-          const entries = parseTags(comment.value)
-          for (const entry of entries) {
-            if (
-              !OBJECT_TYPE_PATTERN.test(entry.type) ||
-              isDocumentedContainer(entry, entries)
-            ) {
-              continue
+          const offset = comment.range[0] + blockOpenerLength + entry.index
+          context.report({
+            loc: {
+              start: sourceCode.getLocFromIndex(offset),
+              end: sourceCode.getLocFromIndex(offset + `@${entry.tag}`.length)
+            },
+            messageId: 'objectType',
+            data: {
+              type: entry.type.trim(),
+              tag: entry.tag,
+              name: entry.name || 'params'
             }
-            const offset = comment.range[0] + 2 + entry.index
-            context.report({
-              loc: {
-                start: sourceCode.getLocFromIndex(offset),
-                end: sourceCode.getLocFromIndex(offset + entry.tag.length + 1)
-              },
-              messageId: 'objectType',
-              data: {
-                type: entry.type.trim(),
-                tag: entry.tag,
-                name: entry.name || 'params'
-              }
-            })
-          }
+          })
         }
       }
     }
+
+    return { Program: checkComments }
   }
 }
 

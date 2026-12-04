@@ -165,7 +165,7 @@ function getPanelElements(panelRoot) {
 }
 
 /**
- * @param {{ intersectingEdps?: Array<string|{ label?: string }>, intersectingExcludedAreas?: string[], boundaryMetadata?: object }} results
+ * @param {{ intersectingEdps?: Array<string|{ label?: string }>, intersectingExcludedAreas?: string[], boundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata'] }} results
  * @param {{ areaEl: HTMLElement, perimeterEl: HTMLElement, intersectionsEl: HTMLElement }} elements
  */
 function renderResults(results, { areaEl, perimeterEl, intersectionsEl }) {

@@ -9,7 +9,7 @@ import { withCompleteQuoteSession } from './with-complete-quote-session.js'
  * @param {object} params
  * @param {() => import('@hapi/hapi').Server} params.getServer - the test server getter
  * @param {import('./setup-signed-in-test-server.js').SignIn} params.signIn - the signed-in test server's sign-in function
- * @returns {{ setSession: (session: object | null) => void, signInWithAnswers: (options: { claims?: object, session: object | null }) => Promise<string> }}
+ * @returns {{ setSession: (session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void, signInWithAnswers: (options: { claims?: Record<string, unknown>, session: import('../server/common/types/session.js').RequestToUseSessionData | null }) => Promise<string> }}
  */
 export function setupSeededRequestToUseAnswers({ getServer, signIn }) {
   let session = null
