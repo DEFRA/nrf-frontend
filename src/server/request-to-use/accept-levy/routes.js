@@ -4,6 +4,7 @@ import getViewModel from './get-view-model.js'
 import formValidation from './form-validation.js'
 import getNextPage from './get-next-page.js'
 import { saveAcceptedLevy } from './save-to-session.js'
+import { redirectWhenNoLevy } from '../helpers/redirect-when-no-levy/index.js'
 import { routeId, routePath } from './route-path.js'
 
 export { routePath }
@@ -23,6 +24,8 @@ export { routePath }
  *           text/html:
  *             schema:
  *               type: string
+ *       302:
+ *         description: Redirect to the review and amend page when no levy has been calculated
  *   post:
  *     tags:
  *       - RequestToUse
@@ -49,6 +52,7 @@ export default [
   {
     method: 'GET',
     path: routePath,
+    options: { pre: [{ method: redirectWhenNoLevy }] },
     ...requestToUseController({
       routeId,
       getViewModel

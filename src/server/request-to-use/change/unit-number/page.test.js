@@ -7,6 +7,7 @@ import { loadPage } from '../../../../test-utils/load-page.js'
 import { submitForm } from '../../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../../test-utils/with-complete-quote-session.js'
 import { expectFieldsetError } from '../../../../test-utils/assertions.js'
+import { changedHousingUnits } from '../../../../test-utils/fixtures/quote.js'
 
 describe('Change unit number page', () => {
   const getServer = setupTestServer()
@@ -49,7 +50,7 @@ describe('Change unit number page', () => {
     const { response, cookie } = await submitForm({
       requestUrl: routePath,
       server: getSeededServer(),
-      formData: { housingUnits: 50 },
+      formData: { housingUnits: changedHousingUnits },
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
 
@@ -65,7 +66,7 @@ describe('Change unit number page', () => {
     const housingUnitsValue = [
       ...document.querySelectorAll('.govuk-summary-list__value')
     ][2]
-    expect(housingUnitsValue).toHaveTextContent('50')
+    expect(housingUnitsValue).toHaveTextContent(String(changedHousingUnits))
   })
 
   it('should show a validation error and keep the review back link when a change is submitted with no answer', async () => {

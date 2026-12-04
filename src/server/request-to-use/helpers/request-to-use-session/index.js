@@ -207,6 +207,18 @@ export const getAddressForCurrentAccount = (request) =>
   })
 
 /**
+ * Clears the levy calculation and the accepted levy, so a changed housing
+ * units answer or boundary cannot be submitted with the levy priced before it.
+ * Without a levy, the pages after the review page send the user back to it to
+ * price a new one.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {void}
+ */
+export const clearLevy = (request) => {
+  requestToUseSession.save(request, { levy: undefined, acceptLevy: undefined })
+}
+
+/**
  * Clears what belongs to the Defra ID account the user signed in with (the
  * address, the organisation and the resolved user type), keeping the intended
  * user type and every other answer.

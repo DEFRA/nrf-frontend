@@ -2,6 +2,7 @@ import { quoteController } from '../../../quote/controller-get.js'
 import { createDrawBoundaryApiRoutes } from '../../../quote/draw-boundary/routes.js'
 import { createSaveBoundaryHandler } from '../../../quote/draw-boundary/controller.js'
 import { routePath as reviewQuoteDetailsPath } from '../../review-quote-details/route-path.js'
+import { clearLevyWhenAnswerChanges } from '../../helpers/clear-levy-when-answer-changes/index.js'
 import { routePath as changeExcludedAreaPath } from '../excluded-area/route-path.js'
 import { routePath as changeNotInEdpPath } from '../not-in-edp/route-path.js'
 import getViewModel from './get-view-model.js'
@@ -59,10 +60,13 @@ export default [
     // A boundary that intersects an EDP saves and returns to the review page;
     // the ineligible outcomes drop out at their change aliases, like the other
     // dropout pages an answer change can reach.
-    saveHandler: createSaveBoundaryHandler({
-      successPath: reviewQuoteDetailsPath,
-      excludedAreaPath: changeExcludedAreaPath,
-      notInEdpPath: changeNotInEdpPath
+    saveHandler: clearLevyWhenAnswerChanges({
+      answer: 'boundaryGeojson',
+      save: createSaveBoundaryHandler({
+        successPath: reviewQuoteDetailsPath,
+        excludedAreaPath: changeExcludedAreaPath,
+        notInEdpPath: changeNotInEdpPath
+      })
     })
   })
 ]

@@ -2,6 +2,9 @@ export const originalNrlReference = 'NRL-654321'
 
 export const malformedReference = 'not-a-reference'
 
+// A number of housing units different from the saved quote's, for a change
+export const changedHousingUnits = 50
+
 export const fullQuote = {
   reference: 'NRL-123456',
   boundary: {
