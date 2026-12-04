@@ -9,8 +9,8 @@ const useNextPage = ({ nextPage }) => nextPage
 
 /**
  * @param {import('@hapi/hapi').Request} _request
- * @param {object} payload - the validated payload
- * @returns {object} the payload, unsaved
+ * @param {Record<string, unknown>} payload - the validated payload
+ * @returns {Record<string, unknown>} the payload, unsaved
  */
 const useSubmittedPayload = (_request, payload) => payload
 
@@ -19,11 +19,11 @@ const useSubmittedPayload = (_request, payload) => payload
  * on failure), saves it to the session, and redirects to the next page.
  * @param {object} params
  * @param {() => import('joi').ObjectSchema} params.formValidation - returns the payload schema
- * @param {(sessionData: object | null) => string} params.getNextPage - receives the session data returned by saveToSession
- * @param {(request: import('@hapi/hapi').Request, payload: object) => object | null} [params.saveToSession] - saves the payload and returns the merged session data (default: saves nothing and returns the payload)
+ * @param {(sessionData: Record<string, unknown> | null) => string} params.getNextPage - receives the session data returned by saveToSession
+ * @param {(request: import('@hapi/hapi').Request, payload: Record<string, unknown>) => Record<string, unknown> | null} [params.saveToSession] - saves the payload and returns the merged session data (default: saves nothing and returns the payload)
  * @param {(params: { nextPage: string, request: import('@hapi/hapi').Request }) => string} [params.resolveRedirect] - adjusts the redirect target (default: the next page)
- * @param {object} [params.payloadOptions] - passed through to the route's options.payload
- * @returns {{ options: object, handler: import('@hapi/hapi').Lifecycle.Method }} route config
+ * @param {import('@hapi/hapi').RouteOptions['payload']} [params.payloadOptions] - passed through to the route's options.payload
+ * @returns {{ options: import('@hapi/hapi').RouteOptions, handler: import('@hapi/hapi').Lifecycle.Method }} route config
  */
 export const createPostController = ({
   formValidation,

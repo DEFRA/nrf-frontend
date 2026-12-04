@@ -28,8 +28,8 @@ export function createDrawToolsPlugins() {
 function noop() {}
 
 /**
- * @param {object} interactiveMap
- * @param {{ interactPlugin: object }} params
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {{ interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin }} params
  */
 function wireDrawStateEvents(interactiveMap, { interactPlugin }) {
   function onDrawStarted() {
@@ -48,7 +48,7 @@ function wireDrawStateEvents(interactiveMap, { interactPlugin }) {
 }
 
 /**
- * @param {object} interactiveMap
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
  * @param {{ setSelectedFeatureIds: Function, getHasBoundary: Function }} params
  */
 function wireSelectionEvents(
@@ -87,8 +87,8 @@ function wireSelectionEvents(
  * boundary hydrated from a previous session, via initialBoundaryFeatureId)
  * since the panel has no direct reference to the drawn feature itself.
  *
- * @param {object} interactiveMap
- * @param {{ interactPlugin: object, drawPlugin: object, initialBoundaryFeatureId: string|null, setBoundaryState: Function }} params
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {{ interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, initialBoundaryFeatureId: string|null, setBoundaryState: Function }} params
  */
 function wireBoundaryInfoEdit(
   interactiveMap,
@@ -129,7 +129,7 @@ function wireBoundaryInfoEdit(
   }
 
   /**
-   * @param {object} feature
+   * @param {import('geojson').Feature} feature
    */
   function onBoundaryFeatureSaved(feature) {
     boundaryFeatureId = feature?.id ?? boundaryFeatureId
@@ -148,8 +148,8 @@ function wireBoundaryInfoEdit(
 }
 
 /**
- * @param {object} interactiveMap
- * @param {{ interactPlugin: object, drawPlugin: object, mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {{ interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
  */
 export function wireDrawTools(
   interactiveMap,

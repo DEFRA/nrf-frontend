@@ -3,7 +3,7 @@ import { CHANGE_ORGANISATION_PATH } from '../../auth/auth-urls.js'
 /**
  * The signed-in user's name: the account display name when the profile has
  * one, otherwise the first and last name joined.
- * @param {object} [profile] - the Defra ID profile from the auth credentials
+ * @param {{ name?: string, firstName?: string, lastName?: string }} [profile] - the Defra ID profile from the auth credentials
  * @returns {string} the display name, empty when the profile has none
  */
 export const getDisplayName = (profile) =>

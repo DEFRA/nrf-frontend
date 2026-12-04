@@ -8,7 +8,7 @@ import { requestToUseSession } from '../server/request-to-use/helpers/request-to
  * not updated by a response taken over before the handler (sign-in redirects,
  * session guards) or by an error.
  * @param {import('@hapi/hapi').Server} server
- * @returns {() => object | null} reader for the last session seen
+ * @returns {() => import('../server/common/types/session.js').RequestToUseSessionData | null} reader for the last session seen
  */
 export function observeRequestToUseSession(server) {
   let session = null

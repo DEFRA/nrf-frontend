@@ -8,6 +8,15 @@ import {
 import { logger } from '../../../logger/index.js'
 import { postJson } from './post-json.js'
 import { stopTileLoading } from './stop-tile-loading.js'
+
+/**
+ * What the draw page tracks about the boundary check: the latest result, whether
+ * a check is running, and the MapLibre map once it is ready.
+ * @typedef {object} BoundaryInfoState
+ * @property {import('../../../../../server/common/types/boundary.js').BoundaryCheck | null} latestPayload
+ * @property {boolean} checkInFlight
+ * @property {import('maplibre-gl').Map | null} mapInstance
+ */
 import { ALL_LAYER_IDS } from '../../shared-helpers/datasets.js'
 
 const PANEL_ID = 'boundaryInfo'
@@ -41,7 +50,7 @@ const DONE_BUTTON_SELECTOR = '.im-c-map-button--draw-done'
 const CHECKING_BODY_CLASS = 'app-draw-boundary-checking'
 
 /**
- * @param {{ saveAndContinueUrl: string, csrfToken: string, state: object }} params
+ * @param {{ saveAndContinueUrl: string, csrfToken: string, state: BoundaryInfoState }} params
  */
 async function submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }) {
   if (!saveAndContinueUrl || !state.latestPayload) {
@@ -76,9 +85,9 @@ async function submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }) {
 }
 
 /**
- * @param {object} interactiveMap
- * @param {{ checkUrl: string, csrfToken: string, state: object }} params
- * @param {object} feature
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {{ checkUrl: string, csrfToken: string, state: BoundaryInfoState }} params
+ * @param {import('geojson').Feature} feature
  */
 async function runBoundaryCheck(
   interactiveMap,
@@ -131,7 +140,7 @@ async function runBoundaryCheck(
 }
 
 /**
- * @param {object} interactiveMap
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
  */
 function onDrawModeStarted(interactiveMap) {
   setSaveButtonDisabled(true)
@@ -139,7 +148,7 @@ function onDrawModeStarted(interactiveMap) {
 }
 
 /**
- * @param {object} interactiveMap
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
  */
 function addBoundaryInfoPanel(interactiveMap) {
   interactiveMap.addPanel(PANEL_ID, {
@@ -177,7 +186,7 @@ function addBoundaryInfoPanel(interactiveMap) {
 }
 
 /**
- * @param {object} state
+ * @param {BoundaryInfoState} state
  * @param {MouseEvent} clickEvent
  */
 function onDoneClickCapture(state, clickEvent) {
@@ -191,7 +200,7 @@ function onDoneClickCapture(state, clickEvent) {
 }
 
 /**
- * @param {object} state
+ * @param {BoundaryInfoState} state
  * @param {{ saveAndContinueUrl: string, csrfToken: string }} params
  * @param {MouseEvent} clickEvent
  */
@@ -212,8 +221,8 @@ function onSaveClick(state, { saveAndContinueUrl, csrfToken }, clickEvent) {
 }
 
 /**
- * @param {object} interactiveMap
- * @param {object} state
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {BoundaryInfoState} state
  */
 function onDrawCancelled(interactiveMap, state) {
   if (state.latestPayload) {
@@ -223,8 +232,8 @@ function onDrawCancelled(interactiveMap, state) {
 }
 
 /**
- * @param {object} interactiveMap
- * @param {object} state
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {BoundaryInfoState} state
  */
 function onDrawDelete(interactiveMap, state) {
   state.latestPayload = null
@@ -233,7 +242,7 @@ function onDrawDelete(interactiveMap, state) {
 }
 
 /**
- * @param {object} interactiveMap
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
  * @param {{ checkUrl: string, csrfToken: string, saveAndContinueUrl: string }} params
  */
 export function wireBoundaryInfoPanel(

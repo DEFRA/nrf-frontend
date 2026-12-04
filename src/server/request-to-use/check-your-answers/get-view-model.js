@@ -34,7 +34,7 @@ const userTypeOptionValues = {
  * Red line boundary answer, derived from the saved boundary rather than
  * boundaryEntryType. boundaryFilename is user-controlled: it only ever flows
  * into value.text, which govukSummaryList escapes (value.html would not be).
- * @param {object} quote - the quote session data
+ * @param {import('../../common/types/session.js').QuoteSessionData} quote - the quote session data
  * @returns {string} the row value for the red line boundary
  */
 const boundaryAnswerText = (quote) => {
@@ -56,8 +56,8 @@ const notApplicableText = 'Not applicable'
  * rendering while one is blank. The reference only has a change link once the
  * original permission is committed: until then the committed answer's own
  * change page leads to it.
- * @param {object} [requestToUse] - the request to use session data
- * @returns {Array<object>} summary list rows for the planning amendment answers
+ * @param {import('../../common/types/session.js').RequestToUseSessionData} [requestToUse] - the request to use session data
+ * @returns {import('../../common/types/view-model.js').SummaryListRow[]} summary list rows for the planning amendment answers
  */
 const planningAmendmentRows = (requestToUse) => {
   if (requestToUse?.variation == null) {
@@ -123,10 +123,10 @@ const planningAmendmentRows = (requestToUse) => {
  * only missing when the Defra ID profile carries none, and an individual
  * never has a business name.
  * @param {object} params
- * @param {object} params.requestToUse - the request to use session data
- * @param {object} [params.address] - the saved enter address answers, already checked against the signed-in relationship
+ * @param {import('../../common/types/session.js').RequestToUseSessionData} params.requestToUse - the request to use session data
+ * @param {import('../../common/types/session.js').EnterAddressAnswers} [params.address] - the saved enter address answers, already checked against the signed-in relationship
  * @param {string} [params.accountFullName] - the signed-in user's own name
- * @returns {Array<object>} summary list rows for the request to use answers
+ * @returns {import('../../common/types/view-model.js').SummaryListRow[]} summary list rows for the request to use answers
  */
 const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
   const variant = requestToUse?.signin?.actualUserType
@@ -191,9 +191,9 @@ const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
  * development has housing. The email address is the one the request is made
  * under, as getRequestEmailAddress gives it.
  * @param {object} params
- * @param {object} [params.quote] - the quote session data saved when the quote was created
+ * @param {import('../../common/types/session.js').QuoteSessionData} [params.quote] - the quote session data saved when the quote was created
  * @param {string | undefined} [params.emailAddress] - the email address the request is made under
- * @returns {Array<object>} summary list rows for the quote's development details
+ * @returns {import('../../common/types/view-model.js').SummaryListRow[]} summary list rows for the quote's development details
  */
 const developmentDetailsRows = ({ quote, emailAddress }) =>
   [
@@ -232,7 +232,7 @@ const developmentDetailsRows = ({ quote, emailAddress }) =>
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the check your answers page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the check your answers page
  */
 export default function getViewModel({ session, signedInUser } = {}) {
   const requestToUse = session?.requestToUse

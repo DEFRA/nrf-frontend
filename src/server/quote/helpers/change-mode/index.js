@@ -24,7 +24,7 @@ export const isDropoutPage = (path) => dropoutPaths.has(path)
 /**
  * Whether the request is in change mode — the user is editing a previous
  * answer from check-your-answers rather than walking the journey forwards.
- * @param {object} [query] - the parsed request query
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query
  * @returns {boolean}
  */
 export const isChangeMode = (query) => query?.change === 'true'
@@ -34,7 +34,7 @@ export const isChangeMode = (query) => query?.change === 'true'
  * page (check your answers or the review page) with an ineligible saved
  * boundary. Those dropouts link back to the summary page the user came from,
  * not to the boundary step the boundary came from.
- * @param {object} [query] - the parsed request query
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query
  * @returns {boolean}
  */
 export const isFromSummary = (query) => query?.fromSummary === 'true'
@@ -44,7 +44,7 @@ export const isFromSummary = (query) => query?.fromSummary === 'true'
  * back links keep the mode alive across PRG navigations.
  * @param {string} path - a path without an existing query string is assumed to
  * be a bare path; an existing query string is preserved
- * @param {object} [query] - the parsed request query
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query
  * @returns {string}
  */
 export const appendChangeParam = (path, query) => {

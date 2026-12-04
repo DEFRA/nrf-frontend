@@ -7,8 +7,8 @@ import { checkPath, savePath } from './routes.js'
  * model spreads the quote page's and repoints the map's endpoints and back
  * link at the change alias: geometry checks, saves and the back link all stay
  * inside the request to use journey.
- * @param {object} quoteData - the quote session data
- * @returns {object} view model for the change draw boundary page
+ * @param {import('../../../common/types/session.js').QuoteSessionData} quoteData - the quote session data
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change draw boundary page
  */
 export default function getViewModel(quoteData) {
   return {

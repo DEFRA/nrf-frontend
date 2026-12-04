@@ -10,8 +10,8 @@ import { requestToUseSession } from '../request-to-use-session/index.js'
  * Maps a quote record from the backend to the quote journey's session shape.
  * isHousing is not stored in the database: a saved quote can only exist for a
  * housing development.
- * @param {object} quote - quote record from the backend
- * @returns {object} quote session data, without the boundary geojson
+ * @param {import('../../../common/types/backend-quote.js').BackendQuote} quote - quote record from the backend
+ * @returns {import('../../../common/types/session.js').QuoteSessionData} quote session data, without the boundary geojson
  */
 const toQuoteSessionData = (quote) => ({
   planningType: quote.planningType,
@@ -29,7 +29,7 @@ const toQuoteSessionData = (quote) => ({
  * rather than the quote answers.
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request
- * @param {object} params.quote - quote record from the backend
+ * @param {import('../../../common/types/backend-quote.js').BackendQuote} params.quote - quote record from the backend
  */
 export const seedSessionFromQuote = ({ request, quote }) => {
   clearAllSessionData(request)

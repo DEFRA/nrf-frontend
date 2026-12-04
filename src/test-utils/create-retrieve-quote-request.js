@@ -7,9 +7,9 @@ import { requestToUseJourneySession } from './fixtures/session.js'
  * @param {object} params
  * @param {string} params.path
  * @param {string} [params.method]
- * @param {object} [params.query]
+ * @param {import('@hapi/hapi').RequestQuery} [params.query]
  * @param {Record<string, unknown>} [params.session]
- * @returns {object}
+ * @returns {ReturnType<typeof createSessionRequest>}
  */
 export const createRetrieveQuoteRequest = ({
   path,

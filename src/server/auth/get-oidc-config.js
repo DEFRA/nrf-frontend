@@ -7,7 +7,7 @@ let cachedConfig
  * memoising it in memory. The discovery document is static for a provider, so it
  * is fetched once per process (refreshed on each deploy) rather than on every
  * sign-in. A failed fetch is not cached, so a later call retries.
- * @returns {Promise<Object>} OIDC configuration including authorization_endpoint, token_endpoint, jwks_uri, end_session_endpoint
+ * @returns {Promise<{ issuer: string, authorization_endpoint: string, token_endpoint: string, jwks_uri: string, end_session_endpoint: string }>} OIDC configuration including authorization_endpoint, token_endpoint, jwks_uri, end_session_endpoint
  */
 export async function getOidcConfig(logger) {
   if (cachedConfig) {

@@ -1,0 +1,54 @@
+// JSDoc typedefs for the journey session namespaces. The module has no
+// runtime code.
+
+/**
+ * The quote journey's answers, also seeded from a saved quote in the request
+ * to use journey.
+ * @typedef {object} QuoteSessionData
+ * @property {string | null} [planningType]
+ * @property {string | null} [isHousing]
+ * @property {string | null} [boundaryEntryType]
+ * @property {import('./boundary.js').BoundaryCheck | null} [boundaryGeojson]
+ * @property {string | null} [boundaryFilename]
+ * @property {number | string | null} [housingUnits]
+ * @property {string | null} [email]
+ * @property {boolean} [disableAnalyticsAudit]
+ */
+
+/**
+ * The enter address answers.
+ * @typedef {object} EnterAddressAnswers
+ * @property {string} [fullName] only an agent types one
+ * @property {string} addressLine1
+ * @property {string} [addressLine2]
+ * @property {string} townOrCity
+ * @property {string} [county]
+ * @property {string} postcode
+ */
+
+/**
+ * The request to use journey's own answers.
+ * @typedef {object} RequestToUseSessionData
+ * @property {string} [nrlReference]
+ * @property {string} [originalNrlReference]
+ * @property {import('../services/nrf-impact-assessor.js').LevyCalculation} [levy]
+ * @property {string} [acceptLevy]
+ * @property {string} [variation]
+ * @property {string} [originalCommitted]
+ * @property {{ intendedUserType?: string, actualUserType?: 'individual' | 'employee' | 'agent', organisation?: { organisationName?: string, organisationId?: string }, relationshipId?: string }} [signin]
+ * @property {EnterAddressAnswers} [address]
+ */
+
+/**
+ * @typedef {object} RetrieveQuoteSessionData
+ * @property {string | null} [hasNrlReference]
+ * @property {string | null} [nrlReference]
+ * @property {string | null} [email]
+ */
+
+/**
+ * @typedef {object} ManageSessionData
+ * @property {string} [whatWouldYouLikeToDo]
+ */
+
+export {}

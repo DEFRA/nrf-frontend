@@ -12,7 +12,7 @@ const DEFAULT_ZOOM = 8.5
 
 /**
  * @param {string} mapElementId
- * @param {{ mapStyles: object[], plugins: object[], bounds: number[]|null, center: number[]|null }} params
+ * @param {{ mapStyles: ReturnType<typeof import('../../shared-helpers/styles.js').getMapStyles>, plugins: import('../../shared-helpers/map-types.js').MapPlugin[], bounds: number[]|null, center: number[]|null }} params
  */
 export function createInteractiveMap(
   mapElementId,

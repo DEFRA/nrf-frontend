@@ -1,8 +1,8 @@
 /**
  * Transform browser error event to ECS (Elastic Common Schema) format
  * Uses only CDP-allowed subset of ECS fields
- * @param {Object} event - Browser error event payload
- * @returns {Object} ECS-formatted log entry
+ * @param {import('./index.js').BrowserLogEvent} event - Browser error event payload
+ * @returns {Record<string, unknown>} ECS-formatted log entry
  */
 export function toEcs(event) {
   const ts =

@@ -6,7 +6,7 @@ export const pageHeading =
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the enter the original reference page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the enter the original reference page
  */
 export default function getViewModel({ session } = {}) {
   return {

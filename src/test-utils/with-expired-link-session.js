@@ -13,8 +13,8 @@ export const expiredLinkToken = magicLinkToken
  * Prime the link expired session by driving the real route: open a magic link
  * the backend reports as expired. Returns the session cookie.
  * @param {object} params
- * @param {object} params.server
- * @param {object} params.mswServer
+ * @param {import('@hapi/hapi').Server} params.server
+ * @param {import('msw/node').SetupServerApi} params.mswServer
  * @returns {Promise<string>}
  */
 export async function withExpiredLinkSession({ server, mswServer }) {
@@ -30,8 +30,8 @@ export async function withExpiredLinkSession({ server, mswServer }) {
  * Open a magic link the backend reports as expired, then load the link
  * expired page with the session that creates.
  * @param {object} params
- * @param {object} params.server
- * @param {object} params.mswServer
+ * @param {import('@hapi/hapi').Server} params.server
+ * @param {import('msw/node').SetupServerApi} params.mswServer
  * @returns {Promise<{ document: Document, cookie: string }>}
  */
 export async function loadExpiredLinkPage({ server, mswServer }) {
@@ -48,8 +48,8 @@ export async function loadExpiredLinkPage({ server, mswServer }) {
  * Open a magic link the backend reports as expired, then submit the request a
  * new link form on the link expired page.
  * @param {object} params
- * @param {object} params.server
- * @param {object} params.mswServer
+ * @param {import('@hapi/hapi').Server} params.server
+ * @param {import('msw/node').SetupServerApi} params.mswServer
  */
 export async function submitRequestNewLink({ server, mswServer }) {
   const cookie = await withExpiredLinkSession({ server, mswServer })

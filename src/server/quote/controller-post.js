@@ -14,7 +14,7 @@ import {
  * change mode alive.
  * @param {object} params
  * @param {string} params.nextPage - journey-derived next page path
- * @param {object} params.query - the parsed request query
+ * @param {import('@hapi/hapi').RequestQuery} params.query - the parsed request query
  * @param {boolean} [params.continueToNextPageInChangeMode=false] - when true,
  *   a change-mode POST still follows nextPage, carrying change=true so the
  *   sub-journey it starts (boundary-type's draw or upload steps) keeps

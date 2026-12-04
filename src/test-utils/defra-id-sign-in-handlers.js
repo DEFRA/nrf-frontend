@@ -10,7 +10,7 @@ const SIGNING_SECRET = 'test-signing-secret-not-for-production'
  * MSW handlers that let a test server complete a Defra ID sign-in: the OIDC
  * well-known document and the token endpoint.
  * @param {Object} [options]
- * @param {() => object} [options.getClaims] - Returns the claims the token endpoint issues, read on each request so tests can override them
+ * @param {() => Record<string, unknown>} [options.getClaims] - Returns the claims the token endpoint issues, read on each request so tests can override them
  * @returns {import('msw').RequestHandler[]}
  */
 export function defraIdSignInHandlers({ getClaims = () => mockUser } = {}) {

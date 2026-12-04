@@ -6,10 +6,10 @@ import { retrieveQuoteSession } from './helpers/retrieve-quote-session/index.js'
 
 /**
  * @typedef {object} ViewModelInput
- * @property {{ quote: object | null, retrieveQuote: object | null, requestToUse: object | null }} [session] - the session namespaces
+ * @property {{ quote: import('../common/types/session.js').QuoteSessionData | null, retrieveQuote: import('../common/types/session.js').RetrieveQuoteSessionData | null, requestToUse: import('../common/types/session.js').RequestToUseSessionData | null }} [session] - the session namespaces
  * @property {import('../common/helpers/get-signed-in-user.js').SignedInUser} [signedInUser] - undefined when signed out
- * @property {object} [formSubmitData] - the values flashed by a failed form post
- * @property {object} [query] - the parsed request query
+ * @property {Record<string, unknown>} [formSubmitData] - the values flashed by a failed form post
+ * @property {import('@hapi/hapi').RequestQuery} [query] - the parsed request query
  */
 
 /**

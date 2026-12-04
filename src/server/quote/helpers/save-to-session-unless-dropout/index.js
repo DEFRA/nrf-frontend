@@ -16,10 +16,10 @@ import {
  * handling — including the guard that holds an ineligible first-run answer
  * on its dropout page — is untouched.
  * @param {object} params
- * @param {(sessionData: object | null) => string} params.getNextPage - the page's next-page decision, called on the submitted payload (single-question pages carry the field it reads)
+ * @param {(sessionData: import('../../../common/types/session.js').QuoteSessionData | null) => string} params.getNextPage - the page's next-page decision, called on the submitted payload (single-question pages carry the field it reads)
  * @param {Function} [params.saveToSession] - the page's save
- * @param {(query: object) => boolean} [params.isChangeMode] - whether the request changes a previous answer (default: the quote journey's ?change=true check)
- * @returns {(request: import('@hapi/hapi').Request, payload: object) => object} the payload unsaved when a change-mode POST leads to a dropout page, else the saved session data
+ * @param {(query: import('@hapi/hapi').RequestQuery) => boolean} [params.isChangeMode] - whether the request changes a previous answer (default: the quote journey's ?change=true check)
+ * @returns {(request: import('@hapi/hapi').Request, payload: Record<string, unknown>) => Record<string, unknown> | import('../../../common/types/session.js').QuoteSessionData} the payload unsaved when a change-mode POST leads to a dropout page, else the saved session data
  */
 export const saveToSessionUnlessDropout =
   ({

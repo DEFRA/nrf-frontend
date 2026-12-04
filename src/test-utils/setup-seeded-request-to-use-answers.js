@@ -9,7 +9,7 @@ import { withCompleteQuoteSession } from './with-complete-quote-session.js'
  * @param {object} params
  * @param {() => import('@hapi/hapi').Server} params.getServer - the test server getter
  * @param {import('./setup-signed-in-test-server.js').SignIn} params.signIn - the signed-in test server's sign-in function
- * @returns {{ setSession: (session: object | null) => void, signInWithAnswers: (options: { claims?: object, session: object | null }) => Promise<string> }}
+ * @returns {{ setSession: (session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void, signInWithAnswers: (options: { claims?: Record<string, unknown>, session: import('../server/common/types/session.js').RequestToUseSessionData | null }) => Promise<string> }}
  */
 export function setupSeededRequestToUseAnswers({ getServer, signIn }) {
   let session = null
@@ -23,7 +23,7 @@ export function setupSeededRequestToUseAnswers({ getServer, signIn }) {
   })
 
   /**
-   * @param {object | null} answers - the request to use answers to save after every later response; null saves none
+   * @param {import('../server/common/types/session.js').RequestToUseSessionData | null} answers - the request to use answers to save after every later response; null saves none
    * @returns {void}
    */
   function setSession(answers) {
@@ -34,8 +34,8 @@ export function setupSeededRequestToUseAnswers({ getServer, signIn }) {
    * Seeds the answers, then signs in as the persona over a completed quote
    * session, so a page's guards see both the saved quote and the answers.
    * @param {object} options
-   * @param {object} [options.claims] - the Defra ID token claims of the persona to sign in as
-   * @param {object | null} options.session - the request to use answers to seed
+   * @param {Record<string, unknown>} [options.claims] - the Defra ID token claims of the persona to sign in as
+   * @param {import('../server/common/types/session.js').RequestToUseSessionData | null} options.session - the request to use answers to seed
    * @returns {Promise<string>} the signed-in session cookie
    */
   async function signInWithAnswers({ claims, session: answers }) {

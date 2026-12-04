@@ -116,7 +116,7 @@ export const requestToUseSession = createSessionNamespace({
  * rest of the request to use session untouched.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ originalReference: string }} payload
- * @returns {object | null} the merged request to use data
+ * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveOriginalReference = (request, payload) =>
   requestToUseSession.save(request, {
@@ -128,7 +128,7 @@ export const saveOriginalReference = (request, payload) =>
  * intended user type, keeping any other sign in values already saved.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ defraAccountUserType: string }} payload
- * @returns {object | null} the merged request to use data
+ * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveDefraAccountUserType = (request, payload) =>
   requestToUseSession.save(request, {
@@ -145,7 +145,7 @@ export const saveDefraAccountUserType = (request, payload) =>
  * relationship; the hidden formVariant field is never saved.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ fullName?: string, addressLine1: string, addressLine2?: string, townOrCity: string, county?: string, postcode: string }} payload
- * @returns {object | null} the merged request to use data
+ * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveEnterAddress = (request, payload) => {
   const { organisation: profileOrganisation = {}, currentRelationshipId } =
@@ -183,9 +183,9 @@ export const saveEnterAddress = (request, payload) => {
  * removes such an address when another account signs in; this is the read-side
  * check, so one left behind for any other reason is never shown either.
  * @param {object} params
- * @param {object | null} [params.requestToUse] - the request to use session
+ * @param {import('../../../common/types/session.js').RequestToUseSessionData | null} [params.requestToUse] - the request to use session
  * @param {string} [params.currentRelationshipId] - the signed-in user's relationship
- * @returns {object | undefined} the saved address, or undefined when there is none for this account
+ * @returns {import('../../../common/types/session.js').EnterAddressAnswers | undefined} the saved address, or undefined when there is none for this account
  */
 export const getAddressForRelationship = ({
   requestToUse,
@@ -197,7 +197,7 @@ export const getAddressForRelationship = ({
 
 /**
  * @param {import('@hapi/hapi').Request} request
- * @returns {object | undefined} the saved address for the signed-in relationship
+ * @returns {import('../../../common/types/session.js').EnterAddressAnswers | undefined} the saved address for the signed-in relationship
  */
 export const getAddressForCurrentAccount = (request) =>
   getAddressForRelationship({

@@ -9,10 +9,10 @@ const checkYourAnswersPath = '/request-to-use/check-your-answers'
  * the Defra ID relationship the fixtures' address was entered under, with an
  * account that has a name.
  * @param {object} [params]
- * @param {object | undefined} [params.requestToUse] - the request to use session data; omitted for no session
- * @param {object} [params.query] - the parsed request query
- * @param {object} [params.profile] - Defra ID profile values to override, e.g. the name claims
- * @returns {object}
+ * @param {import('../server/common/types/session.js').RequestToUseSessionData | undefined} [params.requestToUse] - the request to use session data; omitted for no session
+ * @param {import('@hapi/hapi').RequestQuery} [params.query] - the parsed request query
+ * @param {Record<string, unknown>} [params.profile] - Defra ID profile values to override, e.g. the name claims
+ * @returns {ReturnType<typeof createSessionRequest>}
  */
 export const createCheckYourAnswersRequest = ({
   requestToUse,

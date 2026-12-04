@@ -7,7 +7,7 @@ export const pageHeading = 'Enter your NRL reference'
 /**
  * Returns the normalised reference from the query string, or undefined when it
  * is absent or fails the same rule applied to the submitted form.
- * @param {object} query - parsed query string
+ * @param {import('@hapi/hapi').RequestQuery} query - parsed query string
  * @returns {string | undefined} the valid reference
  */
 function getValidQueryReference(query) {
@@ -16,7 +16,7 @@ function getValidQueryReference(query) {
 }
 
 /**
- * @param {object} query - parsed query string
+ * @param {import('@hapi/hapi').RequestQuery} query - parsed query string
  * @returns {boolean} true when the user followed the link in the quote email
  */
 function isFromQuoteEmail(query) {
@@ -25,7 +25,7 @@ function isFromQuoteEmail(query) {
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} template data
+ * @returns {import('../../common/types/view-model.js').ViewModel} template data
  */
 export default function getViewModel({
   session,

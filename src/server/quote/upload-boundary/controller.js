@@ -15,7 +15,7 @@ const routeId = 'upload-boundary'
 
 /**
  * @param {object} params
- * @param {object} params.request
+ * @param {import('@hapi/hapi').Request} params.request
  * @param {string} params.redirectPath - the checking file page the CDP
  *   uploader redirects back to
  */
