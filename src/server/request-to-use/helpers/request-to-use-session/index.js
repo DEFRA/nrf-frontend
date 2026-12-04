@@ -1,5 +1,11 @@
 import joi from 'joi'
-import { maxAddressLineLength } from '@defra/nrf-library'
+import {
+  defraIdSchema,
+  levyCalculationSchema,
+  maxAddressLineLength,
+  maxFullNameLength,
+  requestToUseUserTypes
+} from '@defra/nrf-library'
 import { createSessionNamespace } from '../../../common/helpers/session-namespace/index.js'
 import enterAddressValidation from '../../enter-address/form-validation.js'
 import enterNrlReferenceValidation from '../../enter-nrl-reference/form-validation.js'
@@ -31,20 +37,10 @@ const originalCommitted = originalCommittedValidation()
   .extract('originalCommitted')
   .optional()
 
-const maxInteger = 2147483647
-
 // The levy calculation exactly as the impact assessor returned it, so check
 // your answers can send every field to the backend as the calculation history.
-const levy = joi.object({
-  calculationDate: joi.string().isoDate().raw().required(),
-  provisionalAmount: joi.number().precision(2).min(0).required(),
-  inflationAdjustedAmount: joi.number().precision(2).min(0).required(),
-  originalBaseAmount: joi.number().precision(2).min(0).required(),
-  baseChargePerUnit: joi.number().precision(2).positive().required(),
-  originalBaseChargePerUnit: joi.number().precision(2).positive().required(),
-  calculatorVersion: joi.number().integer().min(1).required(),
-  units: joi.number().integer().min(1).max(maxInteger).required()
-})
+// The calculation date stays the string the impact assessor sent.
+const levy = levyCalculationSchema.fork('calculationDate', (date) => date.raw())
 
 // The enter address answers. The text fields are hand-written with the page
 // validation's length caps (nrf-library's for the address lines), because the
@@ -52,7 +48,7 @@ const levy = joi.object({
 // saved. The postcode is the page's own rule, so the two cannot drift.
 const maxTextLength = 255
 
-const fullName = joi.string().max(maxTextLength).allow('').optional()
+const fullName = joi.string().max(maxFullNameLength).allow('').optional()
 const addressLine1 = joi.string().max(maxAddressLineLength).allow('').optional()
 const addressLine2 = joi.string().max(maxAddressLineLength).allow('').optional()
 const townOrCity = joi.string().max(maxAddressLineLength).allow('').optional()
@@ -67,12 +63,13 @@ const postcode = enterAddressValidation()
 // resolved account type and organisation without re-reading the claims.
 const actualUserType = joi
   .string()
-  .valid('individual', 'employee', 'agent')
+  .valid(...requestToUseUserTypes)
   .optional()
 const organisation = joi
   .object({
     organisationName: joi.string().max(maxTextLength).allow('').optional(),
-    organisationId: joi.string().max(maxTextLength).allow('').optional()
+    // Empty for an individual, who has no organisation
+    organisationId: defraIdSchema.allow('').optional()
   })
   .optional()
 

@@ -12,6 +12,7 @@ import { expectFieldsetError } from '../../../test-utils/assertions.js'
 import {
   agentClaims,
   citizenClaims,
+  firstOrgId,
   firstOrgName,
   singleOrgEmployeeClaims
 } from '../../../test-utils/fixtures/defra-id-org-claims.js'
@@ -28,6 +29,7 @@ import {
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
 import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
+import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 
 const pagePath = '/request-to-use/check-your-answers'
@@ -520,6 +522,17 @@ describe('Check your answers page', () => {
       {
         createCommitmentCertificate: true,
         levy: recalculatedLevy,
+        user: {
+          defraId: mockUser.sub,
+          email: mockUser.email,
+          firstName: mockUser.firstName,
+          lastName: mockUser.lastName
+        },
+        organisation: {
+          defraId: firstOrgId,
+          name: firstOrgName,
+          relationshipType: 'employee'
+        },
         developerFullName: accountFullName,
         address: reviewDetailsAddress,
         amendment: { isAmendment: false },
