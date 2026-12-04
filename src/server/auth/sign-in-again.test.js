@@ -1,90 +1,67 @@
 import { setupSignedInTestServer } from '../../test-utils/setup-signed-in-test-server.js'
 import { getResponseAndCookie } from '../../test-utils/get-response-and-cookie.js'
-import { followSignOut } from '../../test-utils/follow-sign-out.js'
 import { singleOrgEmployeeClaims } from '../../test-utils/fixtures/defra-id-org-claims.js'
+import { unsafeRedirectUrls } from '../../test-utils/fixtures/unsafe-redirect-urls.js'
 
-const signInAgainPath =
-  '/auth/sign-in-again?redirectTo=%2Frequest-to-use%2Fenter-address'
-const signOutPath = '/auth/sign-out'
-const signInPath = '/auth/sign-in'
 const enterAddressPath = '/request-to-use/enter-address'
+const signInAgainPath = '/auth/sign-in-again'
+const signInWithPromptPath = '/auth/sign-in?sign-in-again=true'
 const startPath = '/manage/start-page'
+const returnToEnterAddress = `?redirectTo=${encodeURIComponent(enterAddressPath)}`
 
 describe('Sign in again', () => {
   const { getServer, signIn } = setupSignedInTestServer()
+  const get = (requestUrl, cookie) =>
+    getResponseAndCookie({ server: getServer(), requestUrl, cookie })
 
-  it('should send a signed-out visitor to the start page', async () => {
-    const { response } = await getResponseAndCookie({
-      server: getServer(),
-      requestUrl: signInAgainPath
-    })
-
-    expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(startPath)
-  })
-
-  it('should sign the user out and then send them to sign in', async () => {
+  it('should start a sign-in that asks Defra ID to show its sign-in screen again', async () => {
     const { cookie } = await signIn({ claims: singleOrgEmployeeClaims })
 
-    const again = await getResponseAndCookie({
-      server: getServer(),
-      requestUrl: signInAgainPath,
-      cookie
-    })
+    const again = await get(`${signInAgainPath}${returnToEnterAddress}`, cookie)
     expect(again.response.statusCode).toBe(302)
-    expect(again.response.headers.location).toBe(signOutPath)
+    expect(again.response.headers.location).toBe(signInWithPromptPath)
 
-    const { signedOut, callback } = await followSignOut({
-      server: getServer(),
-      cookie: again.cookie
-    })
-    expect(signedOut.response.statusCode).toBe(302)
-    expect(callback.response.statusCode).toBe(302)
-    expect(callback.response.headers.location).toBe(signInPath)
+    const authorize = await get(signInWithPromptPath, again.cookie)
+    expect(
+      new URL(authorize.response.headers.location).searchParams.get('prompt')
+    ).toBe('login')
   })
 
-  it('should send the user to the start page after an ordinary sign out that follows a sign in again the user turned back from', async () => {
+  it('should bring the user back to the page it was given', async () => {
     const { cookie } = await signIn({ claims: singleOrgEmployeeClaims })
 
-    // The service has signed the user out when it sends them to Defra ID
-    const again = await getResponseAndCookie({
-      server: getServer(),
-      requestUrl: signInAgainPath,
-      cookie
-    })
-    const turnedBack = await getResponseAndCookie({
-      server: getServer(),
-      requestUrl: signOutPath,
-      cookie: again.cookie
+    const again = await get(`${signInAgainPath}${returnToEnterAddress}`, cookie)
+    const { response } = await signIn({
+      cookie: again.cookie,
+      signInUrl: signInWithPromptPath
     })
 
-    // Back in the service later, the user signs in the ordinary way, then out
-    const challenge = await getResponseAndCookie({
-      server: getServer(),
-      requestUrl: enterAddressPath,
-      cookie: turnedBack.cookie
-    })
-    const { cookie: signedInAgain } = await signIn({
-      cookie: challenge.cookie
-    })
-    const { callback } = await followSignOut({
-      server: getServer(),
-      cookie: signedInAgain
-    })
-
-    expect(callback.response.statusCode).toBe(302)
-    expect(callback.response.headers.location).toBe(startPath)
+    expect(response.headers.location).toBe(enterAddressPath)
   })
 
-  it('should send the user to the start page after an ordinary sign out', async () => {
+  it('should keep the user signed in when they turn back from Defra ID', async () => {
     const { cookie } = await signIn({ claims: singleOrgEmployeeClaims })
 
-    const { callback } = await followSignOut({
-      server: getServer(),
-      cookie
-    })
+    const again = await get(`${signInAgainPath}${returnToEnterAddress}`, cookie)
+    const whereTheyWere = await get(enterAddressPath, again.cookie)
 
-    expect(callback.response.statusCode).toBe(302)
-    expect(callback.response.headers.location).toBe(startPath)
+    expect(whereTheyWere.response.statusCode).toBe(200)
   })
+
+  it.each([
+    ...unsafeRedirectUrls.map(([kind, url]) => [kind, encodeURIComponent(url)]),
+    ['no return page', '']
+  ])(
+    'should send a visitor who gives %s to the start page',
+    async (_, redirectTo) => {
+      const again = await get(`${signInAgainPath}?redirectTo=${redirectTo}`)
+
+      const { response } = await signIn({
+        cookie: again.cookie,
+        signInUrl: signInWithPromptPath
+      })
+
+      expect(response.headers.location).toBe(startPath)
+    }
+  )
 })

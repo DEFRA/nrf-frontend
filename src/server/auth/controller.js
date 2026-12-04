@@ -9,9 +9,9 @@ import {
   AUTH_SIGN_IN_PATH,
   CHANGE_ORGANISATION_QUERY_PARAM,
   RETURN_PATH,
+  SIGN_IN_AGAIN_QUERY_PARAM,
   SIGNED_OUT_PATH
 } from './auth-urls.js'
-import { SIGN_IN_AGAIN_SESSION_KEY } from './sign-in-again.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { buildFrontendUrl } from '../common/helpers/build-frontend-url.js'
 import { routePath as startPath } from '../manage/start-page/route-path.js'
@@ -96,11 +96,6 @@ function clearSignedInUserAnswers(request) {
  */
 export const signInController = {
   async handler(request, h) {
-    // The signed-out page has already acted on a sign in again before sending
-    // the user here, so one still stored belongs to a sign-out the user turned
-    // back from
-    request.yar.clear(SIGN_IN_AGAIN_SESSION_KEY)
-
     // Build the OAuth authorization URL manually to include serviceId and policy
     const oidcConfig = await getOidcConfig(logger)
 
@@ -113,6 +108,11 @@ export const signInController = {
     authUrl.searchParams.set('serviceId', config.get('defraId.serviceId'))
     if (request.query[CHANGE_ORGANISATION_QUERY_PARAM] === 'true') {
       authUrl.searchParams.set('forceReselection', 'true')
+    }
+    if (request.query[SIGN_IN_AGAIN_QUERY_PARAM] === 'true') {
+      // Defra ID shows its sign-in screen again, whatever account is signed
+      // in there, so another can be picked
+      authUrl.searchParams.set('prompt', 'login')
     }
 
     // Generate and store state for CSRF protection
@@ -304,8 +304,6 @@ export const signOutController = {
         error,
         'Failed to build Defra ID sign-out URL; signed out locally only'
       )
-      // The signed-out callback that acts on a sign in again never comes
-      request.yar.clear(SIGN_IN_AGAIN_SESSION_KEY)
       return h.redirect(startPath)
     }
   },
@@ -340,13 +338,7 @@ export const signOutOidcController = {
     }
 
     logger.info('Sign-out callback completed')
-
-    // A sign in asked for again comes straight back to sign in, which returns
-    // the user to the page it named
-    const signInAgain = request.yar.get(SIGN_IN_AGAIN_SESSION_KEY) === true
-    request.yar.clear(SIGN_IN_AGAIN_SESSION_KEY)
-
-    return h.redirect(signInAgain ? AUTH_SIGN_IN_PATH : startPath)
+    return h.redirect(startPath)
   },
   options: {
     auth: false // No authentication required for logout callback

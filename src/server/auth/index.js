@@ -29,6 +29,11 @@ import {
  *         schema:
  *           type: string
  *         description: When "true", asks Defra ID to show the organisation picker again
+ *       - in: query
+ *         name: sign-in-again
+ *         schema:
+ *           type: string
+ *         description: When "true", asks Defra ID to show its sign-in screen again, whatever account is signed in
  *     responses:
  *       303:
  *         description: Redirect to OAuth provider
@@ -52,16 +57,16 @@ import {
  *     tags:
  *       - Auth
  *     summary: Sign in again
- *     description: Remembers the page to return to, then signs the user out. The sign-out callback then sends them to sign in instead of the start page.
+ *     description: Remembers the page to return to, then starts a sign-in that asks Defra ID to show its sign-in screen again, whatever account is signed in. The user is not signed out of the service, so turning back from Defra ID leaves them where they were.
  *     parameters:
  *       - in: query
  *         name: redirectTo
  *         schema:
  *           type: string
- *         description: Relative path to return to after the user signs in again. Anything else returns the user to the start page.
+ *         description: Relative path to return to after the user signs in. Anything else returns the user to the start page.
  *     responses:
  *       302:
- *         description: Redirect to sign-out, or to the start page when the user is not signed in
+ *         description: Redirect to sign-in
  * /login/return:
  *   get:
  *     tags:
@@ -121,7 +126,7 @@ import {
  *         description: Base64url-encoded state parameter
  *     responses:
  *       303:
- *         description: Redirect to home page, or to sign-in when the user asked to sign in again
+ *         description: Redirect to home page
  */
 export const auth = {
   plugin: {

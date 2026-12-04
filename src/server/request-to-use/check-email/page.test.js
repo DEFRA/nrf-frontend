@@ -3,7 +3,6 @@ import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-tes
 import { seedRequestToUseSessionWith } from '../../../test-utils/setup-seeded-request-to-use-server.js'
 import { getResponseAndCookie } from '../../../test-utils/get-response-and-cookie.js'
 import { followGetRedirect } from '../../../test-utils/follow-get-redirect.js'
-import { followSignOut } from '../../../test-utils/follow-sign-out.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -20,7 +19,10 @@ import {
   mockUser,
   mockUserWithoutEmail
 } from '../../../test-utils/fixtures/mock-user.js'
-import { otherEmailEmployeeClaims } from '../../../test-utils/fixtures/defra-id-org-claims.js'
+import {
+  otherEmailEmployeeClaims,
+  otherEmailOtherOrgEmployeeClaims
+} from '../../../test-utils/fixtures/defra-id-org-claims.js'
 import { acceptedRequest } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { reviewDetailsAddress } from '../../../test-utils/fixtures/review-details-personas.js'
 import { savedQuote } from '../../../test-utils/fixtures/saved-quote.js'
@@ -42,7 +44,7 @@ const variationPath = '/request-to-use/variation'
 const defraAccountUserTypePath = '/request-to-use/defra-account-user-type'
 const signInPath = '/auth/sign-in'
 const signInAgainPath = '/auth/sign-in-again'
-const signOutPath = '/auth/sign-out'
+const signInAgainSignInPath = '/auth/sign-in?sign-in-again=true'
 const startPath = '/manage/start-page'
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 
@@ -100,9 +102,9 @@ const reachEnterAddressStep = async (cookie) => {
   return current
 }
 
-// Chooses to sign in again and follows the sign out up to the redirect to sign
-// in, the way Defra ID hands the browser back after signing out
-const signOutToSignInAgain = async (cookie) => {
+// Chooses to sign in again and follows the redirect up to the sign-in that
+// asks Defra ID for its sign-in screen again
+const askToSignInAgain = async (cookie) => {
   const { response, cookie: answered } = await submitForm({
     requestUrl: pagePath,
     server: getServer(),
@@ -116,20 +118,9 @@ const signOutToSignInAgain = async (cookie) => {
 
   const again = await get(response.headers.location, answered)
   expect(again.response.statusCode).toBe(302)
-  expect(again.response.headers.location).toBe(signOutPath)
+  expect(again.response.headers.location).toBe(signInAgainSignInPath)
 
-  const { signedOut, endSessionUrl, callback } = await followSignOut({
-    server: getServer(),
-    cookie: again.cookie
-  })
-  expect(signedOut.response.statusCode).toBe(302)
-  expect(endSessionUrl.searchParams.get('post_logout_redirect_uri')).toMatch(
-    /\/login\/signed-out$/
-  )
-  expect(callback.response.statusCode).toBe(302)
-  expect(callback.response.headers.location).toBe(signInPath)
-
-  return callback.cookie
+  return again.cookie
 }
 
 describe('You have updated your email address page', () => {
@@ -326,8 +317,13 @@ describe('You have updated your email address page', () => {
 
   it.each([
     {
-      scenario: 'asks again when the new email address still differs',
+      scenario: 'asks again when the same account signs in',
       claims: otherEmailEmployeeClaims,
+      asked: true
+    },
+    {
+      scenario: 'asks again when the new email address still differs',
+      claims: otherEmailOtherOrgEmployeeClaims,
       asked: true
     },
     {
@@ -335,36 +331,32 @@ describe('You have updated your email address page', () => {
       claims: mockUser,
       asked: false
     }
-  ])(
-    'should sign out and sign in again, then $scenario',
-    async ({ claims, asked }) => {
-      const backAtSignIn = await signOutToSignInAgain(
-        await signInWithQuoteSession()
-      )
+  ])('should sign in again, then $scenario', async ({ claims, asked }) => {
+    const atSignIn = await askToSignInAgain(await signInWithQuoteSession())
 
-      const { response, cookie } = await signIn({
-        claims,
-        cookie: backAtSignIn
+    const { response, cookie } = await signIn({
+      claims,
+      signInUrl: signInAgainSignInPath,
+      cookie: atSignIn
+    })
+    expect(response.headers.location).toBe(enterAddressPath)
+
+    const enterAddress = await get(enterAddressPath, cookie)
+    expect(enterAddress.response.statusCode).toBe(asked ? 302 : 200)
+
+    if (asked) {
+      expect(enterAddress.response.headers.location).toBe(pagePath)
+      // Choosing to sign in again is not continuing with an email address
+      const document = await loadPage({
+        requestUrl: pagePath,
+        server: getServer(),
+        cookie
       })
-      expect(response.headers.location).toBe(enterAddressPath)
-
-      const enterAddress = await get(enterAddressPath, cookie)
-      expect(enterAddress.response.statusCode).toBe(asked ? 302 : 200)
-
-      if (asked) {
-        expect(enterAddress.response.headers.location).toBe(pagePath)
-        // The earlier answer belonged to the account signed out of
-        const document = await loadPage({
-          requestUrl: pagePath,
-          server: getServer(),
-          cookie
-        })
-        expect(
-          getByRole(document, 'radio', { name: continueLabel })
-        ).not.toBeChecked()
-      }
+      expect(
+        getByRole(document, 'radio', { name: `Continue with ${claims.email}` })
+      ).not.toBeChecked()
     }
-  )
+  })
 
   it.each([
     { scenario: 'no option is selected', formData: {} },
