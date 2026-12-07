@@ -62,7 +62,7 @@ describe('Boundary type page', () => {
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(routePath)
+    expect(response.headers.location).toBe(`${routePath}#`)
     const document = await loadPage({
       requestUrl: routePath,
       server: getServer(),
@@ -168,7 +168,7 @@ describe('Boundary type page', () => {
       cookie: await withCompleteQuoteSession(getServer())
     })
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}?change=true`)
+    expect(response.headers.location).toBe(`${routePath}?change=true#`)
     const document = await loadPage({
       requestUrl: `${routePath}?change=true`,
       server: getServer(),
