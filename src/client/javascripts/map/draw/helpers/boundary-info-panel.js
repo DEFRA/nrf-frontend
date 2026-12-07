@@ -165,7 +165,7 @@ function getPanelElements(panelRoot) {
 }
 
 /**
- * @param {{ intersectingEdps?: Array<string|{ label?: string }>, intersectingExcludedAreas?: string[], boundaryMetadata?: object }} results
+ * @param {{ intersectingEdps?: Array<string|{ label?: string }>, intersectingExcludedAreas?: string[], boundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata'] }} results
  * @param {{ areaEl: HTMLElement, perimeterEl: HTMLElement, intersectionsEl: HTMLElement }} elements
  */
 function renderResults(results, { areaEl, perimeterEl, intersectionsEl }) {
@@ -191,7 +191,7 @@ function renderResults(results, { areaEl, perimeterEl, intersectionsEl }) {
 }
 
 /**
- * @param {{ summary?: string, error?: string, results?: object }} params
+ * @param {{ summary?: string, error?: string, results?: import('../../../../../server/common/types/boundary.js').BoundaryCheck }} params
  */
 export function renderPanel({ summary, error, results }) {
   const panelRoot = getPanelRoot()

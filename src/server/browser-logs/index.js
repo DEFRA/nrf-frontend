@@ -28,6 +28,19 @@ const ERROR_TYPE_VALUES = [
 
 const sanitizedString = sanitizedText(MAX_STRING_LENGTH)
 
+/**
+ * A browser log event as the payload schema accepts it.
+ * @typedef {object} BrowserLogEvent
+ * @property {'error' | 'warn' | 'info' | 'debug'} level
+ * @property {string} message
+ * @property {number | string} timestamp milliseconds since the epoch
+ * @property {string} [action]
+ * @property {string} [url]
+ * @property {string} [userAgent]
+ * @property {string} [stack]
+ * @property {string} [errorType]
+ */
+
 const payloadSchema = joi.object({
   level: joi.string().valid('error', 'warn', 'info', 'debug').default('error'),
   message: sanitizedString.required(),

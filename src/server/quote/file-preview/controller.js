@@ -37,7 +37,7 @@ function promoteBoundaryToCache(request, cacheData) {
  * save merges per-key, so omitting it leaves the previous upload's filename
  * stuck to the new boundary.
  * @param {import('@hapi/hapi').Request} request - the incoming request
- * @param {object} boundaryGeojson - the checked boundary blob from the
+ * @param {import('../../common/types/boundary.js').BoundaryCheck} boundaryGeojson - the checked boundary blob from the
  *   boundary check, which embeds the filename
  * @returns {void}
  */
@@ -51,7 +51,7 @@ function promoteCheckedBoundary(request, boundaryGeojson) {
  * dropout page. The ineligible boundary is cached the same way an eligible
  * one is, so a continue from the summary page re-runs the same dropout
  * decision instead of pricing the previous boundary.
- * @param {object} boundaryGeojson - the checked boundary blob, when one is in
+ * @param {import('../../common/types/boundary.js').BoundaryCheck} boundaryGeojson - the checked boundary blob, when one is in
  *   session
  * @param {import('@hapi/hapi').Request} request - the incoming request
  * @param {import('@hapi/hapi').ResponseToolkit} h - the response toolkit
@@ -68,7 +68,7 @@ function redirectToBoundaryDropout(boundaryGeojson, request, h, dropoutPath) {
 /**
  * Derives the eligibility flags both handlers triage on, from the checked
  * boundary's intersect lists.
- * @param {object} resolvedGeojson - the checked boundary blob, from session or
+ * @param {import('../../common/types/boundary.js').BoundaryCheck} resolvedGeojson - the checked boundary blob, from session or
  *   the quote cache
  * @returns {{intersectsEdp: boolean, intersectsExcludedArea: boolean}} whether
  *   the boundary intersects an EDP and an EDP exclusion zone

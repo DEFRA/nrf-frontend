@@ -7,7 +7,7 @@ import { routePath as uploadBoundaryPath } from '../server/quote/upload-boundary
  * redirect-with-flash on rejection), then load the upload page the user is
  * redirected back to, returning its document.
  * @param {object} params
- * @param {object} params.server
+ * @param {import('@hapi/hapi').Server} params.server
  * @param {string} params.cookie
  */
 export async function followUploadRejection({ server, cookie }) {

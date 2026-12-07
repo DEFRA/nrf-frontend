@@ -8,7 +8,7 @@ import { uploadId } from './fixtures/upload-id.js'
  * @param {object} params
  * @param {import('@hapi/hapi').Server} params.server
  * @param {import('msw/node').SetupServerApi} params.mswServer
- * @param {object} params.geojson - the checked boundary the check returns
+ * @param {import('../server/common/types/boundary.js').BoundaryCheck} params.geojson - the checked boundary the check returns
  * @param {string} params.cookie - the session cookie
  * @returns {Promise<void>}
  */

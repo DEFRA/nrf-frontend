@@ -14,8 +14,8 @@ import { routePath as emailPath } from '../server/quote/email/routes.js'
  * drawn boundary → email). The session then satisfies the complete quote
  * schema, so pages gated on quote completeness (check-your-answers) render.
  * Returns the combined session cookie.
- * @param {object} server
- * @param {object} [boundaryGeojson] - the checked boundary geojson to save
+ * @param {import('@hapi/hapi').Server} server
+ * @param {import('../server/common/types/boundary.js').BoundaryCheck} [boundaryGeojson] - the checked boundary geojson to save
  *   with the drawn boundary step (defaults to an eligible boundary)
  * @returns {Promise<string>}
  */

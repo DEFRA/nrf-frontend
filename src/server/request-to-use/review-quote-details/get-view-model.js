@@ -12,7 +12,7 @@ import { getRequestEmailAddress } from '../helpers/request-email-address/index.j
  * yet keep the placeholder href.
  * @param {string} visuallyHiddenText - row name announced to screen readers
  * @param {string} [href='#'] - the change page for this row
- * @returns {object} summary list actions for one row
+ * @returns {import('../../common/types/view-model.js').SummaryListActions} summary list actions for one row
  */
 const changeAction = (visuallyHiddenText, href = '#') => ({
   items: [{ href, text: 'Change', visuallyHiddenText }]
@@ -25,7 +25,7 @@ const changeAction = (visuallyHiddenText, href = '#') => ({
  * not relabel the row. boundaryFilename is user-controlled: it only ever
  * flows into value.text, which govukSummaryList escapes (value.html would
  * not be).
- * @param {object} data - the quote session data
+ * @param {import('../../common/types/session.js').QuoteSessionData} data - the quote session data
  * @returns {{text: string, visuallyHiddenText: string}} the row value and the change link hidden text
  */
 const boundaryAnswer = (data) => {
@@ -44,7 +44,7 @@ const boundaryAnswer = (data) => {
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the review and amend the quote details page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the review and amend the quote details page
  */
 export default function getViewModel({ session, signedInUser } = {}) {
   // The quote answers plus the NRL reference the heading names, which lives in

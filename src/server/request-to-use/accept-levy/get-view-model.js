@@ -8,7 +8,7 @@ export const pageHeading = 'Do you accept this nature restoration levy amount?'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the do you accept this nature restoration levy amount page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the do you accept this nature restoration levy amount page
  * @throws {Error} when the session holds no levy: the review page saves it before redirecting here
  */
 export default function getViewModel({ session } = {}) {

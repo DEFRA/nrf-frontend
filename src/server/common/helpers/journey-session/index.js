@@ -94,7 +94,7 @@ const initialiseRetrieveQuote = (request) => {
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request
  * @param {string} params.journey - one of journeys
- * @returns {object | null} the saved what would you like to do data
+ * @returns {import('../../types/session.js').ManageSessionData | null} the saved what would you like to do data
  */
 export const selectJourney = ({ request, journey }) => {
   const manageData = manageSession.save(request, {

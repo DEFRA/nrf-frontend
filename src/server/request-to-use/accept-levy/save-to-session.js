@@ -7,7 +7,7 @@ import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
  * resolve from.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ acceptLevy: string }} payload - the validated payload
- * @returns {object | null} the merged session data for the next page
+ * @returns {import('../../common/types/session.js').RequestToUseSessionData | null} the merged session data for the next page
  */
 export const saveAcceptedLevy = (request, payload) =>
   payload.acceptLevy === 'yes'

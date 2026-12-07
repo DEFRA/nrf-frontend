@@ -6,9 +6,9 @@ import { recalculatedLevy } from './fixtures/levy.js'
  * Stubs the impact assessor's levy recalculation endpoint.
  * @param {import('msw/node').SetupServerApi} mswServer
  * @param {object} [options]
- * @param {object} [options.levy] - response body on success
+ * @param {import('../server/common/services/nrf-impact-assessor.js').LevyCalculation} [options.levy] - response body on success
  * @param {number} [options.status] - respond with this status instead of the levy when not 200
- * @returns {{ body: object, headers: Record<string, string> }[]} the requests received
+ * @returns {{ body: Record<string, unknown>, headers: Record<string, string> }[]} the requests received
  */
 export const mockRecalculateLevy = (
   mswServer,

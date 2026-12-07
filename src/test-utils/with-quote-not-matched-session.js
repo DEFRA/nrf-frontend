@@ -5,8 +5,8 @@ import { fullQuote } from './fixtures/quote.js'
 /**
  * Prime the session left after an email that matches no quote, by driving the
  * real routes. Returns the session cookie.
- * @param {object} server
- * @param {object} mswServer - the MSW server used to mock the backend
+ * @param {import('@hapi/hapi').Server} server
+ * @param {import('msw/node').SetupServerApi} mswServer - the MSW server used to mock the backend
  * @returns {Promise<string>}
  */
 export async function withQuoteNotMatchedSession(server, mswServer) {
