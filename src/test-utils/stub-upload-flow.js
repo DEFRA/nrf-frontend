@@ -48,7 +48,7 @@ export function stubUploadFlow({ mswServer, uploadId, errorCode, status }) {
  * @param {object} params
  * @param {import('msw/node').SetupServerApi} params.mswServer
  * @param {string} params.uploadId
- * @param {object} params.geojson - the checked boundary the check returns
+ * @param {import('../server/common/types/boundary.js').BoundaryCheck} params.geojson - the checked boundary the check returns
  */
 export function stubSuccessfulUploadFlow({ mswServer, uploadId, geojson }) {
   stubUploadEndpoints({
