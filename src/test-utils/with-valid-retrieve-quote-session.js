@@ -5,7 +5,7 @@ import { routePath as whatWouldYouLikeToDoPath } from '../server/manage/what-wou
 /**
  * Prime a retrieve quote session by driving the real routes: start page, then
  * choosing to request to use. Returns the session cookie.
- * @param {object} server
+ * @param {import('@hapi/hapi').Server} server
  * @returns {Promise<string>}
  */
 export async function withValidRetrieveQuoteSession(server) {

@@ -7,7 +7,7 @@ export const pageHeading =
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the variation page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the variation page
  */
 export default function getViewModel({ session } = {}) {
   return {

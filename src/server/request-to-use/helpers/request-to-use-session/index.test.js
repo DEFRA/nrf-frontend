@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   clearAccountAnswers,
+  clearLevy,
   getAddressForCurrentAccount,
   requestToUseSession,
   saveEnterAddress
@@ -8,6 +9,7 @@ import {
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
 import { fullQuote } from '../../../../test-utils/fixtures/quote.js'
 import { recalculatedLevy } from '../../../../test-utils/fixtures/levy.js'
+import { firstOrgId } from '../../../../test-utils/fixtures/defra-id-org-claims.js'
 
 const originalReferenceKey = 'originalNrlReference'
 
@@ -61,6 +63,32 @@ describe('requestToUseSession', () => {
     })
 
     expect(request.logger.error).toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a Defra ID organisation id', firstOrgId],
+    ['no organisation id, for an individual', '']
+  ])('saves the sign in snapshot with %s', (_name, organisationId) => {
+    const request = createRequest()
+
+    requestToUseSession.save(request, {
+      signin: { actualUserType: 'individual', organisation: { organisationId } }
+    })
+
+    expect(request.logger.error).not.toHaveBeenCalled()
+  })
+
+  it('logs a schema error when the organisation id is not a Defra ID', () => {
+    const request = createRequest()
+
+    requestToUseSession.save(request, {
+      signin: {
+        actualUserType: 'employee',
+        organisation: { organisationId: '<script>' }
+      }
+    })
+
+    expect(loggedErrorPaths(request)).toEqual(['signin'])
   })
 
   it('allows other answers to be saved before variation has been answered', () => {
@@ -204,6 +232,28 @@ describe('requestToUseSession', () => {
       clearAccountAnswers(request)
 
       expect(requestToUseSession.get(request)).toBeNull()
+    })
+  })
+
+  describe('clearLevy', () => {
+    it('clears the levy and the accepted levy but keeps the other answers', () => {
+      const request = createSessionRequest({
+        session: {
+          requestToUse: {
+            ...savedNrlReference,
+            levy: recalculatedLevy,
+            variation: 'no'
+          }
+        }
+      })
+
+      clearLevy(request)
+
+      expect(requestToUseSession.get(request)).toEqual({
+        nrlReference: fullQuote.reference,
+        variation: 'no'
+      })
+      expect(request.logger.error).not.toHaveBeenCalled()
     })
   })
 

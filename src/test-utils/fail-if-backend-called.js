@@ -5,7 +5,7 @@ import { config } from '../config/config.js'
  * Registers MSW handlers that fail the test if the app requests any of the
  * given backend endpoints — for asserting a page rejects bad input before
  * making a backend call.
- * @param {object} mswServer - server from setupMswServer()
+ * @param {import('msw/node').SetupServerApi} mswServer - server from setupMswServer()
  * @param {string[]} endpointPaths - backend endpoint paths that must not be
  * requested, e.g. ['/quotes', '/quotes/']
  */

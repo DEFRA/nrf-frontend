@@ -13,11 +13,11 @@ const pageHeading = 'Nature restoration levy is not available in this area'
 const pageTitle = 'Not in EDP'
 
 /**
- * @param {object} [quoteData] - the cached quote data; read for the boundary
+ * @param {import('../../common/types/session.js').QuoteSessionData} [quoteData] - the cached quote data; read for the boundary
  * entry type so the back link returns to the page the boundary came from
- * @param {object} [query] - the parsed request query; fromSummary links back
+ * @param {import('@hapi/hapi').RequestQuery} [query] - the parsed request query; fromSummary links back
  *   to check your answers instead
- * @returns {object} view model for the not-in-edp page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the not-in-edp page
  */
 export default function getViewModel(quoteData = {}, query = {}) {
   const backLinkPath = isFromSummary(query)

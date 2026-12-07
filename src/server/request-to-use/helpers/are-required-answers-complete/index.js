@@ -6,7 +6,7 @@ import { variationOptions } from '../../variation/options.js'
  * Whether the planning amendment answers that apply have been given: the
  * original permission answer only applies to an amendment, and its reference
  * only when the original permission was committed to the levy.
- * @param {object | null} requestToUse - the request to use session data
+ * @param {import('../../../common/types/session.js').RequestToUseSessionData | null} requestToUse - the request to use session data
  * @returns {boolean}
  */
 const hasPlanningAmendmentAnswers = (requestToUse) => {
@@ -35,8 +35,8 @@ const hasPlanningAmendmentAnswers = (requestToUse) => {
  * checked or submitted: the page fails with the incomplete answers error page,
  * except that a direct load is redirected to the review and amend page.
  * @param {object} params
- * @param {object | null} params.requestToUse - the request to use session data
- * @param {object} [params.address] - the saved enter address answers, already checked against the signed in relationship
+ * @param {import('../../../common/types/session.js').RequestToUseSessionData | null} params.requestToUse - the request to use session data
+ * @param {import('../../../common/types/session.js').EnterAddressAnswers} [params.address] - the saved enter address answers, already checked against the signed in relationship
  * @param {string} [params.accountFullName] - the signed in user's name from their Defra ID account
  * @returns {boolean}
  */

@@ -1,25 +1,65 @@
 import { getAllByRole, getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
-import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
+import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
+import {
+  setupSeededRequestToUseServer,
+  seedRequestToUseSessionWith
+} from '../../../../test-utils/setup-seeded-request-to-use-server.js'
 import { getResponse } from '../../../../test-utils/get-response.js'
 import { loadPage } from '../../../../test-utils/load-page.js'
 import { submitForm } from '../../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../../test-utils/with-complete-quote-session.js'
 import {
   boundaryGeojson,
-  boundaryGeojsonWithExcludedArea
+  boundaryGeojsonWithExcludedArea,
+  redrawnBoundaryGeojsonWithEdp
 } from '../../../../test-utils/fixtures/boundary-geojson.js'
+import { acceptedRequest } from '../../../../test-utils/fixtures/check-your-answers-sessions.js'
+import { checkUploadedBoundary } from '../../../../test-utils/check-uploaded-boundary.js'
+
+const mswServer = setupMswServer()
 
 describe('Change file preview page', () => {
   const getServer = setupTestServer()
   const getSeededServer = setupSeededRequestToUseServer()
+  const pagePath = '/request-to-use/change/file-preview'
   const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
+  let seededSession = null
+
+  beforeAll(() => {
+    seedRequestToUseSessionWith(getServer(), () => seededSession)
+  })
+
+  beforeEach(() => {
+    seededSession = null
+  })
+
+  // Seeds an accepted levy over a complete quote session, then checks an
+  // upload whose check returns the given boundary
+  const uploadAfterAcceptingLevy = async (geojson) => {
+    seededSession = acceptedRequest
+    const cookie = await withCompleteQuoteSession(getServer())
+    seededSession = null
+    await checkUploadedBoundary({
+      server: getServer(),
+      mswServer,
+      geojson,
+      cookie
+    })
+    return cookie
+  }
+
+  const getAcceptLevyResponse = (cookie) =>
+    getResponse({
+      server: getServer(),
+      requestUrl: '/request-to-use/accept-levy',
+      cookie
+    })
 
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: pagePath,
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -31,7 +71,7 @@ describe('Change file preview page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: pagePath,
       server: getSeededServer(),
       cookie
     })
@@ -58,7 +98,7 @@ describe('Change file preview page', () => {
 
   it('should return to the review page when the boundary is saved', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: pagePath,
       server: getSeededServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getSeededServer())
@@ -82,7 +122,7 @@ describe('Change file preview page', () => {
 
     const response = await getResponse({
       server: seededServer,
-      requestUrl: routePath,
+      requestUrl: pagePath,
       cookie
     })
 
@@ -106,7 +146,7 @@ describe('Change file preview page', () => {
 
     const response = await getResponse({
       server: seededServer,
-      requestUrl: routePath,
+      requestUrl: pagePath,
       cookie
     })
 
@@ -126,7 +166,7 @@ describe('Change file preview page', () => {
     })
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: pagePath,
       server: seededServer,
       formData: {},
       cookie
@@ -134,5 +174,38 @@ describe('Change file preview page', () => {
 
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/request-to-use/change/not-in-edp')
+  })
+
+  it('should clear the levy when a new uploaded boundary is saved', async () => {
+    const cookie = await uploadAfterAcceptingLevy(redrawnBoundaryGeojsonWithEdp)
+
+    const { response } = await submitForm({
+      requestUrl: pagePath,
+      server: getServer(),
+      formData: {},
+      cookie
+    })
+
+    expect(response.headers.location).toBe(reviewQuoteDetailsPath)
+    const acceptLevyResponse = await getAcceptLevyResponse(cookie)
+    expect(acceptLevyResponse.headers.location).toBe(reviewQuoteDetailsPath)
+  })
+
+  it('should clear the levy when an uploaded boundary drops out', async () => {
+    const cookie = await uploadAfterAcceptingLevy(
+      boundaryGeojsonWithExcludedArea
+    )
+
+    const response = await getResponse({
+      server: getServer(),
+      requestUrl: pagePath,
+      cookie
+    })
+
+    expect(response.headers.location).toBe(
+      '/request-to-use/change/excluded-area'
+    )
+    const acceptLevyResponse = await getAcceptLevyResponse(cookie)
+    expect(acceptLevyResponse.headers.location).toBe(reviewQuoteDetailsPath)
   })
 })

@@ -4,17 +4,29 @@ import { routePath as changeUploadBoundaryPath } from '../upload-boundary/route-
 import { routePath as reviewQuoteDetailsPath } from '../../review-quote-details/route-path.js'
 import { routePath as changeExcludedAreaPath } from '../excluded-area/route-path.js'
 import { routePath as changeNotInEdpPath } from '../not-in-edp/route-path.js'
+import { clearLevyWhenAnswerChanges } from '../../helpers/clear-levy-when-answer-changes/index.js'
 import getViewModel from './get-view-model.js'
 import { routePath } from './route-path.js'
 
 export { routePath }
 
-const { handler, postHandler } = createFilePreviewHandlers({
+const handlers = createFilePreviewHandlers({
   uploadBoundaryPath: changeUploadBoundaryPath,
   successPath: reviewQuoteDetailsPath,
   excludedAreaPath: changeExcludedAreaPath,
   notInEdpPath: changeNotInEdpPath,
   getViewModel
+})
+
+// The GET saves an ineligible boundary before redirecting to its dropout page,
+// and the POST saves an eligible one
+const handler = clearLevyWhenAnswerChanges({
+  answer: 'boundaryGeojson',
+  save: handlers.handler
+})
+const postHandler = clearLevyWhenAnswerChanges({
+  answer: 'boundaryGeojson',
+  save: handlers.postHandler
 })
 
 /**

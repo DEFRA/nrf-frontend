@@ -7,6 +7,7 @@ import getViewModel from './get-view-model.js'
 import formValidation from '../../accept-levy/form-validation.js'
 import getNextPage from '../../accept-levy/get-next-page.js'
 import { saveAcceptedLevy } from '../../accept-levy/save-to-session.js'
+import { redirectWhenNoLevy } from '../../helpers/redirect-when-no-levy/index.js'
 import { routePath } from './route-path.js'
 
 export { routePath }
@@ -38,6 +39,8 @@ const postController = createPostController({
  *           text/html:
  *             schema:
  *               type: string
+ *       302:
+ *         description: Redirect to the review and amend page when no levy has been calculated
  *   post:
  *     tags:
  *       - RequestToUse
@@ -64,6 +67,7 @@ export default [
   {
     method: 'GET',
     path: routePath,
+    options: { pre: [{ method: redirectWhenNoLevy }] },
     // The routeId is the accept levy page's template dir: this route renders
     // the accept levy page itself under the change prefix.
     ...requestToUseController({ routeId: 'accept-levy', getViewModel })

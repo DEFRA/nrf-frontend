@@ -8,7 +8,7 @@ import {
  * The email was accepted when it is the only retrieve quote answer left: the
  * email POST clears the rest and saves the email for the confirmation page.
  * Saving any other answer on this journey changes what this returns.
- * @param {object} answers - the saved retrieve quote answers
+ * @param {import('../../../common/types/session.js').RetrieveQuoteSessionData} answers - the saved retrieve quote answers
  * @returns {boolean} whether only an email remains
  */
 export const isRetrieveQuoteEmailSent = (answers) =>

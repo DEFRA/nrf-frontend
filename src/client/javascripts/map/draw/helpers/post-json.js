@@ -2,9 +2,9 @@ import { logger } from '../../../logger/index.js'
 
 /**
  * @param {string} url
- * @param {object} body
+ * @param {Record<string, unknown>} body
  * @param {{ csrfToken: string, parseJson?: boolean }} params
- * @returns {Promise<{ response: Response, payload: object|null }>}
+ * @returns {Promise<{ response: Response, payload: Record<string, unknown>|null }>}
  */
 export async function postJson(url, body, { csrfToken, parseJson = true }) {
   const headers = { 'Content-Type': 'application/json' }

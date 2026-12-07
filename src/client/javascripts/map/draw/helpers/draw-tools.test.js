@@ -4,13 +4,18 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@defra/interactive-map/plugins/interact', () => ({
   default: vi.fn()
 }))
-vi.mock('@defra/interactive-map/plugins/draw-ml', () => ({ default: vi.fn() }))
+vi.mock('@defra/interactive-map/plugins/draw', () => ({ default: vi.fn() }))
 
 import mockCreateInteractPlugin from '@defra/interactive-map/plugins/interact'
-import mockCreateDrawMLPlugin from '@defra/interactive-map/plugins/draw-ml'
+import mockCreateDrawPlugin from '@defra/interactive-map/plugins/draw'
 import { createDrawToolsPlugins, wireDrawTools } from './draw-tools.js'
 import { PANEL_ROOT_ID } from './boundary-info-panel.js'
 import { trackDocumentListeners } from '../../../../../test-utils/track-document-listeners.js'
+import {
+  boundaryFillColor,
+  boundaryLineWidth,
+  boundaryStrokeColor
+} from '../../../../../test-utils/fixtures/boundary-style.js'
 import { createMapElement } from '../test-utils/create-map-element.js'
 import { mountBoundaryInfoPanel } from '../test-utils/mount-boundary-info-panel.js'
 import {
@@ -41,7 +46,7 @@ describe('createDrawToolsPlugins', () => {
     const interactPlugin = { id: 'interact' }
     const drawPlugin = { id: 'draw' }
     mockCreateInteractPlugin.mockReturnValue(interactPlugin)
-    mockCreateDrawMLPlugin.mockReturnValue(drawPlugin)
+    mockCreateDrawPlugin.mockReturnValue(drawPlugin)
 
     const result = createDrawToolsPlugins()
 
@@ -54,6 +59,16 @@ describe('createDrawToolsPlugins', () => {
         ]
       })
     )
+  })
+
+  it('styles drawn shapes to match the read-only boundary preview', () => {
+    createDrawToolsPlugins()
+
+    expect(mockCreateDrawPlugin).toHaveBeenCalledWith({
+      shapeStroke: boundaryStrokeColor,
+      shapeFill: boundaryFillColor,
+      strokeWidth: boundaryLineWidth
+    })
   })
 })
 

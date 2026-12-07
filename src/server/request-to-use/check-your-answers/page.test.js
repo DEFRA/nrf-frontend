@@ -12,6 +12,7 @@ import { expectFieldsetError } from '../../../test-utils/assertions.js'
 import {
   agentClaims,
   citizenClaims,
+  firstOrgId,
   firstOrgName,
   singleOrgEmployeeClaims
 } from '../../../test-utils/fixtures/defra-id-org-claims.js'
@@ -28,7 +29,13 @@ import {
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
 import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
+import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
+import { redrawnBoundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
+import {
+  changedHousingUnits,
+  fullQuote
+} from '../../../test-utils/fixtures/quote.js'
 
 const pagePath = '/request-to-use/check-your-answers'
 // A change page's back link: the flag tells the page the user is backing out
@@ -304,6 +311,56 @@ describe('Check your answers page', () => {
     }
   )
 
+  // The levy was priced for the previous answers, so after a change the user
+  // has to price it again on the review page rather than submit it
+  it.each([
+    {
+      change: 'changing the housing units',
+      requestUrl: '/request-to-use/change/unit-number',
+      formData: { housingUnits: changedHousingUnits },
+      statusCode: 302,
+      location: reviewQuoteDetailsPath
+    },
+    {
+      change: 'changing the drawn boundary',
+      requestUrl: '/request-to-use/change/draw-boundary/save',
+      formData: { boundaryGeojson: redrawnBoundaryGeojsonWithEdp },
+      statusCode: 302,
+      location: reviewQuoteDetailsPath
+    },
+    {
+      change: 'submitting the same housing units',
+      requestUrl: '/request-to-use/change/unit-number',
+      formData: { housingUnits: fullQuote.housingUnits },
+      statusCode: 200,
+      location: undefined
+    }
+  ])(
+    'should respond $statusCode after $change',
+    async ({ requestUrl, formData, statusCode, location }) => {
+      const signedInCookie = await signInWithAnswers({
+        claims: singleOrgEmployeeClaims,
+        session: checkYourAnswersSessions.employee
+      })
+      seededSession = null
+
+      const { cookie } = await submitForm({
+        requestUrl,
+        server: getAppServer(),
+        formData,
+        cookie: signedInCookie
+      })
+
+      const response = await getResponse({
+        server: getAppServer(),
+        requestUrl: pagePath,
+        cookie
+      })
+      expect(response.statusCode).toBe(statusCode)
+      expect(response.headers.location).toBe(location)
+    }
+  )
+
   it.each([
     {
       scenario: 'an agent',
@@ -520,6 +577,17 @@ describe('Check your answers page', () => {
       {
         createCommitmentCertificate: true,
         levy: recalculatedLevy,
+        user: {
+          defraId: mockUser.sub,
+          email: mockUser.email,
+          firstName: mockUser.firstName,
+          lastName: mockUser.lastName
+        },
+        organisation: {
+          defraId: firstOrgId,
+          name: firstOrgName,
+          relationshipType: 'employee'
+        },
         developerFullName: accountFullName,
         address: reviewDetailsAddress,
         amendment: { isAmendment: false },

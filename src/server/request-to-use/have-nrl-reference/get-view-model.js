@@ -6,7 +6,7 @@ export const pageHeading = 'Do you have an NRL reference?'
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the do you have an NRL reference page
+ * @returns {import('../../common/types/view-model.js').ViewModel} view model for the do you have an NRL reference page
  */
 export default function getViewModel({ session } = {}) {
   return {

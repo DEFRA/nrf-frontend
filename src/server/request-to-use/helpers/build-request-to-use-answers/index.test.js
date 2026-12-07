@@ -1,12 +1,19 @@
+import { commitmentCertificateSchema } from '@defra/nrf-library'
 import { buildRequestToUseAnswers } from './index.js'
 import {
   checkYourAnswersSessions,
   committedAmendmentAnswers
 } from '../../../../test-utils/fixtures/check-your-answers-sessions.js'
 import {
+  agentOrganisationName,
   developerFullName,
   reviewDetailsAddress
 } from '../../../../test-utils/fixtures/review-details-personas.js'
+import {
+  firstOrgId,
+  firstOrgName
+} from '../../../../test-utils/fixtures/defra-id-org-claims.js'
+import { recalculatedLevy } from '../../../../test-utils/fixtures/levy.js'
 import { mockUser } from '../../../../test-utils/fixtures/mock-user.js'
 import { originalNrlReference } from '../../../../test-utils/fixtures/quote.js'
 
@@ -27,26 +34,89 @@ const build = ({ requestToUse, profileOverrides = {} }) =>
     profile: { ...profile, ...profileOverrides }
   })
 
+// The payload check your answers sends to the backend with these answers
+const toPayload = (answers) => ({
+  createCommitmentCertificate: true,
+  levy: recalculatedLevy,
+  ...answers
+})
+
 describe('buildRequestToUseAnswers', () => {
-  it('builds the answers of an employee, with their Defra ID name', () => {
+  it.each(['agent', 'employee', 'individual'])(
+    'builds answers the backend accepts for an %s',
+    (persona) => {
+      const answers = build({ requestToUse: checkYourAnswersSessions[persona] })
+
+      expect(
+        commitmentCertificateSchema.validate(toPayload(answers)).error
+      ).toBeUndefined()
+    }
+  )
+
+  it('builds answers the backend accepts when the Defra ID account has no names', () => {
+    const answers = build({
+      requestToUse: checkYourAnswersSessions.agent,
+      profileOverrides: { firstName: undefined, lastName: undefined }
+    })
+
+    expect(
+      commitmentCertificateSchema.validate(toPayload(answers)).error
+    ).toBeUndefined()
+  })
+
+  it('builds the answers of an employee, with their organisation and Defra ID name', () => {
     expect(build({ requestToUse: checkYourAnswersSessions.employee })).toEqual({
-      developerFullName: 'Test User',
+      user: {
+        defraId: mockUser.sub,
+        email: mockUser.email,
+        firstName: mockUser.firstName,
+        lastName: mockUser.lastName
+      },
+      organisation: {
+        defraId: firstOrgId,
+        name: firstOrgName,
+        relationshipType: 'employee'
+      },
+      developerFullName: mockUser.name,
       address: reviewDetailsAddress,
       amendment: { isAmendment: false },
       quote: { planningType: 'outline-planning-permission' }
     })
   })
 
-  it('uses the name an agent typed', () => {
+  it('uses the name an agent typed and the organisation they act for', () => {
     const answers = build({ requestToUse: checkYourAnswersSessions.agent })
 
-    expect(answers.developerFullName).toBe(developerFullName)
+    expect(answers).toMatchObject({
+      organisation: {
+        defraId: firstOrgId,
+        name: agentOrganisationName,
+        relationshipType: 'agent'
+      },
+      developerFullName
+    })
   })
 
-  it('uses the Defra ID name of an individual', () => {
+  it.each([
+    ['has no organisation', undefined],
+    ['has an organisation without an id', { organisationName: firstOrgName }]
+  ])('sends no organisation when the snapshot %s', (_name, organisation) => {
+    const { employee } = checkYourAnswersSessions
+    const answers = build({
+      requestToUse: {
+        ...employee,
+        signin: { ...employee.signin, organisation }
+      }
+    })
+
+    expect(answers).not.toHaveProperty('organisation')
+  })
+
+  it('sends no organisation for an individual', () => {
     const answers = build({ requestToUse: checkYourAnswersSessions.individual })
 
-    expect(answers.developerFullName).toBe('Test User')
+    expect(answers).not.toHaveProperty('organisation')
+    expect(answers.developerFullName).toBe(mockUser.name)
   })
 
   it('joins the first and last name when the Defra ID account has no display name', () => {
@@ -56,6 +126,15 @@ describe('buildRequestToUseAnswers', () => {
     })
 
     expect(answers.developerFullName).toBe('Sam Jones')
+  })
+
+  it('sends empty names when the Defra ID account has none', () => {
+    const answers = build({
+      requestToUse: checkYourAnswersSessions.agent,
+      profileOverrides: { firstName: undefined, lastName: undefined }
+    })
+
+    expect(answers.user).toMatchObject({ firstName: '', lastName: '' })
   })
 
   it.each([
@@ -88,6 +167,11 @@ describe('buildRequestToUseAnswers', () => {
       ...params.answers
     }
 
-    expect(build({ requestToUse }).amendment).toEqual(params.amendment)
+    const answers = build({ requestToUse })
+
+    expect(answers.amendment).toEqual(params.amendment)
+    expect(
+      commitmentCertificateSchema.validate(toPayload(answers)).error
+    ).toBeUndefined()
   })
 })

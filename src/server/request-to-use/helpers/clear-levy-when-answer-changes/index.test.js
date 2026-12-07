@@ -1,0 +1,89 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
+import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
+import { acceptedRequest } from '../../../../test-utils/fixtures/check-your-answers-sessions.js'
+import {
+  boundaryGeojsonWithEdp,
+  redrawnBoundaryGeojsonWithEdp
+} from '../../../../test-utils/fixtures/boundary-geojson.js'
+import {
+  changedHousingUnits,
+  fullQuote
+} from '../../../../test-utils/fixtures/quote.js'
+import { saveQuoteDataToCache } from '../../../quote/helpers/quote-session-cache/index.js'
+import { requestToUseSession } from '../request-to-use-session/index.js'
+import { clearLevyWhenAnswerChanges } from './index.js'
+
+// The quote answers are saved the way a page saves them, so the stored types
+// match what a change page compares against
+const createRequest = () => {
+  const request = createSessionRequest({
+    session: { requestToUse: acceptedRequest }
+  })
+  saveQuoteDataToCache(request, {
+    housingUnits: fullQuote.housingUnits,
+    boundaryGeojson: boundaryGeojsonWithEdp
+  })
+  return request
+}
+
+const saveUnits = clearLevyWhenAnswerChanges({
+  answer: 'housingUnits',
+  save: saveQuoteDataToCache
+})
+
+describe('clearLevyWhenAnswerChanges', () => {
+  it('should clear the levy and the accepted levy when the answer changes', () => {
+    const request = createRequest()
+
+    saveUnits(request, { housingUnits: changedHousingUnits })
+
+    expect(requestToUseSession.get(request)).toMatchObject({
+      levy: undefined,
+      acceptLevy: undefined
+    })
+  })
+
+  it('should keep the levy when the answer is saved unchanged', () => {
+    const request = createRequest()
+
+    saveUnits(request, { housingUnits: fullQuote.housingUnits })
+
+    expect(requestToUseSession.get(request)).toEqual(acceptedRequest)
+  })
+
+  it.each([
+    ['changes', redrawnBoundaryGeojsonWithEdp, undefined],
+    ['is saved unchanged', boundaryGeojsonWithEdp, acceptedRequest.levy]
+  ])(
+    'should compare the boundary by value when it %s',
+    (_scenario, boundaryGeojson, expectedLevy) => {
+      const request = createRequest()
+      const saveBoundary = clearLevyWhenAnswerChanges({
+        answer: 'boundaryGeojson',
+        save: (req) =>
+          saveQuoteDataToCache(req, {
+            boundaryGeojson: structuredClone(boundaryGeojson)
+          })
+      })
+
+      saveBoundary(request)
+
+      expect(requestToUseSession.get(request).levy).toEqual(expectedLevy)
+    }
+  )
+
+  it('should pass the arguments to the save and return its result', () => {
+    const request = createRequest()
+    const h = createMockRedirectToolkit()
+    const save = vi.fn().mockReturnValue('response')
+
+    const result = clearLevyWhenAnswerChanges({ answer: 'housingUnits', save })(
+      request,
+      h
+    )
+
+    expect(save).toHaveBeenCalledWith(request, h)
+    expect(result).toBe('response')
+  })
+})

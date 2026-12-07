@@ -7,7 +7,7 @@ import { routePath as changeAcceptLevyPath } from '../accept-levy/route-path.js'
  * accept levy page: deleting the quote is declining the levy amount, and an
  * edit started from the check your answers page backs out to that question's
  * change alias, whose own back link returns to the check your answers page.
- * @returns {object} view model for the change delete quote page
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change delete quote page
  */
 export default function getViewModel() {
   return {

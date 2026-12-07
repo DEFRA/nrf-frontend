@@ -6,7 +6,7 @@ import { checkYourAnswersBackLinkPath } from '../../helpers/change-answer/index.
  * model spreads the quote page's and repoints both links at the check your
  * answers page: the page is reached by its Delete quote details link, and
  * backing out either way returns there.
- * @returns {object} view model for the change delete quote details page
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change delete quote details page
  */
 export default function getViewModel() {
   return {

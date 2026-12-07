@@ -22,7 +22,7 @@ const baseSession = {
  * answers. The seeded request to use session is re-saved after every response,
  * so it must hold only answers the page under test does not change. It resets
  * before each test; pass `null` to seedSession for the no-session case.
- * @returns {{ getServer: Function, mswServer: object, signedInCookie: () => Promise<string>, seedSession: (session: object | null) => void, rowText: (params: { cookie: string, key: string }) => Promise<string> }}
+ * @returns {{ getServer: () => import('@hapi/hapi').Server, mswServer: import('msw/node').SetupServerApi, signedInCookie: () => Promise<string>, seedSession: (session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void, rowText: (params: { cookie: string, key: string }) => Promise<string> }}
  */
 export const setupChangePlanningPageTest = () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()

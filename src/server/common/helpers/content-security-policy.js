@@ -56,7 +56,7 @@ const contentSecurityPolicy = {
       ...cspRedirectHosts
     ],
     manifestSrc: ['self'],
-    // blob: is required by maplibre-gl which creates web workers from blob URLs
+    // blob: lets maplibre-gl start its worker if assets are served cross-origin
     workerSrc: ['self', 'blob:'],
     childSrc: ['self', 'blob:'],
     generateNonces: 'script'

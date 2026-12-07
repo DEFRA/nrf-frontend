@@ -1,5 +1,11 @@
 import joi from 'joi'
-import { maxAddressLineLength } from '@defra/nrf-library'
+import {
+  defraIdSchema,
+  levyCalculationSchema,
+  maxAddressLineLength,
+  maxFullNameLength,
+  requestToUseUserTypes
+} from '@defra/nrf-library'
 import { createSessionNamespace } from '../../../common/helpers/session-namespace/index.js'
 import enterAddressValidation from '../../enter-address/form-validation.js'
 import enterNrlReferenceValidation from '../../enter-nrl-reference/form-validation.js'
@@ -33,20 +39,10 @@ const originalCommitted = originalCommittedValidation()
   .extract('originalCommitted')
   .optional()
 
-const maxInteger = 2147483647
-
 // The levy calculation exactly as the impact assessor returned it, so check
 // your answers can send every field to the backend as the calculation history.
-const levy = joi.object({
-  calculationDate: joi.string().isoDate().raw().required(),
-  provisionalAmount: joi.number().precision(2).min(0).required(),
-  inflationAdjustedAmount: joi.number().precision(2).min(0).required(),
-  originalBaseAmount: joi.number().precision(2).min(0).required(),
-  baseChargePerUnit: joi.number().precision(2).positive().required(),
-  originalBaseChargePerUnit: joi.number().precision(2).positive().required(),
-  calculatorVersion: joi.number().integer().min(1).required(),
-  units: joi.number().integer().min(1).max(maxInteger).required()
-})
+// The calculation date stays the string the impact assessor sent.
+const levy = levyCalculationSchema.fork('calculationDate', (date) => date.raw())
 
 // The enter address answers. The text fields are hand-written with the page
 // validation's length caps (nrf-library's for the address lines), because the
@@ -54,7 +50,7 @@ const levy = joi.object({
 // saved. The postcode is the page's own rule, so the two cannot drift.
 const maxTextLength = 255
 
-const fullName = joi.string().max(maxTextLength).allow('').optional()
+const fullName = joi.string().max(maxFullNameLength).allow('').optional()
 const addressLine1 = joi.string().max(maxAddressLineLength).allow('').optional()
 const addressLine2 = joi.string().max(maxAddressLineLength).allow('').optional()
 const townOrCity = joi.string().max(maxAddressLineLength).allow('').optional()
@@ -69,12 +65,13 @@ const postcode = enterAddressValidation()
 // resolved account type and organisation without re-reading the claims.
 const actualUserType = joi
   .string()
-  .valid('individual', 'employee', 'agent')
+  .valid(...requestToUseUserTypes)
   .optional()
 const organisation = joi
   .object({
     organisationName: joi.string().max(maxTextLength).allow('').optional(),
-    organisationId: joi.string().max(maxTextLength).allow('').optional()
+    // Empty for an individual, who has no organisation
+    organisationId: defraIdSchema.allow('').optional()
   })
   .optional()
 
@@ -129,7 +126,7 @@ export const requestToUseSession = createSessionNamespace({
  * rest of the request to use session untouched.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ originalReference: string }} payload
- * @returns {object | null} the merged request to use data
+ * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveOriginalReference = (request, payload) =>
   requestToUseSession.save(request, {
@@ -141,7 +138,7 @@ export const saveOriginalReference = (request, payload) =>
  * intended user type, keeping any other sign in values already saved.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ defraAccountUserType: string }} payload
- * @returns {object | null} the merged request to use data
+ * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveDefraAccountUserType = (request, payload) =>
   requestToUseSession.save(request, {
@@ -158,7 +155,7 @@ export const saveDefraAccountUserType = (request, payload) =>
  * relationship; the hidden formVariant field is never saved.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ fullName?: string, addressLine1: string, addressLine2?: string, townOrCity: string, county?: string, postcode: string }} payload
- * @returns {object | null} the merged request to use data
+ * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveEnterAddress = (request, payload) => {
   const { organisation: profileOrganisation = {}, currentRelationshipId } =
@@ -196,9 +193,9 @@ export const saveEnterAddress = (request, payload) => {
  * removes such an address when another account signs in; this is the read-side
  * check, so one left behind for any other reason is never shown either.
  * @param {object} params
- * @param {object | null} [params.requestToUse] - the request to use session
+ * @param {import('../../../common/types/session.js').RequestToUseSessionData | null} [params.requestToUse] - the request to use session
  * @param {string} [params.currentRelationshipId] - the signed-in user's relationship
- * @returns {object | undefined} the saved address, or undefined when there is none for this account
+ * @returns {import('../../../common/types/session.js').EnterAddressAnswers | undefined} the saved address, or undefined when there is none for this account
  */
 export const getAddressForRelationship = ({
   requestToUse,
@@ -210,7 +207,7 @@ export const getAddressForRelationship = ({
 
 /**
  * @param {import('@hapi/hapi').Request} request
- * @returns {object | undefined} the saved address for the signed-in relationship
+ * @returns {import('../../../common/types/session.js').EnterAddressAnswers | undefined} the saved address for the signed-in relationship
  */
 export const getAddressForCurrentAccount = (request) =>
   getAddressForRelationship({
@@ -218,6 +215,18 @@ export const getAddressForCurrentAccount = (request) =>
     currentRelationshipId:
       request.auth.credentials?.profile?.currentRelationshipId
   })
+
+/**
+ * Clears the levy calculation and the accepted levy, so a changed housing
+ * units answer or boundary cannot be submitted with the levy priced before it.
+ * Without a levy, the pages after the review page send the user back to it to
+ * price a new one.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {void}
+ */
+export const clearLevy = (request) => {
+  requestToUseSession.save(request, { levy: undefined, acceptLevy: undefined })
+}
 
 /**
  * Clears what belongs to the Defra ID account the user signed in with (the

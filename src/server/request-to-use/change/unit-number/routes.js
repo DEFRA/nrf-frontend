@@ -4,6 +4,7 @@ import formValidation from '../../../quote/unit-number/form-validation.js'
 import getNextPage from '../../../quote/unit-number/get-next-page.js'
 import { saveQuoteDataToCache } from '../../../quote/helpers/quote-session-cache/index.js'
 import { redirectToReviewPageUnlessDropout } from '../../helpers/change-answer/index.js'
+import { clearLevyWhenAnswerChanges } from '../../helpers/clear-levy-when-answer-changes/index.js'
 import getViewModel from './get-view-model.js'
 import { routePath } from './route-path.js'
 
@@ -59,7 +60,10 @@ export default [
     ...createPostController({
       formValidation,
       getNextPage,
-      saveToSession: saveQuoteDataToCache,
+      saveToSession: clearLevyWhenAnswerChanges({
+        answer: 'housingUnits',
+        save: saveQuoteDataToCache
+      }),
       resolveRedirect: redirectToReviewPageUnlessDropout
     })
   }

@@ -1,3 +1,9 @@
+import {
+  BOUNDARY_FILL_OPACITY,
+  BOUNDARY_LINE_WIDTH,
+  BOUNDARY_STROKE_COLOR
+} from '../../shared-helpers/constants.js'
+
 // Renders the saved boundary as a static, non-interactive GeoJSON source with
 // fixed fill/line paint layers. This is only for read-only preview use (e.g.
 // the upload-preview map). The draw map hydrates the saved boundary into
@@ -6,14 +12,14 @@
 // render the shape without making it selectable/editable in the draw tool.
 
 /**
- * @param {object} map - MapLibre map instance
+ * @param {import('maplibre-gl').Map} map - MapLibre map instance
  * @param {object} options
  * @param {string} options.sourceId
- * @param {object} options.geojson
+ * @param {import('geojson').GeoJSON} options.geojson
  * @param {string} options.color
  * @param {number} options.fillOpacity
  * @param {number} options.lineWidth
- * @param {object} [options.linePaint]
+ * @param {import('maplibre-gl').LineLayerSpecification['paint']} [options.linePaint]
  * @returns {boolean}
  */
 export function renderSavedBoundary(
@@ -66,19 +72,9 @@ export function renderSavedBoundary(
 
 const BOUNDARY_SOURCE_ID = 'boundary'
 
-// Copied from the shapeStroke/shapeFill/strokeWidth defaults in
-// @defra/interactive-map's draw-ml plugin
-// (node_modules/@defra/interactive-map/plugins/beta/draw-ml/src/defaults.js).
-// That plugin has no public API for these values, so this is duplicated by
-// hand to keep the read-only preview visually matching the boundary drawn by
-// the draw tool.
-const BOUNDARY_COLOR = 'rgba(212,53,28,1)'
-const BOUNDARY_FILL_OPACITY = 0.1
-const BOUNDARY_LINE_WIDTH = 2
-
 /**
- * @param {object} map
- * @param {object|null} initialFeature
+ * @param {import('maplibre-gl').Map} map
+ * @param {import('geojson').Feature|null} initialFeature
  */
 export function wireSavedBoundary(map, initialFeature) {
   // A single once('style.load', ...) listener can miss the point at which
@@ -100,7 +96,7 @@ export function wireSavedBoundary(map, initialFeature) {
     renderSavedBoundary(map, {
       sourceId: BOUNDARY_SOURCE_ID,
       geojson: initialFeature,
-      color: BOUNDARY_COLOR,
+      color: BOUNDARY_STROKE_COLOR,
       fillOpacity: BOUNDARY_FILL_OPACITY,
       lineWidth: BOUNDARY_LINE_WIDTH
     })

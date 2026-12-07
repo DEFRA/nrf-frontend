@@ -9,7 +9,7 @@ import {
  * template, so the view model spreads the page's and points its links at the
  * change original reference page, which links back here until corrected.
  * @param {import('../../controller-get.js').ViewModelInput} [input]
- * @returns {object} view model for the change original boundary not matched page
+ * @returns {import('../../../common/types/view-model.js').ViewModel} view model for the change original boundary not matched page
  */
 export default function getViewModel(input) {
   const originalReferencePath = getPathFromNotMatchedPage(

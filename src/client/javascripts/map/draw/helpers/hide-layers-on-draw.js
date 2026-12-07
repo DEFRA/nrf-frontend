@@ -1,5 +1,5 @@
 /**
- * @param {object} interactiveMap
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
  * @param {{ layerIds: string[] }} params
  */
 export function wireHideLayersOnDraw(interactiveMap, { layerIds }) {

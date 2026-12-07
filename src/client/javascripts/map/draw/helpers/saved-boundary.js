@@ -17,7 +17,7 @@ function flattenCoordinates(coordinates, points = []) {
 }
 
 /**
- * @param {object} feature - GeoJSON Feature with a Polygon or MultiPolygon geometry.
+ * @param {import('geojson').Feature} feature - GeoJSON Feature with a Polygon or MultiPolygon geometry.
  * @returns {[number, number, number, number]} Buffered bounds as [west, south, east, north].
  */
 function getBufferedBounds(feature) {
@@ -40,7 +40,7 @@ function getBufferedBounds(feature) {
 }
 
 /**
- * @param {{ drawPlugin: object, initialFeature: object|null }} params
+ * @param {{ drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, initialFeature: import('geojson').Feature|null }} params
  * @returns {boolean}
  */
 export function hydrateInitialDrawFeature({ drawPlugin, initialFeature }) {
@@ -62,14 +62,14 @@ export function hydrateInitialDrawFeature({ drawPlugin, initialFeature }) {
 }
 
 /**
- * @param {object} interactiveMap
- * @param {{ drawPlugin: object, initialFeature: object|null, boundaryInfoPanel: object }} params
+ * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {{ drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, initialFeature: import('geojson').Feature|null, boundaryInfoPanel: { checkExistingBoundary: (feature: import('geojson').Feature) => void } }} params
  */
 export function wireSavedBoundary(
   interactiveMap,
   { drawPlugin, initialFeature, boundaryInfoPanel }
 ) {
-  // The draw-ml plugin creates its underlying MapboxDraw control asynchronously
+  // The draw plugin creates its underlying MapboxDraw control asynchronously
   // (a React effect gated on the map being ready), so drawPlugin.addFeature is a
   // no-op if called straight from 'map:ready' — it silently drops the feature
   // because the control doesn't exist yet. 'draw:ready' fires once that control

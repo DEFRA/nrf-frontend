@@ -22,7 +22,7 @@ export const retrieveQuoteSession = createSessionNamespace({
  * clears a previously saved reference so a stale one is not shown again.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ hasNrlReference: string }} payload
- * @returns {object | null} the merged retrieve quote data
+ * @returns {import('../../../common/types/session.js').RetrieveQuoteSessionData | null} the merged retrieve quote data
  */
 export const saveHasNrlReference = (request, payload) =>
   retrieveQuoteSession.save(request, {

@@ -25,7 +25,7 @@ function getApgbAttribution(style) {
 }
 
 // mapColorScheme 'dark' tells interactive-map the basemap is dark, so the
-// scale bar and draw-ml edit lines and vertices switch to white with a dark
+// scale bar and draw plugin edit lines and vertices switch to white with a dark
 // halo instead of near-black
 export function getMapStyles() {
   const styles = [
