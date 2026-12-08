@@ -95,7 +95,7 @@ describe('Planning type page', () => {
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(changeUrl)
+    expect(response.headers.location).toBe(`${changeUrl}#`)
     const document = await loadPage({
       requestUrl: changeUrl,
       server: getServer(),
@@ -195,7 +195,7 @@ describe('Planning type page', () => {
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(routePath)
+    expect(response.headers.location).toBe(`${routePath}#`)
     const document = await loadPage({
       requestUrl: routePath,
       server: getServer(),

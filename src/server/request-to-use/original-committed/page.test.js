@@ -108,7 +108,7 @@ describe('Was the original planning permission committed to using the nature res
       })
 
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(pagePath)
+      expect(response.headers.location).toBe(`${pagePath}#`)
 
       const document = await load(cookie)
 

@@ -29,6 +29,7 @@ import {
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
 import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
+import { requestToUseCheckYourAnswersTitle } from '../../../test-utils/fixtures/page-titles.js'
 import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import { redrawnBoundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
@@ -177,9 +178,7 @@ describe('Check your answers page', () => {
       session: checkYourAnswersSessions.employee
     })
 
-    expect(document.title).toBe(
-      'Check your answers - Nature restoration levy - GOV.UK'
-    )
+    expect(document.title).toBe(requestToUseCheckYourAnswersTitle)
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
       'Check your answers'
     )
@@ -229,6 +228,25 @@ describe('Check your answers page', () => {
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
       pageHeading
     )
+  })
+
+  it('should label the confirmation checkbox group with the section heading rather than repeat the page heading', async () => {
+    const document = await loadSignedInPage({
+      claims: citizenClaims,
+      session: checkYourAnswersSessions.individual
+    })
+
+    expect(
+      getByRole(document, 'heading', {
+        level: 2,
+        name: 'Requesting to use the nature restoration levy'
+      })
+    ).toBeInTheDocument()
+    expect(
+      getByRole(document, 'group', {
+        name: 'Requesting to use the nature restoration levy'
+      })
+    ).toBeInTheDocument()
   })
 
   it('should contain a CSRF token in the form', async () => {
@@ -633,7 +651,7 @@ describe('Check your answers page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(pagePath)
+    expect(response.headers.location).toBe(`${pagePath}#`)
 
     const document = await loadPage({
       requestUrl: pagePath,
@@ -641,9 +659,7 @@ describe('Check your answers page', () => {
       cookie
     })
 
-    expect(document.title).toBe(
-      'Error: Check your answers - Nature restoration levy - GOV.UK'
-    )
+    expect(document.title).toBe(`Error: ${requestToUseCheckYourAnswersTitle}`)
     expectFieldsetError({
       document,
       errorMessage:
@@ -665,9 +681,7 @@ describe('Check your answers page', () => {
       server: getAppServer(),
       cookie
     })
-    expect(openForm.title).toBe(
-      'Check your answers - Nature restoration levy - GOV.UK'
-    )
+    expect(openForm.title).toBe(requestToUseCheckYourAnswersTitle)
 
     const { response, cookie: submittedCookie } = await submitForm({
       requestUrl: pagePath,
@@ -677,7 +691,7 @@ describe('Check your answers page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(pagePath)
+    expect(response.headers.location).toBe(`${pagePath}#`)
 
     // The redirect replaces the form that would have shown the error
     const redirect = await getResponse({

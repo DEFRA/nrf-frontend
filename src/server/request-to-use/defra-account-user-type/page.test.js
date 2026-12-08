@@ -205,7 +205,7 @@ describe('Who are you requesting to use the nature restoration levy for page', (
 
       expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe(
-        '/request-to-use/defra-account-user-type'
+        '/request-to-use/defra-account-user-type#'
       )
 
       const document = await load(cookie)

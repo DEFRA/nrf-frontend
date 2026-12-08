@@ -92,7 +92,7 @@ describe('What would you like to do page', () => {
       formData: {}
     })
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(routePath)
+    expect(response.headers.location).toBe(`${routePath}#`)
     const document = await loadPage({
       requestUrl: routePath,
       server: getServer(),

@@ -144,7 +144,7 @@ describe('Enter your NRL reference page', () => {
         cookie: sessionCookie
       })
       expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(requestUrl)
+      expect(response.headers.location).toBe(`${requestUrl}#`)
       const document = await loadPage({
         requestUrl: response.headers.location,
         server: getServer(),
@@ -211,7 +211,7 @@ describe('Enter your NRL reference page', () => {
         cookie: sessionCookie
       })
       expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(routePath)
+      expect(response.headers.location).toBe(`${routePath}#`)
       const document = await loadPage({
         requestUrl: routePath,
         server: getServer(),

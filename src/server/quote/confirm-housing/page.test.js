@@ -62,7 +62,7 @@ describe('Confirm housing page', () => {
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(routePath)
+    expect(response.headers.location).toBe(`${routePath}#`)
     const document = await loadPage({
       requestUrl: routePath,
       server: getServer(),
