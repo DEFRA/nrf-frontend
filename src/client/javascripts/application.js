@@ -8,6 +8,7 @@ import {
   SkipLink
 } from 'govuk-frontend'
 import { initDisableSubmitButtons } from './forms/disable-submit-button.js'
+import { initPrintButtons } from './forms/print-button.js'
 
 document.addEventListener('DOMContentLoaded', () => {
   createAll(Button)
@@ -17,4 +18,5 @@ document.addEventListener('DOMContentLoaded', () => {
   createAll(Radios)
   createAll(SkipLink)
   initDisableSubmitButtons()
+  initPrintButtons()
 })

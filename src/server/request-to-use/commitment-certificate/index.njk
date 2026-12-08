@@ -1,0 +1,107 @@
+{% extends "layouts/page.njk" %}
+
+{% set bodyClasses = "app-certificate" %}
+{% set hidePhaseBanner = true %}
+
+{% block pageTitle %}{{ pageTitle }}{% endblock %}
+
+{% block content %}
+  <div class="app-certificate__title">
+    <img class="app-certificate__logo" src="/public/assets/images/natural-england-logo.jpg" alt="Natural England" width="496" height="496">
+    <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+  </div>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-third-from-desktop govuk-!-display-none-print">
+      <nav aria-label="Contents">
+        <h2 class="govuk-heading-m">Contents</h2>
+        <ol class="govuk-list govuk-!-margin-bottom-6 app-certificate__contents">
+          <li class="govuk-!-margin-bottom-2"><a class="govuk-link" href="#details-of-the-relevant-development">Details of the relevant development</a></li>
+          <li class="govuk-!-margin-bottom-2"><a class="govuk-link" href="#environmental-delivery-plan-edp">Environmental Delivery Plan (EDP)</a></li>
+          <li class="govuk-!-margin-bottom-2"><a class="govuk-link" href="#nature-restoration-levy-amount">Nature restoration levy amount</a></li>
+          <li class="govuk-!-margin-bottom-2"><a class="govuk-link" href="#commitment-details">Commitment details</a></li>
+          <li class="govuk-!-margin-bottom-2"><a class="govuk-link" href="#get-help-with-the-nature-restoration-levy">Get help with the nature restoration levy</a></li>
+        </ol>
+      </nav>
+
+      <div class="govuk-!-margin-bottom-6">
+        <h2 class="govuk-heading-m">Share this certificate with your local planning authority</h2>
+        <p class="govuk-body-s app-certificate__no-js">Use your print option to save as a PDF or print this certificate.</p>
+        <p class="govuk-body-s app-certificate__js">Save as a PDF or print this certificate to send as part of your planning application.</p>
+        {{ govukButton({
+          text: "Save or print this certificate",
+          classes: "govuk-button--secondary app-certificate__print app-certificate__js",
+          type: "button",
+          attributes: { "data-print": "" }
+        }) }}
+      </div>
+    </div>
+
+    <div class="govuk-grid-column-two-thirds-from-desktop app-certificate__body">
+      <p class="govuk-body">
+        <strong>Full name:</strong> {{ developerFullName }}<br>
+        {% if businessName %}<strong>Business name:</strong> {{ businessName }}<br>{% endif %}
+        <strong>Address:</strong> {{ address }}<br>
+        <strong>NRL reference:</strong> {{ nrlReference }}<br>
+        <strong>Date of issue:</strong> {{ dateOfIssue }}<br>
+        <strong>Expiry date:</strong> {{ expiryDate }}
+      </p>
+
+      <h2 class="govuk-heading-m" id="details-of-the-relevant-development">Details of the relevant development</h2>
+      <p class="govuk-body">The relevant development is planned to have housing with a total of {{ units }} units.</p>
+
+      <h2 class="govuk-heading-m" id="environmental-delivery-plan-edp">Environmental Delivery Plan (EDP)</h2>
+      <p class="govuk-body">Norfolk: Broads Special Area of Conservation (SAC) (Yare and Bure), Broadland Ramsar and River Wensum SAC Environmental Delivery Plan addressing nutrient pollution (2027 to 2037).</p>
+
+      <h2 class="govuk-heading-m" id="nature-restoration-levy-amount">Nature restoration levy amount</h2>
+      <h3 class="govuk-heading-s">Provisional nature restoration levy amount</h3>
+      <p class="govuk-body">{{ provisionalAmount }} (plus VAT)</p>
+      <p class="govuk-body">The provisional amount is calculated from the charging schedule in the relevant EDP.</p>
+      <h3 class="govuk-heading-s">Inflation-adjusted nature restoration levy amount</h3>
+      <p class="govuk-body">{{ inflationAdjustedAmount }} (plus VAT)</p>
+      <p class="govuk-body">The inflation-adjusted amount shows the indicative levy amount for the year this commitment was issued.
+Inflation adjustments will continue to apply until the total levy amount has been paid.</p>
+
+      <h2 class="govuk-heading-m" id="commitment-details">Commitment details</h2>
+      <p class="govuk-body">This commitment may be relied upon through the planning application process to disapply the relevant environmental obligations that would otherwise have arisen because of the environmental impact of the development.</p>
+      <p class="govuk-body">For the purposes of this commitment, that obligation is the requirement to carry out a habitats regulations assessment in respect of nutrient pollution, specifically the wastewater, surface water runoff or both from new dwellinghouses (including flats), affecting one or more of the following: the Broads Special Area of Conservation, the Broadland Ramsar and the River Wensum Special Area of Conservation, under the Habitats Regulations 2017.</p>
+      <p class="govuk-body">All other environmental impacts of the development will need to be addressed through other environmental assessment processes such as a <a href="{{ habitatsRegulationsUrl }}" class="govuk-link" target="_blank" rel="noreferrer noopener">habitats regulations assessment (opens in new tab)</a>.</p>
+      <h3 class="govuk-heading-s">What this commitment enables</h3>
+      <p class="govuk-body">For the purposes of section 72 of the Planning and Infrastructure Act 2025, this certificate confirms you have committed to pay the nature restoration levy.</p>
+      <p class="govuk-body">A local planning authority will accept this commitment certificate as part of any planning and decision-making processes, provided the details that were given to inform this commitment cover the relevant development for which a planning application is made.</p>
+      <p class="govuk-body">Your commitment will expire after 6 months from the date of issue stated above, unless an application for planning permission is made.</p>
+      <p class="govuk-body"><a href="#" class="govuk-link" target="_blank" rel="noreferrer noopener">Read our guidance on cancelling your commitment (opens in new tab)</a> and the options available to you.</p>
+      <h3 class="govuk-heading-s">Planning conditions to be imposed</h3>
+      <p class="govuk-body">Regulation 5 of the nature restoration levy regulations ("Levy Regulations") 2026, requires the local planning authority to impose the statutory pre-commencement planning condition, requiring payment of the levy in full or the first instalment prior to commencement. This applies to any grant of permission relying on a commitment to pay the nature restoration levy.</p>
+      <p class="govuk-body">In accordance with the requirements of the Environmental Delivery Plan set out above the local planning authority may be required to impose additional conditions as conservation measures where relevant.</p>
+      {{ govukTable({
+        caption: "Planning conditions to be imposed",
+        captionClasses: "govuk-visually-hidden",
+        firstCellIsHeader: true,
+        head: [
+          { text: "Planning condition" },
+          { text: "Condition to be imposed*" }
+        ],
+        rows: [
+          [
+            { text: "Statutory Nature Restoration Levy Condition" },
+            { text: "Development must not begin before either: liability to pay the levy is discharged, or if the levy is to be paid by instalments, liability to pay the first instalment is discharged." }
+          ],
+          [
+            { text: "Non-mains drainage (where relevant)" },
+            { text: "The development shall not be occupied unless a package treatment plant is installed on the site and operational to manage foul water; with operating efficiency rates achieving a discharge concentration of 5mg/l for Total Phosphorus and 27 mg/l for Total Nitrogen or lower, that will be maintained thereafter for the lifetime of the development." }
+          ]
+        ]
+      }) }}
+      <p class="govuk-body">*Planning decision-makers may make limited and reasonable amendments to planning conditions (with the exception of the statutory pre-commencement condition), to ensure conditions are operable for specific developments providing the intended outcome is maintained.</p>
+      <p class="govuk-body"><a href="#" class="govuk-link" target="_blank" rel="noreferrer noopener">See guidance for local planning authorities on handling commitment certificates throughout the planning process (opens in new tab)</a></p>
+
+      <h2 class="govuk-heading-m" id="get-help-with-the-nature-restoration-levy">Get help with the nature restoration levy</h2>
+      <p class="govuk-body">If you need help with the nature restoration levy, contact Natural England.</p>
+      <p class="govuk-body">Email: <a href="mailto:enquiries@naturalengland.org.uk" class="govuk-link">enquiries@naturalengland.org.uk</a><br>
+Telephone: 0300 060 3900<br>
+Monday to Friday, 10am to 4pm, except bank holidays</p>
+      <p class="govuk-body"><a href="{{ callChargesUrl }}" class="govuk-link" target="_blank" rel="noreferrer noopener">Find out about call charges (opens in new tab)</a></p>
+    </div>
+  </div>
+{% endblock %}

@@ -31,4 +31,25 @@ describe('#buildNavigation', () => {
 
     expect(buildNavigation(request)).toEqual([])
   })
+
+  it('Should provide a sign out link on the commitment certificate page when signed in', () => {
+    const request = {
+      path: '/request-to-use/commitment-certificate/NRL-123456',
+      route: { path: '/request-to-use/commitment-certificate/{reference}' },
+      auth: { credentials: { isAuthenticated: true } }
+    }
+
+    expect(buildNavigation(request)).toEqual([
+      { text: 'Sign out', href: '/auth/sign-out' }
+    ])
+  })
+
+  it('Should provide no sign out link on the commitment certificate page when signed out', () => {
+    const request = {
+      path: '/request-to-use/commitment-certificate/NRL-123456',
+      route: { path: '/request-to-use/commitment-certificate/{reference}' }
+    }
+
+    expect(buildNavigation(request)).toEqual([])
+  })
 })

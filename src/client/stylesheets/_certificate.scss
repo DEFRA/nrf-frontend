@@ -1,0 +1,78 @@
+@use 'govuk-frontend' as *;
+
+.app-certificate__contents li {
+  position: relative;
+  padding-left: govuk-spacing(5);
+
+  &::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+  }
+}
+
+.app-certificate__print {
+  @include govuk-font($size: 16);
+
+  margin-bottom: 0;
+  padding: govuk-spacing(2) govuk-spacing(2) govuk-spacing(2) 38px;
+  border: 1px solid govuk-colour('dark-grey');
+  color: $govuk-link-colour;
+  background: govuk-colour('white') url('../assets/images/icon-print.svg') 10px
+    50% / 18px 18px no-repeat;
+  box-shadow: none;
+  text-align: left;
+
+  &:hover {
+    color: $govuk-text-colour;
+    background-color: govuk-colour('light-grey');
+  }
+}
+
+.app-certificate__logo {
+  display: none;
+}
+
+.app-certificate__js {
+  display: none;
+}
+
+.govuk-frontend-supported .app-certificate__js {
+  display: block;
+}
+
+.govuk-frontend-supported .app-certificate__no-js {
+  display: none;
+}
+
+@media print {
+  .app-certificate .app-certificate__logo {
+    display: block;
+    float: right;
+    width: 25mm;
+    height: 25mm;
+    margin: 0 0 5mm 10mm;
+  }
+
+  .app-certificate .app-certificate__title .govuk-heading-l {
+    margin-bottom: 5mm;
+  }
+
+  .app-certificate .govuk-cookie-banner,
+  .app-certificate .govuk-header,
+  .app-certificate .govuk-service-navigation,
+  .app-certificate .govuk-phase-banner,
+  .app-certificate .govuk-back-link,
+  .app-certificate .govuk-footer {
+    display: none;
+  }
+
+  .app-certificate .app-certificate__body :is(p, li, th, td, caption) {
+    font-size: 12pt;
+    line-height: 1.15;
+  }
+
+  .app-certificate .govuk-table {
+    break-inside: avoid;
+  }
+}
