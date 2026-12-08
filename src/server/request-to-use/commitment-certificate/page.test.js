@@ -89,8 +89,19 @@ describe('Commitment certificate page', () => {
 
     const details = document.querySelector('.app-certificate__body p')
     expect(details).toHaveTextContent(`NRL reference: ${reference}`)
-    expect(details).toHaveTextContent('Date of issue: Tue 1st September 2026')
-    expect(details).toHaveTextContent('Expiry date: Mon 1st March 2027')
+    expect(details).toHaveTextContent('Date of issue: 1 September 2026')
+    expect(details).toHaveTextContent('Expiry date: 1 March 2027')
+  })
+
+  it('should date the certificate by the UK day, not the UTC day', async () => {
+    const document = await load({
+      ...agent,
+      commitmentCertificateCreatedAt: '2026-08-31T23:30:00.000Z'
+    })
+
+    const details = document.querySelector('.app-certificate__body p')
+    expect(details).toHaveTextContent('Date of issue: 1 September 2026')
+    expect(details).toHaveTextContent('Expiry date: 1 March 2027')
   })
 
   it('should show the total number of units', async () => {

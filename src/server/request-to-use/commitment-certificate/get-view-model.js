@@ -5,6 +5,7 @@ import {
   formatDate
 } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
+import { toUkLocalDate } from '../../common/helpers/uk-local-date/index.js'
 
 const pageHeading = 'Nature restoration levy – commitment certificate'
 const certificateValidityMonths = 6
@@ -45,7 +46,7 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  */
 export default function getViewModel(quote) {
   const [edp] = quote.edps
-  const issuedAt = new Date(quote.commitmentCertificateCreatedAt)
+  const issuedOn = toUkLocalDate(quote.commitmentCertificateCreatedAt)
   const title = `${pageHeading} ${quote.reference}`
 
   return {
@@ -55,8 +56,8 @@ export default function getViewModel(quote) {
     developerFullName: quote.developerFullName,
     businessName: quote.organisation?.name,
     address: formatAddress(quote.address, { singleLine: true }),
-    dateOfIssue: formatDate(issuedAt),
-    expiryDate: formatDate(addMonths(issuedAt, certificateValidityMonths)),
+    dateOfIssue: formatDate(issuedOn),
+    expiryDate: formatDate(addMonths(issuedOn, certificateValidityMonths)),
     units: edp.levyGbp.units,
     provisionalAmount: formatCurrency(edp.levyGbp.amountExcludingVat, {
       hideZeroPence: true
