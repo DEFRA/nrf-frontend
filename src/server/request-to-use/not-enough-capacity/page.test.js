@@ -6,6 +6,7 @@ import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quot
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { setupChangePlanningPageTest } from '../../../test-utils/setup-change-planning-page-test.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import { habitatsRegulationsAssessmentUrl } from '../../../test-utils/fixtures/habitats-regulations-assessment-url.js'
 
 const pagePath = '/request-to-use/not-enough-capacity'
 const startPagePath = '/manage/start-page'
@@ -15,8 +16,6 @@ const checkYourAnswersBackLinkPath =
   '/request-to-use/check-your-answers?change=true'
 const checkYourAnswersHeading = 'Check your answers'
 const expectedHeading = 'Not enough capacity remaining'
-const habitatsRegulationsUrl =
-  'https://www.gov.uk/guidance/habitats-regulations-assessments-protecting-a-european-site'
 
 describe('Not enough capacity remaining page', () => {
   const { getServer, signedInCookie, seedSession } =
@@ -130,7 +129,7 @@ describe('Not enough capacity remaining page', () => {
     const link = getByRole(document, 'link', {
       name: 'Find out about Habitat Regulations (opens in new tab)'
     })
-    expect(link).toHaveAttribute('href', habitatsRegulationsUrl)
+    expect(link).toHaveAttribute('href', habitatsRegulationsAssessmentUrl)
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noreferrer noopener')
   })
