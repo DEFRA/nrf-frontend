@@ -9,7 +9,7 @@ import { continueWithEmailValue } from './options.js'
  * because that is the one the user accepted.
  * @param {import('@hapi/hapi').Request} request
  * @param {{ checkEmail: string }} payload - the validated payload
- * @returns {object | null} the merged session data
+ * @returns {import('../../common/types/session.js').RequestToUseSessionData | null} the merged session data
  */
 export const saveCheckEmail = (request, payload) =>
   requestToUseSession.save(request, {

@@ -375,7 +375,7 @@ describe('You have updated your email address page', () => {
       })
 
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(pagePath)
+      expect(response.headers.location).toBe(`${pagePath}#`)
 
       const document = await loadPage({
         requestUrl: pagePath,
