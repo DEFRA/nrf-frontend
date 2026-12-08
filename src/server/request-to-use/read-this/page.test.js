@@ -18,6 +18,7 @@ import {
   incompleteCheckYourAnswersSessions
 } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
+import { habitatsRegulationsAssessmentUrl } from '../../../test-utils/fixtures/habitats-regulations-assessment-url.js'
 
 const pagePath = '/request-to-use/read-this'
 const pageHeading =
@@ -265,10 +266,7 @@ describe('Details to read before you request to use the nature restoration levy 
       const link = getByRole(document, 'link', {
         name: 'habitats regulations assessment (opens in new tab)'
       })
-      expect(link).toHaveAttribute(
-        'href',
-        'https://www.gov.uk/guidance/habitats-regulations-assessments-protecting-a-european-site'
-      )
+      expect(link).toHaveAttribute('href', habitatsRegulationsAssessmentUrl)
       expect(link).toHaveAttribute('target', '_blank')
     })
 
