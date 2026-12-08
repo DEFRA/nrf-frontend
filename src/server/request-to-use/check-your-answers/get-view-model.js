@@ -21,6 +21,12 @@ import { confirmInformationOptions } from './options.js'
 
 export const pageHeading = 'Check your answers'
 
+// The quote journey's check your answers page has the same heading, so the
+// title needs its own wording to be unique within the service.
+const pageTitleText = 'Check your answers before requesting to use the levy'
+
+const sectionHeading = 'Requesting to use the nature restoration levy'
+
 // The user type is resolved from the Defra ID relationship when the address
 // is confirmed; it cannot be changed from this page. The row shows the wording
 // of the matching who are you requesting to use the levy for option.
@@ -242,8 +248,9 @@ export default function getViewModel({ session, signedInUser } = {}) {
   })
 
   return {
-    pageTitle: getPageTitle(pageHeading),
+    pageTitle: getPageTitle(pageTitleText),
     pageHeading,
+    sectionHeading,
     backLinkPath: readThisPath,
     rows: requestToUseRows({
       requestToUse,

@@ -146,6 +146,6 @@ describe('Change whether the development is an amendment page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(pagePath)
+    expect(response.headers.location).toBe(`${pagePath}#`)
   })
 })
