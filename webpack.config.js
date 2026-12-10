@@ -41,6 +41,11 @@ export default {
   },
   mode: NODE_ENV === 'production' ? 'production' : 'development',
   devtool: NODE_ENV === 'production' ? 'source-map' : 'inline-source-map',
+  performance: {
+    // maplibre-gl (~1.1 MiB) and the interactive-map draw plugin are known to
+    // exceed webpack's 244 KiB default, so the limit sits just above maplibre
+    maxAssetSize: 1.2 * 1024 * 1024
+  },
   watchOptions: {
     aggregateTimeout: 200,
     poll: 1000
