@@ -19,6 +19,15 @@
  */
 
 /**
+ * What a page's createInteractiveMap needs to build its boundary map.
+ * @typedef {object} BoundaryMapParams
+ * @property {ReturnType<typeof import('./styles.js').getMapStyles>} mapStyles
+ * @property {MapPlugin[]} plugins
+ * @property {number[]|null} bounds - [west, south, east, north]
+ * @property {number[]|null} center - [longitude, latitude]
+ */
+
+/**
  * @typedef {MapPlugin & {
  *   enable: () => void,
  *   disable: () => void,

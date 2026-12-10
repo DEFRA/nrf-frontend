@@ -12,6 +12,7 @@ import {
   mockGetQuoteError,
   mockReadQuote
 } from '../../../test-utils/mock-get-quote.js'
+import { unitSquareMapBounds } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
   certificateQuote,
   fullQuote
@@ -19,6 +20,8 @@ import {
 
 const { reference } = certificateQuote
 const pagePath = `/request-to-use/commitment-certificate/${reference}`
+const mapId = 'certificate-boundary-map'
+const mapHeading = 'Red line boundary'
 const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
@@ -115,6 +118,77 @@ describe('Commitment certificate page', () => {
         )
       )
     ).toBeInTheDocument()
+  })
+
+  describe('Red line boundary map', () => {
+    it('should show a red line boundary heading and the map with the quote boundary', async () => {
+      const document = await load(agent)
+
+      expect(
+        getByRole(document, 'heading', { level: 3, name: mapHeading })
+      ).toBeInTheDocument()
+      const map = document.getElementById(mapId)
+      expect(map).toHaveAttribute(
+        'data-existing-boundary-geojson',
+        certificateQuote.boundary.geoJsonWgs84
+      )
+    })
+
+    it('should fit the map to the bounds of the boundary', async () => {
+      const document = await load(agent)
+
+      const map = document.getElementById(mapId)
+      expect(map).toHaveAttribute(
+        'data-existing-boundary-metadata',
+        JSON.stringify({ bounds: unitSquareMapBounds })
+      )
+    })
+
+    it('should ask for the black and white style, zoom buttons and no mouse zoom', async () => {
+      const document = await load(agent)
+
+      const map = document.getElementById(mapId)
+      expect(map).toHaveAttribute('data-map-style-id', 'black-and-white')
+      expect(map).toHaveAttribute('data-map-controls', 'zoom')
+      expect(map).toHaveAttribute('data-map-mouse-zoom', 'off')
+    })
+
+    it('should keep the map and its heading inside the JavaScript-only wrapper', async () => {
+      const document = await load(agent)
+
+      const map = document.getElementById(mapId)
+      expect(map.closest('.app-certificate__map')).toContainElement(
+        getByRole(document, 'heading', { name: mapHeading })
+      )
+    })
+
+    it('should load the map script and stylesheets', async () => {
+      const document = await load(agent)
+
+      expect(
+        document.querySelector('script[src*="preview-map"]')
+      ).toHaveAttribute('type', 'module')
+      expect(
+        document.querySelector(
+          'link[href*="interactive-map/plugins/scale-bar/index.css"]'
+        )
+      ).toBeInTheDocument()
+    })
+
+    it.each([
+      ['no boundary', { ...certificateQuote.boundary, geoJsonWgs84: null }],
+      ['no boundary property', undefined]
+    ])('should not show a map for a quote with %s', async (_name, boundary) => {
+      const document = await load({ ...agent, boundary })
+
+      expect(document.getElementById(mapId)).not.toBeInTheDocument()
+      expect(
+        queryByRole(document, 'heading', { name: mapHeading })
+      ).not.toBeInTheDocument()
+      expect(
+        document.querySelector('script[src*="preview-map"]')
+      ).not.toBeInTheDocument()
+    })
   })
 
   it('should show the levy amounts excluding VAT', async () => {

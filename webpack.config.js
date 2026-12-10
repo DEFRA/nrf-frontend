@@ -29,8 +29,8 @@ export default {
     application: {
       import: ['./javascripts/application.js', './stylesheets/application.scss']
     },
-    'upload-preview-map': {
-      import: './javascripts/map/upload/index.js'
+    'preview-map': {
+      import: './javascripts/map/preview/index.js'
     },
     'draw-boundary-map': {
       import: './javascripts/map/draw/index.js'

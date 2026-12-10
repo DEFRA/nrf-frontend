@@ -6,6 +6,10 @@ import {
   boundaryStrokeColor
 } from '../../../../../test-utils/fixtures/boundary-style.js'
 import { renderSavedBoundary, wireSavedBoundary } from './saved-boundary.js'
+import {
+  createMockMapInstance,
+  loadedStyle
+} from '../test-utils/mock-map-instance.js'
 
 function createMapMock() {
   return {
@@ -121,18 +125,8 @@ describe('renderSavedBoundary', () => {
 })
 
 describe('wireSavedBoundary', () => {
-  function createMapMock({ styleLoaded = true } = {}) {
-    return {
-      getSource: vi.fn().mockReturnValue(null),
-      addSource: vi.fn(),
-      addLayer: vi.fn(),
-      isStyleLoaded: vi.fn().mockReturnValue(styleLoaded),
-      on: vi.fn()
-    }
-  }
-
   it('renders the boundary immediately when the style is already loaded', () => {
-    const map = createMapMock()
+    const map = createMockMapInstance()
     const geojson = {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
@@ -166,7 +160,7 @@ describe('wireSavedBoundary', () => {
   })
 
   it('waits for the style to finish loading before rendering', () => {
-    const map = createMapMock({ styleLoaded: false })
+    const map = createMockMapInstance({ styleLoaded: false })
     const geojson = {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
@@ -177,7 +171,7 @@ describe('wireSavedBoundary', () => {
     expect(map.addSource).not.toHaveBeenCalled()
     expect(map.on).toHaveBeenCalledWith('styledata', expect.any(Function))
 
-    map.isStyleLoaded.mockReturnValue(true)
+    map.getStyle.mockReturnValue(loadedStyle)
     map.on.mock.calls[0][1]()
 
     expect(map.addSource).toHaveBeenCalledWith('boundary', {
@@ -187,8 +181,27 @@ describe('wireSavedBoundary', () => {
     })
   })
 
+  it('renders without waiting for the base map tiles, which can take a long time to load', () => {
+    const map = {
+      ...createMockMapInstance(),
+      // MapLibre reports the style as not loaded while any tile is loading
+      isStyleLoaded: vi.fn().mockReturnValue(false)
+    }
+    const geojson = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
+    }
+
+    wireSavedBoundary(map, geojson)
+
+    expect(map.addSource).toHaveBeenCalledWith(
+      'boundary',
+      expect.objectContaining({ type: 'geojson' })
+    )
+  })
+
   it('re-renders the boundary after a base map style switch clears it', () => {
-    const map = createMapMock()
+    const map = createMockMapInstance()
     const geojson = {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
@@ -206,7 +219,7 @@ describe('wireSavedBoundary', () => {
   })
 
   it('does not re-add the boundary while the existing source is still present', () => {
-    const map = createMapMock()
+    const map = createMockMapInstance()
     const geojson = {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [-1.5, 52.0] }

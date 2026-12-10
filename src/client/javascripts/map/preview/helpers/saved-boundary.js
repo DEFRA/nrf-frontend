@@ -6,7 +6,7 @@ import {
 
 // Renders the saved boundary as a static, non-interactive GeoJSON source with
 // fixed fill/line paint layers. This is only for read-only preview use (e.g.
-// the upload-preview map). The draw map hydrates the saved boundary into
+// the preview map). The draw map hydrates the saved boundary into
 // MapboxDraw instead (see draw/helpers/saved-boundary.js),
 // because there it must stay editable — reusing this function there would
 // render the shape without making it selectable/editable in the draw tool.
@@ -79,8 +79,12 @@ const BOUNDARY_SOURCE_ID = 'boundary'
 export function wireSavedBoundary(map, initialFeature) {
   // A single once('style.load', ...) listener can miss the point at which
   // the style actually finishes loading — 'styledata' fires multiple times
-  // while a style is being built up, so re-check isStyleLoaded() on every
-  // occurrence rather than trusting the first one.
+  // while a style is being built up, so re-check on every occurrence rather
+  // than trusting the first one.
+  //
+  // Check getStyle(), not isStyleLoaded(): the latter is also false while base
+  // map tiles load, and 'styledata' doesn't fire when a tile finishes, so on
+  // slow tiles the boundary would never be added.
   //
   // This listener is kept subscribed (not once()) rather than detached after
   // the first successful render, because switching the base map style (via
@@ -89,7 +93,7 @@ export function wireSavedBoundary(map, initialFeature) {
   // boundary. Re-running on every styledata event re-adds it after a style
   // switch too; renderSavedBoundary is a no-op while the source still exists.
   function renderIfStyleReady() {
-    if (!map.isStyleLoaded()) {
+    if (!map.getStyle()) {
       return
     }
 

@@ -1,3 +1,4 @@
+import { getBoundaryMapMetadata } from '../../common/helpers/boundary-map-metadata/index.js'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { routePath as uploadBoundaryPath } from '../upload-boundary/routes.js'
 import { routePath as boundaryTypePath } from '../boundary-type/route-path.js'
@@ -22,7 +23,10 @@ export default function getViewModel({
   query = {}
 }) {
   const geometry = boundaryGeojson?.boundaryGeometryWgs84 ?? null
-  const existingBoundaryMetadata = boundaryGeojson?.boundaryMetadata ?? null
+  const existingBoundaryMetadata = getBoundaryMapMetadata({
+    geometry,
+    boundaryMetadata: boundaryGeojson?.boundaryMetadata
+  })
   const intersectingEdps = boundaryGeojson?.intersectingEdps ?? []
   const intersectsEdp = intersectingEdps.length > 0
 
