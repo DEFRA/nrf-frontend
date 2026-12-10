@@ -15,11 +15,11 @@
   @include govuk-font($size: 16);
 
   margin-bottom: 0;
-  padding: govuk-spacing(2) govuk-spacing(2) govuk-spacing(2) 38px;
+  padding: govuk-spacing(2) govuk-spacing(2) govuk-spacing(2) govuk-spacing(7);
   border: 1px solid govuk-colour('dark-grey');
   color: $govuk-link-colour;
-  background: govuk-colour('white') url('../assets/images/icon-print.svg') 10px
-    50% / 18px 18px no-repeat;
+  background: govuk-colour('white') url('../assets/images/icon-print.svg')
+    govuk-spacing(2) 50% / govuk-spacing(4) govuk-spacing(4) no-repeat;
   box-shadow: none;
   text-align: left;
 

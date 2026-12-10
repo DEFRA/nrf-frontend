@@ -4,8 +4,8 @@ import {
   formatCurrency,
   formatDate
 } from '@defra/nrf-library'
+import { EDP_NAME } from '../../../shared/edp.js'
 import { getPageTitle } from '../../common/helpers/page-title.js'
-import { toUkLocalDate } from '../../common/helpers/uk-local-date/index.js'
 
 const pageHeading = 'Nature restoration levy – commitment certificate'
 const certificateValidityMonths = 6
@@ -28,6 +28,7 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  * @property {string} pageTitle
  * @property {string} pageHeading
  * @property {string} nrlReference
+ * @property {string} edpName
  * @property {string | null} developerFullName
  * @property {string | undefined} businessName - undefined for an individual
  * @property {string} address
@@ -45,14 +46,18 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  * @returns {CertificateViewModel} view model for the commitment certificate page
  */
 export default function getViewModel(quote) {
+  // Only the Norfolk EDP exists so far, so a certificate covers exactly one
+  // EDP and its name and catchment come from EDP_NAME, as on the other pages
   const [edp] = quote.edps
-  const issuedOn = toUkLocalDate(quote.commitmentCertificateCreatedAt)
+  // The server runs in Europe/London (see the Dockerfile), so this is the UK day
+  const issuedOn = new Date(quote.commitmentCertificateCreatedAt)
   const title = `${pageHeading} ${quote.reference}`
 
   return {
     pageTitle: getPageTitle(title),
     pageHeading,
     nrlReference: quote.reference,
+    edpName: EDP_NAME,
     developerFullName: quote.developerFullName,
     businessName: quote.organisation?.name,
     address: formatAddress(quote.address, { singleLine: true }),

@@ -12,8 +12,9 @@ export const commitmentCertificateGetController = {
       return Boom.notFound()
     }
 
-    return h.view('request-to-use/commitment-certificate/index', {
-      ...getViewModel(quote)
-    })
+    return h.view(
+      'request-to-use/commitment-certificate/index',
+      getViewModel(quote)
+    )
   }
 }
