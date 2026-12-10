@@ -20,7 +20,7 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  * @property {string | null} developerFullName
  * @property {{ name: string | null } | null} organisation - null for an individual
  * @property {{ addressLine1: string, addressLine2?: string, townOrCity: string, county?: string, postcode: string } | null} address
- * @property {{ edpName: string, levyGbp: { units: number, amountExcludingVat: string, amountInflationAdjusted: string } }[]} edps
+ * @property {{ levyGbp: { units: number, amountExcludingVat: string, amountInflationAdjusted: string } }[]} edps
  */
 
 /**
@@ -49,7 +49,9 @@ export default function getViewModel(quote) {
   // Only the Norfolk EDP exists so far, so a certificate covers exactly one
   // EDP and its name and catchment come from EDP_NAME, as on the other pages
   const [edp] = quote.edps
-  // The server runs in Europe/London (see the Dockerfile), so this is the UK day
+  // Local time is the UK day because the server runs in Europe/London (Dockerfile
+  // TZ, and vitest.config.js for tests); in UTC a summer certificate issued just
+  // after midnight would show the previous day
   const issuedOn = new Date(quote.commitmentCertificateCreatedAt)
   const title = `${pageHeading} ${quote.reference}`
 
