@@ -1,4 +1,4 @@
-import { addressAnswerHtml } from '@defra/nrf-library'
+import { formatAddress } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { planningTypeOptions } from '../../quote/planning-type/options.js'
 import { housingOptions } from '../../quote/confirm-housing/options.js'
@@ -185,7 +185,7 @@ const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
       : []),
     {
       key: { text: 'Address' },
-      value: { html: addressAnswerHtml(address) },
+      value: { html: formatAddress(address) },
       actions: changeAction('address', changeEnterAddressPath)
     }
   ].filter((row) => row.value.text != null || row.value.html != null)

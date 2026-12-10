@@ -8,6 +8,7 @@ import routesReviewDetails from './review-details/routes.js'
 import routesCheckYourAnswers from './check-your-answers/routes.js'
 import routesConfirmation from './confirmation/routes.js'
 import routesReadThis from './read-this/routes.js'
+import routesCommitmentCertificate from './commitment-certificate/routes.js'
 import routesQuoteNotMatched from './quote-not-matched/routes.js'
 import routesAlreadyCommitted from './already-committed/routes.js'
 import routesReviewQuoteDetails from './review-quote-details/routes.js'
@@ -73,6 +74,7 @@ export const requestToUse = {
         ...routesCheckYourAnswers,
         ...routesConfirmation,
         ...routesReadThis,
+        ...routesCommitmentCertificate,
         ...routesQuoteNotMatched,
         ...routesAlreadyCommitted,
         ...routesReviewQuoteDetails,

@@ -178,6 +178,10 @@ export default {
           to: 'assets'
         },
         {
+          from: path.join(dirname, 'src/client/assets'),
+          to: 'assets'
+        },
+        {
           from: path.join(interactiveMapPath, 'dist/css/index.css'),
           to: 'interactive-map/interactive-map.css'
         },

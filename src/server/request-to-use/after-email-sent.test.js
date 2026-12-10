@@ -3,10 +3,13 @@ import { setupTestServer } from '../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 import { getResponse } from '../../test-utils/get-response.js'
 import { submitForm } from '../../test-utils/submit-form.js'
-import { mockResendLink } from '../../test-utils/mock-get-quote.js'
+import {
+  mockReadQuote,
+  mockResendLink
+} from '../../test-utils/mock-get-quote.js'
 import { withEmailAcceptedSession } from '../../test-utils/with-email-accepted-session.js'
 import { submitRequestNewLink } from '../../test-utils/with-expired-link-session.js'
-import { fullQuote } from '../../test-utils/fixtures/quote.js'
+import { certificateQuote, fullQuote } from '../../test-utils/fixtures/quote.js'
 import { routePath as startPath } from '../manage/start-page/route-path.js'
 import { routePath as whatWouldYouLikeToDoPath } from '../manage/what-would-you-like-to-do/route-path.js'
 import { routePath as haveNrlReferencePath } from './have-nrl-reference/route-path.js'
@@ -37,6 +40,7 @@ import { routePath as changeAcceptLevyPath } from './change/accept-levy/route-pa
 import { routePath as changeDeleteQuotePath } from './change/delete-quote/route-path.js'
 import { routePath as changeDeleteQuoteDetailsPath } from './change/delete-quote-details/route-path.js'
 import { routePath as linkExpiredPath } from './link-expired/route-path.js'
+import { routePath as commitmentCertificatePath } from './commitment-certificate/route-path.js'
 
 const mswServer = setupMswServer()
 
@@ -141,6 +145,19 @@ describe('After the retrieve quote email is sent', () => {
         expect(response.headers.location).toBe(startPath)
       }
     )
+
+    it('should still show the commitment certificate, which reads no session', async () => {
+      mockReadQuote(mswServer, certificateQuote)
+      const cookie = await createSession(getServer())
+
+      const response = await getResponse({
+        server: getServer(),
+        requestUrl: `/request-to-use/commitment-certificate/${certificateQuote.reference}`,
+        cookie
+      })
+
+      expect(response.statusCode).toBe(statusCodes.ok)
+    })
 
     it.each(reachablePaths)('should still show %s', async (requestUrl) => {
       const cookie = await createSession(getServer())
@@ -256,7 +273,8 @@ describe('After the retrieve quote email is sent', () => {
       [
         ...unreachablePaths,
         ...reachablePaths,
-        ...pathsWithOwnSessionChecks
+        ...pathsWithOwnSessionChecks,
+        commitmentCertificatePath
       ].map((path) => path.split('?')[0])
     )
 

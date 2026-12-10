@@ -59,3 +59,33 @@ export const committedQuote = {
   ...fullQuote,
   commitmentCertificateCreatedAt: '2026-01-15T10:00:00.000Z'
 }
+
+/** A quote that has been committed to, as the commitment certificate shows it. */
+export const certificateQuote = {
+  ...fullQuote,
+  commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
+  developerFullName: 'Trevor Barker',
+  organisation: {
+    defraId: 'org-1',
+    name: 'Greenfield Developments Ltd',
+    relationshipType: 'agent'
+  },
+  address: {
+    addressLine1: 'Development Road',
+    addressLine2: '',
+    townOrCity: 'Development',
+    county: '',
+    postcode: 'DV1 6RP'
+  },
+  edps: [
+    {
+      edpId: 1,
+      edpName: 'Norfolk',
+      levyGbp: {
+        units: 120,
+        amountExcludingVat: '4500.00',
+        amountInflationAdjusted: '4725.50'
+      }
+    }
+  ]
+}
