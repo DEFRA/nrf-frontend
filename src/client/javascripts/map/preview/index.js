@@ -71,6 +71,24 @@ function getMapConfig({ mapOptions, commonPlugins }) {
   }
 }
 
+/**
+ * @param {{ interactiveMap: ReturnType<typeof createInteractiveMap>, mapOptions: ReturnType<typeof readMapOptions>, initialFeature: import('geojson').Feature | undefined }} params
+ */
+function wireMap({ interactiveMap, mapOptions, initialFeature }) {
+  /** @param {{ map: import('maplibre-gl').Map }} mapReadyEvent */
+  function onMapReady({ map }) {
+    if (mapOptions.mouseZoomOff) {
+      disableMouseZoom(map)
+    }
+    wireMapErrorLogging(map)
+    wireSavedBoundary(map, initialFeature)
+  }
+
+  interactiveMap.on('map:ready', onMapReady)
+
+  wireFillOpacityOnZoom(interactiveMap, { fillLayerIds: FILL_LAYER_IDS })
+}
+
 function initPreviewMap() {
   const mapElement = document.querySelector(MAP_ELEMENT_SELECTOR)
 
@@ -92,17 +110,7 @@ function initPreviewMap() {
     overrides
   })
 
-  function onMapReady(mapReadyEvent) {
-    if (mapOptions.mouseZoomOff) {
-      disableMouseZoom(mapReadyEvent.map)
-    }
-    wireMapErrorLogging(mapReadyEvent.map)
-    wireSavedBoundary(mapReadyEvent.map, initialFeature)
-  }
-
-  interactiveMap.on('map:ready', onMapReady)
-
-  wireFillOpacityOnZoom(interactiveMap, { fillLayerIds: FILL_LAYER_IDS })
+  wireMap({ interactiveMap, mapOptions, initialFeature })
 }
 
 document.addEventListener('DOMContentLoaded', initPreviewMap)

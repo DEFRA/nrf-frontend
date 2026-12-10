@@ -5,10 +5,10 @@ import {
 } from '../../shared-helpers/constants.js'
 
 // Renders the saved boundary as a static, non-interactive GeoJSON source with
-// fixed fill/line paint layers. This is only for read-only preview use (e.g.
-// the preview map). The draw map hydrates the saved boundary into
-// MapboxDraw instead (see draw/helpers/saved-boundary.js),
-// because there it must stay editable — reusing this function there would
+// fixed fill/line paint layers. This is only for read-only preview use (the
+// file preview and certificate maps). The draw map hydrates the saved boundary
+// into MapboxDraw instead (its own saved-boundary helper), because there it
+// must stay editable — reusing this function there would
 // render the shape without making it selectable/editable in the draw tool.
 
 /**

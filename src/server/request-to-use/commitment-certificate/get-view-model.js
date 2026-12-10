@@ -47,6 +47,29 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  */
 
 /**
+ * The saved boundary is PostGIS's GeoJSON text, which is valid by construction.
+ * A quote with no boundary leaves the map out.
+ * @param {CertificateQuote} quote
+ * @returns {Pick<CertificateViewModel, 'showMap' | 'boundaryGeojson' | 'existingBoundaryMetadata'>}
+ */
+function getMapViewModel(quote) {
+  const boundaryGeojson = quote.boundary?.geoJsonWgs84
+  const boundaryMapMetadata = boundaryGeojson
+    ? getBoundaryMapMetadata({ geometry: JSON.parse(boundaryGeojson) })
+    : null
+
+  if (boundaryMapMetadata === null) {
+    return { showMap: false }
+  }
+
+  return {
+    showMap: true,
+    boundaryGeojson,
+    existingBoundaryMetadata: JSON.stringify(boundaryMapMetadata)
+  }
+}
+
+/**
  * @param {CertificateQuote} quote - a quote that has been committed to
  * @returns {CertificateViewModel} view model for the commitment certificate page
  */
@@ -59,13 +82,6 @@ export default function getViewModel(quote) {
   // after midnight would show the previous day
   const issuedOn = new Date(quote.commitmentCertificateCreatedAt)
   const title = `${pageHeading} ${quote.reference}`
-  // The saved boundary is PostGIS's GeoJSON text, which is valid by
-  // construction. A quote with no boundary leaves the map out.
-  const boundaryGeojson = quote.boundary?.geoJsonWgs84
-  const boundaryMapMetadata = boundaryGeojson
-    ? getBoundaryMapMetadata({ geometry: JSON.parse(boundaryGeojson) })
-    : null
-
   return {
     pageTitle: getPageTitle(title),
     pageHeading,
@@ -77,11 +93,7 @@ export default function getViewModel(quote) {
     dateOfIssue: formatDate(issuedOn),
     expiryDate: formatDate(addMonths(issuedOn, certificateValidityMonths)),
     units: edp.levyGbp.units,
-    showMap: boundaryMapMetadata !== null,
-    boundaryGeojson: boundaryMapMetadata ? boundaryGeojson : undefined,
-    existingBoundaryMetadata: boundaryMapMetadata
-      ? JSON.stringify(boundaryMapMetadata)
-      : undefined,
+    ...getMapViewModel(quote),
     provisionalAmount: formatCurrency(edp.levyGbp.amountExcludingVat, {
       hideZeroPence: true
     }),

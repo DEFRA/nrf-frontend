@@ -11,6 +11,11 @@ import {
   loadedStyle
 } from '../test-utils/mock-map-instance.js'
 
+const pointFeature = {
+  type: 'Feature',
+  geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
+}
+
 function createMapMock() {
   return {
     getSource: vi.fn().mockReturnValue(null),
@@ -41,10 +46,7 @@ describe('renderSavedBoundary', () => {
 
     const result = renderSavedBoundary(map, {
       sourceId: 'feature',
-      geojson: {
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-      },
+      geojson: pointFeature,
       color: '#1d70b8',
       fillOpacity: 0.2,
       lineWidth: 2
@@ -56,10 +58,7 @@ describe('renderSavedBoundary', () => {
 
   it('adds a source and fill/line layers with the given paint properties', () => {
     const map = createMapMock()
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     const result = renderSavedBoundary(map, {
       sourceId: 'boundary',
@@ -97,10 +96,7 @@ describe('renderSavedBoundary', () => {
 
   it('merges custom line paint properties', () => {
     const map = createMapMock()
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     renderSavedBoundary(map, {
       sourceId: 'boundary',
@@ -127,10 +123,7 @@ describe('renderSavedBoundary', () => {
 describe('wireSavedBoundary', () => {
   it('renders the boundary immediately when the style is already loaded', () => {
     const map = createMockMapInstance()
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     wireSavedBoundary(map, geojson)
 
@@ -161,10 +154,7 @@ describe('wireSavedBoundary', () => {
 
   it('waits for the style to finish loading before rendering', () => {
     const map = createMockMapInstance({ styleLoaded: false })
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     wireSavedBoundary(map, geojson)
 
@@ -187,10 +177,7 @@ describe('wireSavedBoundary', () => {
       // MapLibre reports the style as not loaded while any tile is loading
       isStyleLoaded: vi.fn().mockReturnValue(false)
     }
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     wireSavedBoundary(map, geojson)
 
@@ -202,10 +189,7 @@ describe('wireSavedBoundary', () => {
 
   it('re-renders the boundary after a base map style switch clears it', () => {
     const map = createMockMapInstance()
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     wireSavedBoundary(map, geojson)
     expect(map.addSource).toHaveBeenCalledTimes(1)
@@ -220,10 +204,7 @@ describe('wireSavedBoundary', () => {
 
   it('does not re-add the boundary while the existing source is still present', () => {
     const map = createMockMapInstance()
-    const geojson = {
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [-1.5, 52.0] }
-    }
+    const geojson = pointFeature
 
     wireSavedBoundary(map, geojson)
     expect(map.addSource).toHaveBeenCalledTimes(1)

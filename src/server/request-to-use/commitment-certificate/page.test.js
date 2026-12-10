@@ -12,7 +12,10 @@ import {
   mockGetQuoteError,
   mockReadQuote
 } from '../../../test-utils/mock-get-quote.js'
-import { unitSquareMapBounds } from '../../../test-utils/fixtures/boundary-geojson.js'
+import {
+  boundaryGeojson,
+  unitSquareMapBounds
+} from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
   certificateQuote,
   fullQuote
@@ -134,6 +137,24 @@ describe('Commitment certificate page', () => {
       )
     })
 
+    it('should pass a boundary with quotes and ampersands to the map unchanged', async () => {
+      const geoJsonWgs84 = JSON.stringify({
+        type: 'Feature',
+        properties: { name: `O'Neill "Farm" & Sons` },
+        geometry: boundaryGeojson.boundaryGeometryWgs84
+      })
+
+      const document = await load({
+        ...agent,
+        boundary: { ...certificateQuote.boundary, geoJsonWgs84 }
+      })
+
+      expect(document.getElementById(mapId)).toHaveAttribute(
+        'data-existing-boundary-geojson',
+        geoJsonWgs84
+      )
+    })
+
     it('should fit the map to the bounds of the boundary', async () => {
       const document = await load(agent)
 
@@ -177,7 +198,14 @@ describe('Commitment certificate page', () => {
 
     it.each([
       ['no boundary', { ...certificateQuote.boundary, geoJsonWgs84: null }],
-      ['no boundary property', undefined]
+      ['no boundary property', undefined],
+      [
+        'no positions in its boundary',
+        {
+          ...certificateQuote.boundary,
+          geoJsonWgs84: '{"type":"GeometryCollection","geometries":[]}'
+        }
+      ]
     ])('should not show a map for a quote with %s', async (_name, boundary) => {
       const document = await load({ ...agent, boundary })
 
