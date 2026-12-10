@@ -106,26 +106,43 @@ describe('Auth Controllers', () => {
       expect(url.searchParams.get('scope')).toBe('openid profile email')
       expect(url.searchParams.get('serviceId')).toBe('mock-service-id')
       expect(url.searchParams.has('forceReselection')).toBe(false)
+      expect(url.searchParams.has('prompt')).toBe(false)
     })
 
-    it('should ask Defra ID to show the organisation picker again when changing organisation', async () => {
-      mockGetOidcConfig.mockResolvedValue({
-        authorization_endpoint: 'https://auth.example.com/authorize'
-      })
-
-      const request = {
+    it.each([
+      {
+        asked: 'the organisation picker again',
         query: { 'change-organisation': 'true' },
-        yar: { set: vi.fn() }
+        parameter: 'forceReselection',
+        value: 'true'
+      },
+      {
+        asked: 'its sign-in screen again',
+        query: { 'sign-in-again': 'true' },
+        parameter: 'prompt',
+        value: 'login'
       }
-      const h = {
-        redirect: vi.fn((url) => ({ redirect: url }))
+    ])(
+      'should ask Defra ID to show $asked when a sign-in asks for it',
+      async ({ query, parameter, value }) => {
+        mockGetOidcConfig.mockResolvedValue({
+          authorization_endpoint: 'https://auth.example.com/authorize'
+        })
+
+        const request = {
+          query,
+          yar: { set: vi.fn() }
+        }
+        const h = {
+          redirect: vi.fn((url) => ({ redirect: url }))
+        }
+
+        await signInController.handler(request, h)
+
+        const url = new URL(h.redirect.mock.calls[0][0])
+        expect(url.searchParams.get(parameter)).toBe(value)
       }
-
-      await signInController.handler(request, h)
-
-      const url = new URL(h.redirect.mock.calls[0][0])
-      expect(url.searchParams.get('forceReselection')).toBe('true')
-    })
+    )
 
     it('should generate and store state token for CSRF protection', async () => {
       mockGetOidcConfig.mockResolvedValue({

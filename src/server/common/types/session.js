@@ -35,7 +35,7 @@
  * @property {string} [acceptLevy]
  * @property {string} [variation]
  * @property {string} [originalCommitted]
- * @property {{ intendedUserType?: string, actualUserType?: 'individual' | 'employee' | 'agent', organisation?: { organisationName?: string, organisationId?: string }, relationshipId?: string }} [signin]
+ * @property {{ intendedUserType?: string, checkEmail?: 'continue' | 'different-email', continuedWithEmail?: string, actualUserType?: 'individual' | 'employee' | 'agent', organisation?: { organisationName?: string, organisationId?: string }, relationshipId?: string }} [signin]
  * @property {EnterAddressAnswers} [address]
  */
 

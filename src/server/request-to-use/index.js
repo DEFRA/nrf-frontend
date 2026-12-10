@@ -22,6 +22,7 @@ import routesDefraAccountUserType from './defra-account-user-type/routes.js'
 import routesDefraAccountIndividual from './defra-account-individual/routes.js'
 import routesDefraAccountOrganisation from './defra-account-organisation/routes.js'
 import routesDefraAccountAgent from './defra-account-agent/routes.js'
+import routesCheckEmail from './check-email/routes.js'
 import routesChangePlanningType from './change/planning-type/routes.js'
 import routesChangeConfirmHousing from './change/confirm-housing/routes.js'
 import routesChangeUnitNumber from './change/unit-number/routes.js'
@@ -87,6 +88,7 @@ export const requestToUse = {
         ...routesDefraAccountIndividual,
         ...routesDefraAccountOrganisation,
         ...routesDefraAccountAgent,
+        ...routesCheckEmail,
         ...routesChangePlanningType,
         ...routesChangeConfirmHousing,
         ...routesChangeUnitNumber,
