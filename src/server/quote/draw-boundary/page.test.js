@@ -4,7 +4,10 @@ import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
-import { boundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
+import {
+  boundaryGeojsonWithEdp,
+  unitSquareMapBounds
+} from '../../../test-utils/fixtures/boundary-geojson.js'
 
 describe('Draw boundary page', () => {
   const getServer = setupTestServer()
@@ -98,7 +101,10 @@ describe('Draw boundary page', () => {
     )
     expect(mapEl).toHaveAttribute(
       'data-existing-boundary-metadata',
-      JSON.stringify(boundaryGeojsonWithEdp.boundaryMetadata)
+      JSON.stringify({
+        ...boundaryGeojsonWithEdp.boundaryMetadata,
+        bounds: unitSquareMapBounds
+      })
     )
   })
 

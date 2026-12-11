@@ -40,7 +40,6 @@ import { routePath as changeAcceptLevyPath } from './change/accept-levy/route-pa
 import { routePath as changeDeleteQuotePath } from './change/delete-quote/route-path.js'
 import { routePath as changeDeleteQuoteDetailsPath } from './change/delete-quote-details/route-path.js'
 import { routePath as linkExpiredPath } from './link-expired/route-path.js'
-import { routePath as commitmentCertificatePath } from './commitment-certificate/route-path.js'
 
 const mswServer = setupMswServer()
 
@@ -274,7 +273,7 @@ describe('After the retrieve quote email is sent', () => {
         ...unreachablePaths,
         ...reachablePaths,
         ...pathsWithOwnSessionChecks,
-        commitmentCertificatePath
+        '/request-to-use/commitment-certificate/{reference}'
       ].map((path) => path.split('?')[0])
     )
 
