@@ -1,5 +1,5 @@
 import { fullQuote } from './quote.js'
-import { boundaryGeojson } from './boundary-geojson.js'
+import { boundaryGeometryWgs84Text } from './boundary-geojson.js'
 
 // A quote record as the backend returns it for a saved quote.
 export const savedQuote = {
@@ -11,6 +11,6 @@ export const savedQuote = {
     filename: 'site-plan.geojson',
     // The backend maps this from PostGIS (ST_AsGeoJSON), so it is the checked
     // WGS84 geometry alone — not the boundary check response blob.
-    geoJsonWgs84: JSON.stringify(boundaryGeojson.boundaryGeometryWgs84)
+    geoJsonWgs84: boundaryGeometryWgs84Text
   }
 }

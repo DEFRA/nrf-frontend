@@ -5,6 +5,15 @@
 
 {% block pageTitle %}{{ pageTitle }}{% endblock %}
 
+{% block head %}
+  {{ super() }}
+  {% if showMap %}
+    <script type="module" src="{{ getAssetPath('preview-map.js') }}" nonce="{{ nonce }}"></script>
+    <link href="{{ getAssetPath('interactive-map/index.css') }}" rel="stylesheet">
+    <link href="{{ getAssetPath('interactive-map/plugins/scale-bar/index.css') }}" rel="stylesheet">
+  {% endif %}
+{% endblock %}
+
 {% block content %}
   <div class="app-certificate__title">
     <img class="app-certificate__logo" src="/public/assets/images/natural-england-logo.jpg" alt="Natural England" width="496" height="496">
@@ -49,6 +58,21 @@
 
       <h2 class="govuk-heading-m" id="details-of-the-relevant-development">Details of the relevant development</h2>
       <p class="govuk-body">The relevant development is planned to have housing with a total of {{ units }} units.</p>
+
+      {% if showMap %}
+        <div class="app-certificate__js app-certificate__map">
+          <h3 class="govuk-heading-s">Red line boundary</h3>
+          <div class="app-boundary-map-wrapper app-certificate__map-frame govuk-!-margin-bottom-6">
+            <div id="certificate-boundary-map" class="app-boundary-map-wrapper__map"
+                 data-existing-boundary-geojson="{{ boundaryGeojson }}"
+                 data-existing-boundary-metadata="{{ existingBoundaryMetadata }}"
+                 data-map-style-id="black-and-white"
+                 data-map-controls="zoom"
+                 data-map-mouse-zoom="off">
+            </div>
+          </div>
+        </div>
+      {% endif %}
 
       <h2 class="govuk-heading-m" id="environmental-delivery-plan-edp">Environmental Delivery Plan (EDP)</h2>
       <p class="govuk-body">{{ edpName }}.</p>

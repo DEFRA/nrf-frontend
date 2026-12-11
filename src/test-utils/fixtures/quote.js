@@ -1,3 +1,5 @@
+import { boundaryGeometryWgs84Text } from './boundary-geojson.js'
+
 export const originalNrlReference = 'NRL-654321'
 
 export const malformedReference = 'not-a-reference'
@@ -63,6 +65,10 @@ export const committedQuote = {
 /** A quote that has been committed to, as the commitment certificate shows it. */
 export const certificateQuote = {
   ...fullQuote,
+  boundary: {
+    ...fullQuote.boundary,
+    geoJsonWgs84: boundaryGeometryWgs84Text
+  },
   commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
   developerFullName: 'Trevor Barker',
   organisation: {

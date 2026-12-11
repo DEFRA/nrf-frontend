@@ -38,6 +38,13 @@ export const boundaryGeojson = {
   intersectingExcludedAreas: []
 }
 
+// The bounds a map is given for the 0 to 1 square these boundaries draw, with
+// half its width and height added each side
+export const unitSquareMapBounds = {
+  bottomLeft: [-0.5, -0.5],
+  topRight: [1.5, 1.5]
+}
+
 export const boundaryGeojsonWithEdp = {
   boundaryGeometryWgs84: {
     type: 'FeatureCollection',
@@ -139,3 +146,9 @@ export const boundaryGeojsonWithExcludedAreaAndCatchments = {
     }
   ]
 }
+
+// The boundary geometry as the backend returns it on a saved quote
+// (quote.boundary.geoJsonWgs84): JSON text, not an object.
+export const boundaryGeometryWgs84Text = JSON.stringify(
+  boundaryGeojson.boundaryGeometryWgs84
+)

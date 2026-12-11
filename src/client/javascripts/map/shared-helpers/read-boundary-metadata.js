@@ -47,7 +47,7 @@ function normalizeInitialDrawFeature(value) {
 }
 
 /**
- * @param {{ bottomLeft: number[], topRight: number[] }|null} bounds
+ * @param {import('../../../../server/common/types/boundary.js').BoundaryCorners|null} bounds
  */
 function getExistingBoundaryBounds(bounds) {
   return bounds

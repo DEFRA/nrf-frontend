@@ -16,17 +16,32 @@
 
   margin-bottom: 0;
   padding: govuk-spacing(2) govuk-spacing(2) govuk-spacing(2) govuk-spacing(7);
-  border: 1px solid govuk-colour('dark-grey');
+  border: 1px solid govuk-colour('black', $variant: 'tint-25');
   color: $govuk-link-colour;
-  background: govuk-colour('white') url('../assets/images/icon-print.svg')
-    govuk-spacing(2) 50% / govuk-spacing(4) govuk-spacing(4) no-repeat;
+  // Longhand, not the `background` shorthand: Sass reads the `/` between the
+  // position and size as division and writes an invalid calc()
+  background-color: govuk-colour('white');
+  background-image: url('../assets/images/icon-print.svg');
+  background-repeat: no-repeat;
+  background-position: govuk-spacing(2) 50%;
+  background-size: govuk-spacing(4) govuk-spacing(4);
   box-shadow: none;
   text-align: left;
 
   &:hover {
     color: $govuk-text-colour;
-    background-color: govuk-colour('light-grey');
+    background-color: govuk-colour('black', $variant: 'tint-95');
   }
+}
+
+// The frame is sized in pixels, not spacing units, so the map is the same size
+// as the prototype's and prints at a fixed size
+.app-certificate__map-frame {
+  max-width: 600px;
+  aspect-ratio: 3 / 2;
+  border: 2px solid govuk-colour('black');
+  background: govuk-colour('black', $variant: 'tint-95');
+  overflow: hidden;
 }
 
 .app-certificate__logo {
@@ -72,7 +87,8 @@
     line-height: 1.15;
   }
 
-  .app-certificate .govuk-table {
+  .app-certificate .govuk-table,
+  .app-certificate .app-certificate__map {
     break-inside: avoid;
   }
 }
