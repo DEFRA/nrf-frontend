@@ -8,7 +8,8 @@ const SIGNING_SECRET = 'test-signing-secret-not-for-production'
 
 /**
  * MSW handlers that let a test server complete a Defra ID sign-in: the OIDC
- * well-known document and the token endpoint.
+ * well-known document and the token endpoint. Signing out only redirects to
+ * the end session endpoint, which has no handler.
  * @param {Object} [options]
  * @param {() => Record<string, unknown>} [options.getClaims] - Returns the claims the token endpoint issues, read on each request so tests can override them
  * @returns {import('msw').RequestHandler[]}
@@ -26,7 +27,8 @@ export function defraIdSignInHandlers({ getClaims = () => mockUser } = {}) {
       HttpResponse.json({
         issuer: defraIdBaseUrl,
         authorization_endpoint: `${defraIdBaseUrl}/authorize`,
-        token_endpoint: tokenUrl
+        token_endpoint: tokenUrl,
+        end_session_endpoint: `${defraIdBaseUrl}/logout`
       })
     ),
     http.post(tokenUrl, () => {

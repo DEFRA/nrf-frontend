@@ -67,6 +67,10 @@ vi.mock('../../config/config.js', () => ({
 }))
 
 const mockGetOidcConfig = vi.mocked(getOidcConfig)
+
+const returnPath = '/request-to-use/enter-address'
+// A literal, so renaming the key in the controller fails these tests
+const redirectKey = 'signedOutRedirectTo'
 const mswServer = setupMswServer()
 
 describe('Auth Controllers', () => {
@@ -106,43 +110,26 @@ describe('Auth Controllers', () => {
       expect(url.searchParams.get('scope')).toBe('openid profile email')
       expect(url.searchParams.get('serviceId')).toBe('mock-service-id')
       expect(url.searchParams.has('forceReselection')).toBe(false)
-      expect(url.searchParams.has('prompt')).toBe(false)
     })
 
-    it.each([
-      {
-        asked: 'the organisation picker again',
+    it('should ask Defra ID to show the organisation picker again when changing organisation', async () => {
+      mockGetOidcConfig.mockResolvedValue({
+        authorization_endpoint: 'https://auth.example.com/authorize'
+      })
+
+      const request = {
         query: { 'change-organisation': 'true' },
-        parameter: 'forceReselection',
-        value: 'true'
-      },
-      {
-        asked: 'its sign-in screen again',
-        query: { 'sign-in-again': 'true' },
-        parameter: 'prompt',
-        value: 'login'
+        yar: { set: vi.fn() }
       }
-    ])(
-      'should ask Defra ID to show $asked when a sign-in asks for it',
-      async ({ query, parameter, value }) => {
-        mockGetOidcConfig.mockResolvedValue({
-          authorization_endpoint: 'https://auth.example.com/authorize'
-        })
-
-        const request = {
-          query,
-          yar: { set: vi.fn() }
-        }
-        const h = {
-          redirect: vi.fn((url) => ({ redirect: url }))
-        }
-
-        await signInController.handler(request, h)
-
-        const url = new URL(h.redirect.mock.calls[0][0])
-        expect(url.searchParams.get(parameter)).toBe(value)
+      const h = {
+        redirect: vi.fn((url) => ({ redirect: url }))
       }
-    )
+
+      await signInController.handler(request, h)
+
+      const url = new URL(h.redirect.mock.calls[0][0])
+      expect(url.searchParams.get('forceReselection')).toBe('true')
+    })
 
     it('should generate and store state token for CSRF protection', async () => {
       mockGetOidcConfig.mockResolvedValue({
@@ -429,7 +416,6 @@ describe('Auth Controllers', () => {
       })
     })
   })
-
   describe('signOutController', () => {
     it('should redirect to home when user is not authenticated', async () => {
       const request = {
@@ -475,6 +461,7 @@ describe('Auth Controllers', () => {
             idToken: 'test-id-token'
           }
         },
+        query: { redirectTo: returnPath },
         yar: {
           set: vi.fn(),
           clear: vi.fn()
@@ -499,9 +486,13 @@ describe('Auth Controllers', () => {
       expect(clearAccountAnswers).toHaveBeenCalledWith(request)
       expect(clearValidationFlashFromCache).toHaveBeenCalledWith(request)
 
+      // The page to return to is kept for the callback
+      expect(request.yar.set).toHaveBeenCalledWith(redirectKey, returnPath)
+
       // A CSRF state is stored for the callback to verify
-      const [[stateKey, stateValue]] = request.yar.set.mock.calls
-      expect(stateKey).toBe('signout_state')
+      const [, stateValue] = request.yar.set.mock.calls.find(
+        ([key]) => key === 'signout_state'
+      )
 
       // The browser is redirected to the end_session_endpoint with the hint,
       // callback URL and state in the query string
@@ -534,6 +525,7 @@ describe('Auth Controllers', () => {
             idToken: 'test-id-token'
           }
         },
+        query: { redirectTo: returnPath },
         yar: {
           set: vi.fn(),
           clear: vi.fn()
@@ -553,6 +545,7 @@ describe('Auth Controllers', () => {
       // Local sign-out still completes
       expect(mockSessionCache.drop).toHaveBeenCalledWith('test-session-id')
       expect(clearAccountAnswers).toHaveBeenCalledWith(request)
+      expect(request.yar.clear).toHaveBeenCalledWith(redirectKey)
       expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     })
   })
@@ -576,6 +569,24 @@ describe('Auth Controllers', () => {
 
       expect(request.yar.clear).toHaveBeenCalledWith('signout_state')
       expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
+    })
+
+    it('should send the user on to the page they asked to return to', async () => {
+      const request = {
+        query: { state: 'good-state' },
+        yar: createYar({
+          signout_state: 'good-state',
+          signedOutRedirectTo: returnPath
+        })
+      }
+      const h = {
+        redirect: vi.fn((url) => ({ redirect: url }))
+      }
+
+      await signOutOidcController.handler(request, h)
+
+      expect(request.yar.clear).toHaveBeenCalledWith(redirectKey)
+      expect(h.redirect).toHaveBeenCalledWith(returnPath)
     })
 
     it('should redirect home even when the state does not match', async () => {

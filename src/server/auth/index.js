@@ -5,13 +5,11 @@ import {
   signOutOidcController
 } from './controller.js'
 import { changeOrganisationController } from './change-organisation.js'
-import { signInAgainController } from './sign-in-again.js'
 import {
   CHANGE_ORGANISATION_PATH,
   RETURN_PATH,
   AUTH_SIGN_IN_PATH,
   AUTH_SIGN_OUT_PATH,
-  SIGN_IN_AGAIN_PATH,
   SIGNED_OUT_PATH
 } from './auth-urls.js'
 
@@ -29,11 +27,6 @@ import {
  *         schema:
  *           type: string
  *         description: When "true", asks Defra ID to show the organisation picker again
- *       - in: query
- *         name: sign-in-again
- *         schema:
- *           type: string
- *         description: When "true", asks Defra ID to show its sign-in screen again, whatever account is signed in
  *     responses:
  *       303:
  *         description: Redirect to OAuth provider
@@ -49,21 +42,6 @@ import {
  *         schema:
  *           type: string
  *         description: Relative path to return to after the user picks an organisation. Anything else returns the user to the start page.
- *     responses:
- *       302:
- *         description: Redirect to sign-in
- * /auth/sign-in-again:
- *   get:
- *     tags:
- *       - Auth
- *     summary: Sign in again
- *     description: Remembers the page to return to, then starts a sign-in that asks Defra ID to show its sign-in screen again, whatever account is signed in. The user is not signed out of the service, so turning back from Defra ID leaves them where they were.
- *     parameters:
- *       - in: query
- *         name: redirectTo
- *         schema:
- *           type: string
- *         description: Relative path to return to after the user signs in. Anything else returns the user to the start page.
  *     responses:
  *       302:
  *         description: Redirect to sign-in
@@ -108,7 +86,13 @@ import {
  *     tags:
  *       - Auth
  *     summary: Sign out
- *     description: Clears the local session and redirects to the Defra ID end_session_endpoint
+ *     description: Clears the local session and redirects to the Defra ID end_session_endpoint. Defra ID then returns the user to /login/signed-out, which sends them on to the page given in redirectTo.
+ *     parameters:
+ *       - in: query
+ *         name: redirectTo
+ *         schema:
+ *           type: string
+ *         description: Relative path to return to once the user is signed out of Defra ID. Anything else returns the user to the start page.
  *     responses:
  *       303:
  *         description: Redirect to Defra ID sign-out, or home if the OIDC config is unavailable
@@ -126,7 +110,7 @@ import {
  *         description: Base64url-encoded state parameter
  *     responses:
  *       303:
- *         description: Redirect to home page
+ *         description: Redirect to the page given to /auth/sign-out as redirectTo, or the start page
  */
 export const auth = {
   plugin: {
@@ -142,11 +126,6 @@ export const auth = {
           method: 'GET',
           path: CHANGE_ORGANISATION_PATH,
           ...changeOrganisationController
-        },
-        {
-          method: 'GET',
-          path: SIGN_IN_AGAIN_PATH,
-          ...signInAgainController
         },
         {
           method: 'GET',
