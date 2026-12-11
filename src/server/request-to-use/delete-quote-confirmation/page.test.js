@@ -3,6 +3,7 @@ import { getPageTitle } from '../../common/helpers/page-title.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
+import { requestToUseServiceName } from '../../../test-utils/fixtures/request-to-use-service-name.js'
 
 const pagePath = '/request-to-use/delete-quote-confirmation'
 const startPath = '/manage/start-page'
@@ -30,9 +31,7 @@ describe('Your details have been deleted page (request to use)', () => {
   it('should show the request to use sub-service heading', async () => {
     const document = await load()
 
-    expect(
-      getByText(document, 'Request to use the nature restoration levy')
-    ).toBeInTheDocument()
+    expect(getByText(document, requestToUseServiceName)).toBeInTheDocument()
   })
 
   it('should link to the start page to get another quote', async () => {

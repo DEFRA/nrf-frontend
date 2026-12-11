@@ -13,6 +13,7 @@ import { getResponse } from '../../../test-utils/get-response.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-retrieve-quote-session.js'
 import { habitatsRegulationsAssessmentUrl } from '../../../test-utils/fixtures/habitats-regulations-assessment-url.js'
+import { requestToUseServiceName } from '../../../test-utils/fixtures/request-to-use-service-name.js'
 
 const pagePath = '/manage/start-page'
 const whatWouldYouLikeToDoPath = '/manage/what-would-you-like-to-do'
@@ -67,7 +68,7 @@ describe('Start page', () => {
       [
         'Using the nature restoration levy to disapply relevant environmental obligations',
         'Getting a quote',
-        'Request to use the nature restoration levy',
+        requestToUseServiceName,
         'When to pay the nature restoration levy',
         'Get help with the nature restoration levy'
       ]

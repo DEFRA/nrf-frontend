@@ -5,6 +5,7 @@ import {
   quoteSurveyUrl,
   requestToUseSurveyUrl
 } from '../../../test-utils/fixtures/survey.js'
+import { requestToUseServiceName } from '../../../test-utils/fixtures/request-to-use-service-name.js'
 
 const mockReadFileSync = vi.fn()
 const mockLoggerError = vi.fn()
@@ -127,18 +128,9 @@ describe('context and cache', () => {
         ['/manage', 'Manage the nature restoration levy'],
         ['/quote', 'Get a quote for the nature restoration levy'],
         ['/quote/boundary-type', 'Get a quote for the nature restoration levy'],
-        [
-          '/request-to-use/have-nrl-reference',
-          'Request to use the nature restoration levy'
-        ],
-        [
-          '/request-to-use/quote-not-matched',
-          'Request to use the nature restoration levy'
-        ],
-        [
-          '/request-to-use/review-quote-details',
-          'Request to use the nature restoration levy'
-        ],
+        ['/request-to-use/have-nrl-reference', requestToUseServiceName],
+        ['/request-to-use/quote-not-matched', requestToUseServiceName],
+        ['/request-to-use/review-quote-details', requestToUseServiceName],
         ['/cookies', 'Manage the nature restoration levy'],
         ['/accessibility', 'Manage the nature restoration levy'],
         ['/about', 'Nature restoration levy']
