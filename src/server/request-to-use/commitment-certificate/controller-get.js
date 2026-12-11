@@ -1,5 +1,6 @@
 import Boom from '@hapi/boom'
 import { getQuoteFromBackend } from '../../common/services/nrf-backend.js'
+import { checkCertificateAccess } from './check-certificate-access.js'
 import getViewModel from './get-view-model.js'
 
 export const commitmentCertificateGetController = {
@@ -11,6 +12,8 @@ export const commitmentCertificateGetController = {
     if (!quote.commitmentCertificateCreatedAt || !quote.edps?.length) {
       return Boom.notFound()
     }
+
+    await checkCertificateAccess(request, quote)
 
     return h.view(
       'request-to-use/commitment-certificate/index',
