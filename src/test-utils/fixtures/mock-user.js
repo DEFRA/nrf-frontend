@@ -21,3 +21,7 @@ export const anotherDefraIdAccountEmail = 'another-account@example.com'
 export const mockUserWithoutEmail = Object.fromEntries(
   Object.entries(mockUser).filter(([key]) => key !== 'email')
 )
+
+// The Defra ID subject of a user other than the mock user, who signs in but
+// did not commit to the quotes the fixtures describe
+export const otherDefraIdUserSub = 'other-user-456'

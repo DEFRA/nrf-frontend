@@ -145,7 +145,7 @@ describe('After the retrieve quote email is sent', () => {
       }
     )
 
-    it('should still show the commitment certificate, which reads no session', async () => {
+    it('should send the commitment certificate to sign in, whatever the session', async () => {
       mockReadQuote(mswServer, certificateQuote)
       const cookie = await createSession(getServer())
 
@@ -155,7 +155,8 @@ describe('After the retrieve quote email is sent', () => {
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.statusCode).toBe(statusCodes.found)
+      expect(response.headers.location).toBe('/auth/sign-in')
     })
 
     it.each(reachablePaths)('should still show %s', async (requestUrl) => {
