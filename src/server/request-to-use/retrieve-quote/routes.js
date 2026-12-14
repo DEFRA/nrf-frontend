@@ -16,10 +16,12 @@ export { routePath }
  *     description: >
  *       Spends the single-use token, starts a request to use session from the
  *       saved quote and redirects to the review and amend your quote details
- *       page. A used or timed out link redirects to the link expired page, where
- *       the user can ask for a new one. A link that is malformed, for an unknown
- *       quote or has a wrong token shows the page not found page, the same for
- *       all three so a visitor cannot tell whether a quote exists. The token
+ *       page. A link for a quote that has since been committed to redirects to
+ *       the already committed page instead. A used or timed out link redirects
+ *       to the link expired page, where the user can ask for a new one. A link
+ *       that is malformed, for an unknown quote or has a wrong token shows the
+ *       page not found page, the same for all three so a visitor cannot tell
+ *       whether a quote exists. The token
  *       and NRL reference are in the URL path because the link has to be a
  *       clickable GET URL in an email. The token is a path segment rather than
  *       a query string so it is not passed on in Referer headers, it is never
@@ -41,7 +43,7 @@ export { routePath }
  *           type: string
  *     responses:
  *       302:
- *         description: Redirect to the review and amend page, or the link expired page
+ *         description: Redirect to the review and amend page, the already committed page or the link expired page
  *       404:
  *         description: The link is malformed, for an unknown quote or has a wrong token
  */

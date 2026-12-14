@@ -8,8 +8,10 @@ import { isPrefetchRequest } from '../../common/helpers/is-prefetch-request/inde
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { seedSessionFromQuote } from '../helpers/seed-session-from-quote/index.js'
 import { expiredLinkSession } from '../helpers/expired-link-session/index.js'
+import { startAlreadyCommittedSession } from '../helpers/start-already-committed-session/index.js'
 import { routePath as reviewQuoteDetailsPath } from '../review-quote-details/route-path.js'
 import { routePath as linkExpiredPath } from '../link-expired/route-path.js'
+import { routePath as alreadyCommittedPath } from '../already-committed/route-path.js'
 
 // Handles the magic link in the retrieve your quote email (see the backend
 // email-quote-link endpoint that sends it).
@@ -37,6 +39,14 @@ export const retrieveQuoteEmailLinkGetController = {
     }
 
     const { payload: quote } = await getQuoteFromBackend({ reference })
+
+    // The link may have been sent before the quote was committed to, and a
+    // committed quote cannot be reviewed or requested again.
+    if (quote.commitmentCertificateCreatedAt) {
+      startAlreadyCommittedSession({ request, reference })
+      return h.redirect(alreadyCommittedPath).code(statusCodes.found)
+    }
+
     seedSessionFromQuote({ request, quote })
 
     return h.redirect(reviewQuoteDetailsPath).code(statusCodes.found)

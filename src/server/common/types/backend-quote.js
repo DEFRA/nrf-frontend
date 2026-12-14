@@ -9,6 +9,7 @@
  * @property {{ userInputType: string, filename: string | null, geoJsonWgs84: string | null }} boundary
  * @property {{ address: string }} email
  * @property {Array<{ edpId: number | string, edpName: string }>} edps
+ * @property {string | null} [commitmentCertificateCreatedAt] - set once the quote has been committed to
  */
 
 export {}
