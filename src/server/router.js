@@ -8,6 +8,7 @@ import { auth } from './auth/index.js'
 import { serveStaticFiles } from './common/helpers/serve-static-files.js'
 import { quote } from './quote/index.js'
 import { manage } from './manage/index.js'
+import { privateBeta } from './private-beta/index.js'
 import { requestToUse } from './request-to-use/index.js'
 import { osBaseMap } from './os-base-map/index.js'
 import { osNamesSearch } from './os-names-search/index.js'
@@ -34,6 +35,7 @@ export const router = {
         cookies,
         quote,
         manage,
+        privateBeta,
         requestToUse,
         osBaseMap,
         osNamesSearch,
