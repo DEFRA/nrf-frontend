@@ -75,8 +75,9 @@ describe('Retrieve quote magic link', () => {
         cookie: getYarCookie(linkResponse)
       })
 
+      // The already committed page's own tests check the full heading.
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
-        `${reference} has already been used for a previous commitment`
+        committedSavedQuote.reference
       )
     })
 

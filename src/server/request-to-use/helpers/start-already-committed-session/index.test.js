@@ -1,18 +1,12 @@
 import { startAlreadyCommittedSession } from './index.js'
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
 import { committedSavedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
-import { originalNrlReference } from '../../../../test-utils/fixtures/quote.js'
-
-const staleSession = {
-  manage: { whatWouldYouLikeToDo: 'quote' },
-  quote: { planningType: 'other', housingUnits: 7 },
-  retrieveQuote: { hasNrlReference: 'yes', email: 'old@example.com' },
-  requestToUse: { nrlReference: originalNrlReference }
-}
+import { staleJourneySession } from '../../../../test-utils/fixtures/session.js'
+import { quoteUploadSession } from '../../../../test-utils/fixtures/upload-session.js'
 
 describe('startAlreadyCommittedSession', () => {
   const start = () => {
-    const request = createSessionRequest({ session: staleSession })
+    const request = createSessionRequest({ session: staleJourneySession })
     startAlreadyCommittedSession({
       request,
       reference: committedSavedQuote.reference
@@ -32,10 +26,15 @@ describe('startAlreadyCommittedSession', () => {
     })
   })
 
-  it('should not seed the quote or the request to use answers', () => {
+  it('should clear the quote, request to use and upload data', () => {
     const request = start()
 
-    expect(request.yar.get('quote')).toBeFalsy()
-    expect(request.yar.get('requestToUse')).toBeFalsy()
+    for (const key of [
+      'quote',
+      'requestToUse',
+      ...Object.keys(quoteUploadSession)
+    ]) {
+      expect(request.yar.get(key)).toBeNull()
+    }
   })
 })
