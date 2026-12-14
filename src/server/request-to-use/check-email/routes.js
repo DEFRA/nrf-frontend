@@ -60,7 +60,7 @@ const postController = createPostController({
  *                   - different-email
  *     responses:
  *       303:
- *         description: Redirect to the enter address page, to sign out and sign in again, or back to the form on validation failure
+ *         description: Redirect to the enter address page, to sign out and then back to the enter address page, or back to the form on validation failure
  */
 export default [
   {

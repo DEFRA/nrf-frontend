@@ -5,6 +5,7 @@ import { getResponseAndCookie } from '../../../test-utils/get-response-and-cooki
 import { followGetRedirect } from '../../../test-utils/follow-get-redirect.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
 import { loadPage } from '../../../test-utils/load-page.js'
+import { signOutThroughDefraId } from '../../../test-utils/sign-out-through-defra-id.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { findSummaryListRowElement } from '../../../test-utils/find-summary-list-row.js'
@@ -43,8 +44,8 @@ const acceptLevyPath = '/request-to-use/accept-levy'
 const variationPath = '/request-to-use/variation'
 const defraAccountUserTypePath = '/request-to-use/defra-account-user-type'
 const signInPath = '/auth/sign-in'
-const signInAgainPath = '/auth/sign-in-again'
-const signInAgainSignInPath = '/auth/sign-in?sign-in-again=true'
+const signOutPath = '/auth/sign-out'
+const signedOutPath = '/login/signed-out'
 const startPath = '/manage/start-page'
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 
@@ -102,8 +103,8 @@ const reachEnterAddressStep = async (cookie) => {
   return current
 }
 
-// Chooses to sign in again and follows the redirect up to the sign-in that
-// asks Defra ID for its sign-in screen again
+// Chooses to sign in again and follows the redirects through Defra ID's
+// sign-out, which ends back at the page the user was on, still signed out
 const askToSignInAgain = async (cookie) => {
   const { response, cookie: answered } = await submitForm({
     requestUrl: pagePath,
@@ -113,14 +114,22 @@ const askToSignInAgain = async (cookie) => {
   })
   expect(response.statusCode).toBe(303)
   expect(response.headers.location).toBe(
-    `${signInAgainPath}?redirectTo=%2Frequest-to-use%2Fenter-address`
+    `${signOutPath}?redirectTo=%2Frequest-to-use%2Fenter-address`
   )
 
-  const again = await get(response.headers.location, answered)
-  expect(again.response.statusCode).toBe(302)
-  expect(again.response.headers.location).toBe(signInAgainSignInPath)
+  const signedOut = await signOutThroughDefraId({
+    server: getServer(),
+    cookie: answered,
+    signOutUrl: response.headers.location
+  })
+  expect(signedOut.endSessionUrl.pathname).toBe('/logout')
+  expect(
+    signedOut.endSessionUrl.searchParams.get('post_logout_redirect_uri')
+  ).toMatch(new RegExp(`${signedOutPath}$`))
+  expect(signedOut.response.statusCode).toBe(302)
+  expect(signedOut.response.headers.location).toBe(enterAddressPath)
 
-  return again.cookie
+  return signedOut.cookie
 }
 
 describe('You have updated your email address page', () => {
@@ -332,12 +341,15 @@ describe('You have updated your email address page', () => {
       asked: false
     }
   ])('should sign in again, then $scenario', async ({ claims, asked }) => {
-    const atSignIn = await askToSignInAgain(await signInWithQuoteSession())
+    const signedOut = await askToSignInAgain(await signInWithQuoteSession())
+
+    const challenge = await get(enterAddressPath, signedOut)
+    expect(challenge.response.statusCode).toBe(302)
+    expect(challenge.response.headers.location).toBe(signInPath)
 
     const { response, cookie } = await signIn({
       claims,
-      signInUrl: signInAgainSignInPath,
-      cookie: atSignIn
+      cookie: challenge.cookie
     })
     expect(response.headers.location).toBe(enterAddressPath)
 
