@@ -9,7 +9,10 @@ import {
 import { createInteractiveMapConstructMock } from '../test-utils/interactive-map-construct-mock.js'
 import { createModuleLoader } from '../test-utils/module-loader.js'
 import { createMapElement } from './test-utils/create-map-element.js'
-import { createMockMapInstance } from './test-utils/mock-map-instance.js'
+import {
+  createMockMapInstance,
+  loadedStyle
+} from './test-utils/mock-map-instance.js'
 import { configureMocks } from './test-utils/configure-mocks.js'
 
 const MAP_ELEMENT_ID = 'boundary-map'
@@ -44,7 +47,7 @@ const { interceptDOMContentLoaded, loadModule } = createModuleLoader(
   () => import('./index.js')
 )
 
-describe('upload preview map init', () => {
+describe('preview map init', () => {
   beforeEach(() => {
     interceptDOMContentLoaded()
   })
@@ -87,6 +90,136 @@ describe('upload preview map init', () => {
         expect.objectContaining({ id: 'aerial' })
       ])
     })
+  })
+
+  describe('when the page asks for a plain map', () => {
+    const plainMapDataset = {
+      mapStyleId: 'black-and-white',
+      mapControls: 'none'
+    }
+
+    it('uses the requested style and shows only the scale bar, with no controls', async () => {
+      createMapElement({
+        existingBoundaryGeojson: validGeojson,
+        dataset: plainMapDataset
+      })
+      const mockDefra = configureMocks(mocks, createMockMapInstance())
+
+      await loadModule()
+
+      expect(mockDefra._mock).toHaveBeenCalledWith(
+        MAP_ELEMENT_ID,
+        expect.objectContaining({
+          mapStyle: expect.objectContaining({
+            id: 'black-and-white',
+            url: expect.stringContaining('OS_VTS_3857_Black_and_White.json')
+          }),
+          enableMapControls: false,
+          enableZoomControls: false,
+          enableFullscreen: false,
+          plugins: [{ id: 'scaleBar' }]
+        })
+      )
+    })
+  })
+
+  it('shows the zoom buttons without the other controls when the page asks for zoom controls', async () => {
+    createMapElement({
+      existingBoundaryGeojson: validGeojson,
+      dataset: { mapControls: 'zoom' }
+    })
+    const mockDefra = configureMocks(mocks, createMockMapInstance())
+
+    await loadModule()
+
+    expect(mockDefra._mock).toHaveBeenCalledWith(
+      MAP_ELEMENT_ID,
+      expect.objectContaining({
+        enableMapControls: false,
+        enableZoomControls: true,
+        enableFullscreen: false,
+        plugins: [{ id: 'scaleBar' }]
+      })
+    )
+  })
+
+  describe('mouse zoom', () => {
+    it('is turned off when the page asks for it', async () => {
+      createMapElement({
+        existingBoundaryGeojson: validGeojson,
+        dataset: { mapMouseZoom: 'off' }
+      })
+      const mapInstance = createMockMapInstance()
+      const mockDefra = configureMocks(mocks, mapInstance)
+
+      await loadModule()
+      mockDefra._triggerReady()
+
+      expect(mapInstance.scrollZoom.disable).toHaveBeenCalled()
+      expect(mapInstance.doubleClickZoom.disable).toHaveBeenCalled()
+      expect(mapInstance.boxZoom.disable).toHaveBeenCalled()
+    })
+
+    it('is left on when the page does not ask', async () => {
+      createMapElement({ existingBoundaryGeojson: validGeojson })
+      const mapInstance = createMockMapInstance()
+      const mockDefra = configureMocks(mocks, mapInstance)
+
+      await loadModule()
+      mockDefra._triggerReady()
+
+      expect(mapInstance.scrollZoom.disable).not.toHaveBeenCalled()
+    })
+  })
+
+  it('keeps the default style when the requested style id is unknown', async () => {
+    createMapElement({
+      existingBoundaryGeojson: validGeojson,
+      dataset: { mapStyleId: 'no-such-style' }
+    })
+    const mockDefra = configureMocks(mocks, createMockMapInstance())
+
+    await loadModule()
+
+    expect(mockDefra._mock).toHaveBeenCalledWith(
+      MAP_ELEMENT_ID,
+      expect.objectContaining({
+        mapStyle: expect.objectContaining({ id: 'hybrid' })
+      })
+    )
+  })
+
+  it('keeps the default style and controls when the page does not ask for a plain map', async () => {
+    createMapElement({ existingBoundaryGeojson: validGeojson })
+    const mapInstance = createMockMapInstance()
+    const mockDefra = configureMocks(mocks, mapInstance)
+
+    await loadModule()
+    mockDefra._triggerReady()
+
+    const options = mockDefra._mock.mock.calls[0][1]
+    expect(options).not.toHaveProperty('enableMapControls')
+    expect(options.enableFullscreen).toBe(true)
+    expect(mapInstance.addLayer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        paint: expect.objectContaining({ 'line-width': boundaryLineWidth })
+      })
+    )
+  })
+
+  it('uses the id of the map element as the map id, so each page keeps its own chosen style', async () => {
+    createMapElement({
+      id: 'certificate-boundary-map',
+      existingBoundaryGeojson: validGeojson
+    })
+    const mockDefra = configureMocks(mocks, createMockMapInstance())
+
+    await loadModule()
+
+    expect(mockDefra._mock).toHaveBeenCalledWith(
+      'certificate-boundary-map',
+      expect.anything()
+    )
   })
 
   it('uses the centre and bounds from existing boundary metadata when present', async () => {
@@ -165,7 +298,7 @@ describe('upload preview map init', () => {
     )
     expect(styleDataCall).toBeTruthy()
 
-    mapInstance.isStyleLoaded.mockReturnValue(true)
+    mapInstance.getStyle.mockReturnValue(loadedStyle)
     styleDataCall[1]()
 
     expect(mapInstance.addSource).toHaveBeenCalledWith(
@@ -193,7 +326,7 @@ describe('upload preview map init', () => {
     expect(mapInstance.addSource).not.toHaveBeenCalled()
 
     // Now the style has finished loading
-    mapInstance.isStyleLoaded.mockReturnValue(true)
+    mapInstance.getStyle.mockReturnValue(loadedStyle)
     onStyleData()
 
     expect(mapInstance.addSource).toHaveBeenCalledWith(

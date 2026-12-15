@@ -163,6 +163,6 @@ describe('Change the NRL reference for the original planning permission page', (
     const { response } = await submit('')
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(pagePath)
+    expect(response.headers.location).toBe(`${pagePath}#`)
   })
 })

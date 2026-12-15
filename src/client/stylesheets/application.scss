@@ -3,6 +3,7 @@
 @use 'variables';
 @use 'helpers';
 @use 'map';
+@use 'certificate';
 @forward '../../server/common/components/loading-spinner/loading-spinner';
 @forward '../../server/common/components/organisation-heading/organisation-heading';
 @forward '../../server/common/templates/partials/partials';

@@ -251,19 +251,21 @@ describe('draw boundary map init', () => {
     )
   })
 
-  it('zooms the map to fit the hydrated feature', async () => {
-    createMapElement({ existingBoundaryGeojson: validGeojson })
+  it('zooms the map to the bounds the server gave for the hydrated feature', async () => {
+    createMapElement({
+      existingBoundaryGeojson: validGeojson,
+      existingBoundaryMetadata: {
+        bounds: { bottomLeft: [-1.55, 51.95], topRight: [-1.35, 52.15] }
+      }
+    })
     const mockDefra = configureMocks(mocks)
 
     await loadModule()
     mockDefra._emit('draw:ready')
 
-    expect(mockDefra._mockMap.fitToBounds).toHaveBeenCalledTimes(1)
-    const [bufferedBounds] = mockDefra._mockMap.fitToBounds.mock.calls[0]
-    expect(bufferedBounds).toHaveLength(4)
-    bufferedBounds.forEach((value, index) =>
-      expect(value).toBeCloseTo([-1.55, 51.95, -1.35, 52.15][index])
-    )
+    expect(mockDefra._mockMap.fitToBounds).toHaveBeenCalledExactlyOnceWith([
+      -1.55, 51.95, -1.35, 52.15
+    ])
   })
 
   it('checks the hydrated boundary so the boundary information panel renders on load', async () => {

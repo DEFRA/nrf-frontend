@@ -13,7 +13,8 @@ import { checkBoundaryPath } from '../checking-file/routes.js'
 import { COOKIE_ROUTE } from '../../cookies/helpers/constants.js'
 import {
   boundaryGeojson,
-  boundaryGeojsonWithEdp
+  boundaryGeojsonWithEdp,
+  unitSquareMapBounds
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 
 vi.mock('../../common/services/boundary.js')
@@ -87,7 +88,10 @@ describe('Boundary map page', () => {
       )
       expect(mapEl).toHaveAttribute(
         'data-existing-boundary-metadata',
-        JSON.stringify(boundaryGeojsonWithEdp.boundaryMetadata)
+        JSON.stringify({
+          ...boundaryGeojsonWithEdp.boundaryMetadata,
+          bounds: unitSquareMapBounds
+        })
       )
     })
 

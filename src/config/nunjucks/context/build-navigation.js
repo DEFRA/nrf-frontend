@@ -4,6 +4,7 @@ import { routePath as reviewDetailsPath } from '../../../server/request-to-use/r
 import { routePath as readThisPath } from '../../../server/request-to-use/read-this/route-path.js'
 import { routePath as checkYourAnswersPath } from '../../../server/request-to-use/check-your-answers/route-path.js'
 import { routePath as confirmationPath } from '../../../server/request-to-use/confirmation/route-path.js'
+import { routePath as commitmentCertificatePath } from '../../../server/request-to-use/commitment-certificate/route-path.js'
 
 // Request to use pages from the enter address page onwards, where the user is signed in
 const signOutPaths = new Set([
@@ -14,14 +15,21 @@ const signOutPaths = new Set([
   confirmationPath
 ])
 
+// Pages whose path has a parameter, so they are matched on the route's path
+const signOutRoutePaths = new Set([commitmentCertificatePath])
+
 /**
  * @param {import('@hapi/hapi').Request} [request]
- * @returns {{ text: string, href: string }[]} service navigation items; a sign out link when signed in, on the enter address page and the pages after it
+ * @returns {{ text: string, href: string }[]} service navigation items; a sign out link when signed in, on the enter address page, the pages after it and the commitment certificate page
  */
 export function buildNavigation(request) {
   const isAuthenticated = request?.auth?.credentials?.isAuthenticated || false
 
-  return isAuthenticated && signOutPaths.has(request.path)
+  const showsSignOut =
+    signOutPaths.has(request?.path) ||
+    signOutRoutePaths.has(request?.route?.path)
+
+  return isAuthenticated && showsSignOut
     ? [{ text: 'Sign out', href: AUTH_SIGN_OUT_PATH }]
     : []
 }

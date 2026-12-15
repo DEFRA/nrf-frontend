@@ -8,6 +8,7 @@ import { getOidcConfig } from './get-oidc-config.js'
 import {
   AUTH_SIGN_IN_PATH,
   CHANGE_ORGANISATION_QUERY_PARAM,
+  REDIRECT_TO_QUERY_PARAM,
   RETURN_PATH,
   SIGNED_OUT_PATH
 } from './auth-urls.js'
@@ -22,6 +23,10 @@ import {
 import { clearValidationFlashFromCache } from '../common/helpers/form-validation-session/index.js'
 
 const logger = createLogger()
+
+// Kept apart from the sign-in's redirectTo so a sign-out the user abandons at
+// Defra ID cannot send their next sign-in to that page
+const SIGNED_OUT_REDIRECT_KEY = 'signedOutRedirectTo'
 
 /**
  * @param {import('@hapi/hapi').ResponseToolkit} h
@@ -275,6 +280,10 @@ export const signOutController = {
     await sessionCache.drop(sessionId)
     request.yar.clear('sessionId')
     clearSignedInUserAnswers(request)
+    request.yar.set(
+      SIGNED_OUT_REDIRECT_KEY,
+      getSafeRedirect(request.query[REDIRECT_TO_QUERY_PARAM])
+    )
 
     logger.info(`User session ${sessionId} signed out`)
 
@@ -298,6 +307,7 @@ export const signOutController = {
         error,
         'Failed to build Defra ID sign-out URL; signed out locally only'
       )
+      request.yar.clear(SIGNED_OUT_REDIRECT_KEY)
       return h.redirect(startPath)
     }
   },
@@ -331,8 +341,11 @@ export const signOutOidcController = {
       clearSignedInUserAnswers(request)
     }
 
+    const redirect = request.yar.get(SIGNED_OUT_REDIRECT_KEY) || startPath
+    request.yar.clear(SIGNED_OUT_REDIRECT_KEY)
+
     logger.info('Sign-out callback completed')
-    return h.redirect(startPath)
+    return h.redirect(getSafeRedirect(redirect))
   },
   options: {
     auth: false // No authentication required for logout callback

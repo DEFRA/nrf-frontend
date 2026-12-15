@@ -8,6 +8,7 @@ import routesReviewDetails from './review-details/routes.js'
 import routesCheckYourAnswers from './check-your-answers/routes.js'
 import routesConfirmation from './confirmation/routes.js'
 import routesReadThis from './read-this/routes.js'
+import routesCommitmentCertificate from './commitment-certificate/routes.js'
 import routesQuoteNotMatched from './quote-not-matched/routes.js'
 import routesAlreadyCommitted from './already-committed/routes.js'
 import routesReviewQuoteDetails from './review-quote-details/routes.js'
@@ -21,6 +22,7 @@ import routesDefraAccountUserType from './defra-account-user-type/routes.js'
 import routesDefraAccountIndividual from './defra-account-individual/routes.js'
 import routesDefraAccountOrganisation from './defra-account-organisation/routes.js'
 import routesDefraAccountAgent from './defra-account-agent/routes.js'
+import routesCheckEmail from './check-email/routes.js'
 import routesChangePlanningType from './change/planning-type/routes.js'
 import routesChangeConfirmHousing from './change/confirm-housing/routes.js'
 import routesChangeUnitNumber from './change/unit-number/routes.js'
@@ -72,6 +74,7 @@ export const requestToUse = {
         ...routesCheckYourAnswers,
         ...routesConfirmation,
         ...routesReadThis,
+        ...routesCommitmentCertificate,
         ...routesQuoteNotMatched,
         ...routesAlreadyCommitted,
         ...routesReviewQuoteDetails,
@@ -85,6 +88,7 @@ export const requestToUse = {
         ...routesDefraAccountIndividual,
         ...routesDefraAccountOrganisation,
         ...routesDefraAccountAgent,
+        ...routesCheckEmail,
         ...routesChangePlanningType,
         ...routesChangeConfirmHousing,
         ...routesChangeUnitNumber,

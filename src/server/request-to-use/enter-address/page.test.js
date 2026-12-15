@@ -515,7 +515,7 @@ describe('Enter address page', () => {
       })
 
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(ROUTE_PATH)
+      expect(response.headers.location).toBe(`${ROUTE_PATH}#`)
 
       const document = await loadPage({
         requestUrl: ROUTE_PATH,

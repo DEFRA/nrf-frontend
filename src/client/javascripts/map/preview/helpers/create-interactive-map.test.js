@@ -33,7 +33,7 @@ describe('createInteractiveMap', () => {
         center: [1.1405503, 52.7089441],
         bounds: null,
         maxBounds: [-7.5, 49.5, 2.5, 56.2],
-        maxZoom: 18,
+        maxZoom: 21,
         containerHeight: '100%',
         enableZoomControls: true,
         enableFullscreen: true,
@@ -59,6 +59,33 @@ describe('createInteractiveMap', () => {
       expect.objectContaining({
         center: [-1.1, 51.1],
         bounds: [1, 2, 3, 4]
+      })
+    )
+  })
+
+  it('lets the caller override the default style and controls', () => {
+    mockConstruct.mockReturnValue({})
+    const otherStyle = { id: 'style-2' }
+
+    createInteractiveMap('boundary-map', {
+      mapStyles: [{ id: 'style-1' }],
+      plugins: [],
+      bounds: null,
+      center: null,
+      overrides: {
+        mapStyle: otherStyle,
+        enableZoomControls: false,
+        enableFullscreen: false
+      }
+    })
+
+    expect(mockConstruct).toHaveBeenCalledWith(
+      'boundary-map',
+      expect.objectContaining({
+        mapStyle: otherStyle,
+        enableZoomControls: false,
+        enableFullscreen: false,
+        maxZoom: 21
       })
     )
   })

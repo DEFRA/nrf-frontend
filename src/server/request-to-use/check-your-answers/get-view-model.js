@@ -1,4 +1,4 @@
-import { addressAnswerHtml } from '@defra/nrf-library'
+import { formatAddress } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { planningTypeOptions } from '../../quote/planning-type/options.js'
 import { housingOptions } from '../../quote/confirm-housing/options.js'
@@ -20,6 +20,12 @@ import { routePath as changeDeleteQuoteDetailsPath } from '../change/delete-quot
 import { confirmInformationOptions } from './options.js'
 
 export const pageHeading = 'Check your answers'
+
+// The quote journey's check your answers page has the same heading, so the
+// title needs its own wording to be unique within the service.
+const pageTitleText = 'Check your answers before requesting to use the levy'
+
+const sectionHeading = 'Requesting to use the nature restoration levy'
 
 // The user type is resolved from the Defra ID relationship when the address
 // is confirmed; it cannot be changed from this page. The row shows the wording
@@ -179,7 +185,7 @@ const requestToUseRows = ({ requestToUse, address, accountFullName }) => {
       : []),
     {
       key: { text: 'Address' },
-      value: { html: addressAnswerHtml(address) },
+      value: { html: formatAddress(address) },
       actions: changeAction('address', changeEnterAddressPath)
     }
   ].filter((row) => row.value.text != null || row.value.html != null)
@@ -242,8 +248,9 @@ export default function getViewModel({ session, signedInUser } = {}) {
   })
 
   return {
-    pageTitle: getPageTitle(pageHeading),
+    pageTitle: getPageTitle(pageTitleText),
     pageHeading,
+    sectionHeading,
     backLinkPath: readThisPath,
     rows: requestToUseRows({
       requestToUse,

@@ -1,3 +1,4 @@
+import { getBoundaryMapMetadata } from '../../common/helpers/boundary-map-metadata/index.js'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { config } from '../../../config/config.js'
 import { checkPath, savePath } from './routes.js'
@@ -15,8 +16,10 @@ const pageTitle = 'Draw boundary'
 export default function getViewModel(quoteData = {}, query = {}) {
   const existingBoundaryGeojson =
     quoteData?.boundaryGeojson?.boundaryGeometryWgs84 ?? null
-  const existingBoundaryMetadata =
-    quoteData.boundaryGeojson?.boundaryMetadata ?? null
+  const existingBoundaryMetadata = getBoundaryMapMetadata({
+    geometry: existingBoundaryGeojson,
+    boundaryMetadata: quoteData.boundaryGeojson?.boundaryMetadata
+  })
 
   return {
     pageTitle: getPageTitle(pageTitle),

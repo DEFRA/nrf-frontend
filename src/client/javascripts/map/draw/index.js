@@ -94,11 +94,11 @@ function buildMapPlugins({
 
 /**
  * @param {import('../shared-helpers/map-types.js').InteractiveMap} interactiveMap
- * @param {{ mapElement: HTMLElement, interactPlugin: import('../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../shared-helpers/map-types.js').DrawPlugin, initialFeature: import('geojson').Feature|null }} params
+ * @param {{ mapElement: HTMLElement, interactPlugin: import('../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../shared-helpers/map-types.js').DrawPlugin, initialFeature: import('geojson').Feature|null, bounds: number[]|null }} params
  */
 function wireDrawBoundaryMap(
   interactiveMap,
-  { mapElement, interactPlugin, drawPlugin, initialFeature }
+  { mapElement, interactPlugin, drawPlugin, initialFeature, bounds }
 ) {
   interactiveMap.on('map:ready', (mapReadyEvent) =>
     wireMapErrorLogging(mapReadyEvent.map)
@@ -113,6 +113,7 @@ function wireDrawBoundaryMap(
   wireSavedBoundary(interactiveMap, {
     drawPlugin,
     initialFeature,
+    bounds,
     boundaryInfoPanel
   })
 
@@ -174,7 +175,8 @@ function initDrawBoundaryMap() {
     mapElement,
     interactPlugin,
     drawPlugin,
-    initialFeature
+    initialFeature,
+    bounds
   })
 }
 

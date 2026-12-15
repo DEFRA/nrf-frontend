@@ -6,6 +6,11 @@
  */
 
 /**
+ * The south-west and north-east corners of a boundary, each as [longitude, latitude].
+ * @typedef {{ bottomLeft: number[], topRight: number[] }} BoundaryCorners
+ */
+
+/**
  * The checked boundary the boundary check returns and the quote session keeps
  * as boundaryGeojson. A boundary seeded from a saved quote has only the WGS84
  * geometry and the EDP labels.

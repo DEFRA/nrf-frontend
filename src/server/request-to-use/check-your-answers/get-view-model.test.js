@@ -3,6 +3,7 @@ import getViewModel from './get-view-model.js'
 import { findSummaryListRow } from '../../../test-utils/find-summary-list-row.js'
 import { boundaryGeojson } from '../../../test-utils/fixtures/boundary-geojson.js'
 import { originalNrlReference } from '../../../test-utils/fixtures/quote.js'
+import { requestToUseCheckYourAnswersTitle } from '../../../test-utils/fixtures/page-titles.js'
 import {
   currentRelationshipId,
   firstOrgName
@@ -189,10 +190,11 @@ describe('Check your answers view model', () => {
     const view = getViewModel(agentData)
 
     expect(view.pageHeading).toBe('Check your answers')
-    expect(view.pageTitle).toBe(
-      'Check your answers - Nature restoration levy - GOV.UK'
-    )
+    expect(view.pageTitle).toBe(requestToUseCheckYourAnswersTitle)
     expect(view.backLinkPath).toBe(readThisPath)
+    expect(view.sectionHeading).toBe(
+      'Requesting to use the nature restoration levy'
+    )
   })
 
   it.each([

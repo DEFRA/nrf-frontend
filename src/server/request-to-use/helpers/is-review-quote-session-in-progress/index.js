@@ -9,6 +9,7 @@ import { routePath as defraAccountUserTypePath } from '../../defra-account-user-
 import { routePath as defraAccountIndividualPath } from '../../defra-account-individual/route-path.js'
 import { routePath as defraAccountOrganisationPath } from '../../defra-account-organisation/route-path.js'
 import { routePath as defraAccountAgentPath } from '../../defra-account-agent/route-path.js'
+import { routePath as checkEmailPath } from '../../check-email/route-path.js'
 import { routePath as checkYourAnswersPath } from '../../check-your-answers/route-path.js'
 import { routePath as confirmationPath } from '../../confirmation/route-path.js'
 import { routePath as changeEnterAddressPath } from '../../change/enter-address/route-path.js'
@@ -52,8 +53,8 @@ const hasRequestToUseSession = (request) =>
 // legitimately incomplete, because choosing a different boundary entry type
 // clears the saved boundary until a new one is drawn or uploaded. The pages
 // that render the saved quote itself — the review page, the accept levy page
-// continuing from it and the Defra account pages following it — still need
-// the complete quote.
+// continuing from it, the Defra account pages and the check email page
+// following it — still need the complete quote.
 const changePaths = new Set([
   changePlanningTypePath,
   changeConfirmHousingPath,
@@ -80,6 +81,7 @@ const completeQuotePaths = new Set([
   defraAccountIndividualPath,
   defraAccountOrganisationPath,
   defraAccountAgentPath,
+  checkEmailPath,
   originalReferenceNotMatchedPath,
   originalBoundaryNotMatchedPath,
   notEnoughCapacityPath,

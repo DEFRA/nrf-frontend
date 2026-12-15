@@ -3,10 +3,13 @@ import { setupTestServer } from '../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 import { getResponse } from '../../test-utils/get-response.js'
 import { submitForm } from '../../test-utils/submit-form.js'
-import { mockResendLink } from '../../test-utils/mock-get-quote.js'
+import {
+  mockReadQuote,
+  mockResendLink
+} from '../../test-utils/mock-get-quote.js'
 import { withEmailAcceptedSession } from '../../test-utils/with-email-accepted-session.js'
 import { submitRequestNewLink } from '../../test-utils/with-expired-link-session.js'
-import { fullQuote } from '../../test-utils/fixtures/quote.js'
+import { certificateQuote, fullQuote } from '../../test-utils/fixtures/quote.js'
 import { routePath as startPath } from '../manage/start-page/route-path.js'
 import { routePath as whatWouldYouLikeToDoPath } from '../manage/what-would-you-like-to-do/route-path.js'
 import { routePath as haveNrlReferencePath } from './have-nrl-reference/route-path.js'
@@ -89,6 +92,7 @@ const pathsWithOwnSessionChecks = [
   '/request-to-use/defra-account-individual',
   '/request-to-use/defra-account-organisation',
   '/request-to-use/defra-account-agent',
+  '/request-to-use/check-email',
   changePlanningTypePath,
   changeConfirmHousingPath,
   changeUnitNumberPath,
@@ -140,6 +144,20 @@ describe('After the retrieve quote email is sent', () => {
         expect(response.headers.location).toBe(startPath)
       }
     )
+
+    it('should send the commitment certificate to sign in, whatever the session', async () => {
+      mockReadQuote(mswServer, certificateQuote)
+      const cookie = await createSession(getServer())
+
+      const response = await getResponse({
+        server: getServer(),
+        requestUrl: `/request-to-use/commitment-certificate/${certificateQuote.reference}`,
+        cookie
+      })
+
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/auth/sign-in')
+    })
 
     it.each(reachablePaths)('should still show %s', async (requestUrl) => {
       const cookie = await createSession(getServer())
@@ -255,7 +273,8 @@ describe('After the retrieve quote email is sent', () => {
       [
         ...unreachablePaths,
         ...reachablePaths,
-        ...pathsWithOwnSessionChecks
+        ...pathsWithOwnSessionChecks,
+        '/request-to-use/commitment-certificate/{reference}'
       ].map((path) => path.split('?')[0])
     )
 

@@ -89,6 +89,7 @@ describe('wireSavedBoundary', () => {
     wireSavedBoundary(interactiveMap, {
       drawPlugin: { addFeature },
       initialFeature,
+      bounds: [-1, -1, 3, 3],
       boundaryInfoPanel: { checkExistingBoundary }
     })
 
@@ -103,6 +104,28 @@ describe('wireSavedBoundary', () => {
     expect(checkExistingBoundary).toHaveBeenCalledWith(initialFeature)
   })
 
+  it('hydrates the feature without zooming when there are no bounds to fit to', () => {
+    const addFeature = vi.fn()
+    const checkExistingBoundary = vi.fn()
+    const interactiveMap = createInteractiveMap()
+    const initialFeature = {
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: [] }
+    }
+
+    wireSavedBoundary(interactiveMap, {
+      drawPlugin: { addFeature },
+      initialFeature,
+      bounds: null,
+      boundaryInfoPanel: { checkExistingBoundary }
+    })
+    interactiveMap._emit('draw:ready')
+
+    expect(addFeature).toHaveBeenCalled()
+    expect(interactiveMap.fitToBounds).not.toHaveBeenCalled()
+    expect(checkExistingBoundary).toHaveBeenCalledWith(initialFeature)
+  })
+
   it('does nothing when there is no initial feature to hydrate', () => {
     const interactiveMap = createInteractiveMap()
     const checkExistingBoundary = vi.fn()
@@ -110,6 +133,7 @@ describe('wireSavedBoundary', () => {
     wireSavedBoundary(interactiveMap, {
       drawPlugin: { addFeature: vi.fn() },
       initialFeature: null,
+      bounds: [-1, -1, 3, 3],
       boundaryInfoPanel: { checkExistingBoundary }
     })
 

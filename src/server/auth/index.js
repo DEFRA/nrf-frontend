@@ -86,7 +86,13 @@ import {
  *     tags:
  *       - Auth
  *     summary: Sign out
- *     description: Clears the local session and redirects to the Defra ID end_session_endpoint
+ *     description: Clears the local session and redirects to the Defra ID end_session_endpoint. Defra ID then returns the user to /login/signed-out, which sends them on to the page given in redirectTo.
+ *     parameters:
+ *       - in: query
+ *         name: redirectTo
+ *         schema:
+ *           type: string
+ *         description: Relative path to return to once the user is signed out of Defra ID. Anything else returns the user to the start page.
  *     responses:
  *       303:
  *         description: Redirect to Defra ID sign-out, or home if the OIDC config is unavailable
@@ -104,7 +110,7 @@ import {
  *         description: Base64url-encoded state parameter
  *     responses:
  *       303:
- *         description: Redirect to home page
+ *         description: Redirect to the page given to /auth/sign-out as redirectTo, or the start page
  */
 export const auth = {
   plugin: {

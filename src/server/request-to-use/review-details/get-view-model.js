@@ -1,4 +1,4 @@
-import { addressAnswerHtml } from '@defra/nrf-library'
+import { formatAddress } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { changeAction } from '../helpers/change-action/index.js'
 import { getAddressForRelationship } from '../helpers/request-to-use-session/index.js'
@@ -63,7 +63,7 @@ export default function getViewModel({ session, signedInUser } = {}) {
       : []),
     {
       key: { text: 'Address' },
-      value: { html: addressAnswerHtml(address) },
+      value: { html: formatAddress(address) },
       actions: changeAction(
         isAgent ? "the developer's address" : 'your address',
         enterAddressPath

@@ -32,7 +32,7 @@ describe('email getViewModel', () => {
     expect(viewModel.backLinkPath).toBe('/quote/draw-boundary')
   })
 
-  it('should link back to the upload preview map page when the boundary was uploaded', () => {
+  it('should link back to the file preview page when the boundary was uploaded', () => {
     const viewModel = getViewModel({ boundaryEntryType: 'upload' })
 
     expect(viewModel.backLinkPath).toBe('/quote/file-preview')

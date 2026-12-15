@@ -1,14 +1,19 @@
-const MAP_ELEMENT_ID = 'boundary-map'
+const DEFAULT_MAP_ELEMENT_ID = 'boundary-map'
 
 /**
- * @param {{ existingBoundaryGeojson?: import('geojson').Feature|string, existingBoundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata']|string }} [params]
+ * @param {{ existingBoundaryGeojson?: import('geojson').Feature|string, existingBoundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata']|string, id?: string, dataset?: Record<string, string> }} [params] - dataset adds any other data attributes, in camelCase
  */
 export function createMapElement({
+  id = DEFAULT_MAP_ELEMENT_ID,
   existingBoundaryGeojson,
-  existingBoundaryMetadata
+  existingBoundaryMetadata,
+  dataset = {}
 } = {}) {
   const el = document.createElement('div')
-  el.id = MAP_ELEMENT_ID
+  el.id = id
+  // A page always renders this attribute, even with no boundary
+  el.dataset.existingBoundaryGeojson = ''
+  Object.assign(el.dataset, dataset)
   if (existingBoundaryGeojson !== undefined) {
     el.dataset.existingBoundaryGeojson =
       typeof existingBoundaryGeojson === 'string'

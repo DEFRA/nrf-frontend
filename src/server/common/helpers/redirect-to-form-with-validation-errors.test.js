@@ -42,7 +42,7 @@ describe('redirectToFormWithValidationErrors', () => {
     })
   })
 
-  it('redirects back to the form with the query string preserved', () => {
+  it('redirects back to the form with the query string preserved and an empty fragment', () => {
     const h = buildH()
 
     redirectToFormWithValidationErrors(
@@ -51,7 +51,7 @@ describe('redirectToFormWithValidationErrors', () => {
       err
     )
 
-    expect(h.redirect).toHaveBeenCalledWith('/some/form?change=true')
+    expect(h.redirect).toHaveBeenCalledWith('/some/form?change=true#')
     expect(h.code).toHaveBeenCalledWith(statusCodes.redirectAfterPost)
     expect(h.takeover).toHaveBeenCalled()
   })

@@ -196,7 +196,7 @@ describe('Do you accept this nature restoration levy amount page', () => {
       })
 
       expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe('/request-to-use/accept-levy')
+      expect(response.headers.location).toBe('/request-to-use/accept-levy#')
 
       const document = await load(cookie)
       expectFieldsetError({ document, errorMessage })

@@ -122,7 +122,7 @@ describe('Is the development an amendment to an existing planning permission pag
       })
 
       expect(response.statusCode).toBe(303)
-      expect(response.headers.location).toBe(pagePath)
+      expect(response.headers.location).toBe(`${pagePath}#`)
 
       const document = await load(cookie)
       expectFieldsetError({ document, errorMessage })

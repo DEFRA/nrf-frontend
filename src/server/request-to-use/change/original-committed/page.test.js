@@ -169,6 +169,6 @@ describe('Change whether the original planning permission was committed page', (
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(pagePath)
+    expect(response.headers.location).toBe(`${pagePath}#`)
   })
 })

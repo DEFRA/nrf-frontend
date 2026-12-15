@@ -68,9 +68,7 @@ describe('quotePostController', () => {
       }),
       formSubmitData: request.payload
     })
-    expect(h.redirect).toHaveBeenCalledWith(
-      `${request.path}${request.url.search}`
-    )
+    expect(h.redirect).toHaveBeenCalledWith('/quote/boundary-type#')
   })
 })
 

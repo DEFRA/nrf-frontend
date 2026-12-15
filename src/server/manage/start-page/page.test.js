@@ -36,7 +36,7 @@ const newTabLinks = [
 ]
 
 const placeholderLinkNames = [
-  'Learn more about telling us where your development is (opens in a new tab)',
+  'Learn more about telling us where your development is (opens in new tab)',
   'Learn more about creating a Defra ID account (opens in new tab)'
 ]
 
@@ -67,7 +67,7 @@ describe('Start page', () => {
       [
         'Using the nature restoration levy to disapply relevant environmental obligations',
         'Getting a quote',
-        'Request to use nature restoration levy',
+        'Request to use the nature restoration levy',
         'When to pay the nature restoration levy',
         'Get help with the nature restoration levy'
       ]

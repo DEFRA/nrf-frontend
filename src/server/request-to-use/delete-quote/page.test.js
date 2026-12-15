@@ -109,7 +109,7 @@ describe('Are you sure you want to delete this quote page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe('/request-to-use/delete-quote')
+    expect(response.headers.location).toBe('/request-to-use/delete-quote#')
   })
 
   it.each([404, 500])(

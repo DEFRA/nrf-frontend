@@ -13,7 +13,15 @@ export const mockUser = {
 // this one is the only way a test can tell the two apart
 export const defraIdAccountEmail = 'signed-in@example.com'
 
+// The email address of a second account other than the mock user's, for when
+// another account with a different address signs in after the one above
+export const anotherDefraIdAccountEmail = 'another-account@example.com'
+
 // The mock user as a Defra ID profile that carries no email address
 export const mockUserWithoutEmail = Object.fromEntries(
   Object.entries(mockUser).filter(([key]) => key !== 'email')
 )
+
+// The Defra ID subject of a user other than the mock user, who signs in but
+// did not commit to the quotes the fixtures describe
+export const otherDefraIdUserSub = 'other-user-456'

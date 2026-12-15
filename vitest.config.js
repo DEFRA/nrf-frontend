@@ -1,5 +1,9 @@
 import { defineConfig, configDefaults } from 'vitest/config'
 
+// Dates are formatted in the server's local time, which is Europe/London in the
+// Dockerfile, so make tests and CI match
+process.env.TZ = 'Europe/London'
+
 export default defineConfig({
   test: {
     globals: true,

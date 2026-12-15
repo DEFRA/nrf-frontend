@@ -77,7 +77,7 @@ describe('Change confirm housing page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(routePath)
+    expect(response.headers.location).toBe(`${routePath}#`)
 
     const document = await loadPage({
       requestUrl: routePath,

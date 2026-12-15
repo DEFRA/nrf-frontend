@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { setupSignedInTestServer } from '../../test-utils/setup-signed-in-test-server.js'
 import { getYarCookie } from '../../test-utils/yar-cookie.js'
+import { unsafeRedirectUrls } from '../../test-utils/fixtures/unsafe-redirect-urls.js'
 
 const startPath = '/manage/start-page'
 const changeOrganisationSignIn = '/auth/sign-in?change-organisation=true'
@@ -62,8 +63,7 @@ describe('Changing organisation', () => {
   )
 
   it.each([
-    ['an absolute URL', 'https%3A%2F%2Fevil.example.com'],
-    ['a protocol-relative URL', '%2F%2Fevil.example.com'],
+    ...unsafeRedirectUrls.map(([kind, url]) => [kind, encodeURIComponent(url)]),
     ['a missing return page', undefined]
   ])(
     'sends the user to the start page instead of %s',

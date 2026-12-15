@@ -1,7 +1,7 @@
 import { InteractiveMap } from '@defra/interactive-map'
 import {
   DEFAULT_MAP_CENTER,
-  DRAW_MAP_MAX_ZOOM
+  MAP_MAX_ZOOM
 } from '../../shared-helpers/constants.js'
 import { ENGLAND_MAX_BOUNDS } from '../../../../../shared/england-max-bounds.js'
 import { transformRequest } from '../../shared-helpers/transform-request.js'
@@ -10,7 +10,7 @@ const DEFAULT_ZOOM = 8.5
 
 /**
  * @param {string} mapElementId
- * @param {{ mapStyles: ReturnType<typeof import('../../shared-helpers/styles.js').getMapStyles>, plugins: import('../../shared-helpers/map-types.js').MapPlugin[], bounds: number[]|null, center: number[]|null }} params
+ * @param {import('../../shared-helpers/map-types.js').BoundaryMapParams} params
  */
 export function createInteractiveMap(
   mapElementId,
@@ -22,7 +22,7 @@ export function createInteractiveMap(
     center: center || DEFAULT_MAP_CENTER,
     bounds,
     maxBounds: ENGLAND_MAX_BOUNDS,
-    maxZoom: DRAW_MAP_MAX_ZOOM,
+    maxZoom: MAP_MAX_ZOOM,
     zoom: DEFAULT_ZOOM,
     containerHeight: '100%',
     // Avoids a spurious history.replaceState() on the initial map move,
