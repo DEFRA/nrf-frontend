@@ -3,30 +3,23 @@ import { createSessionRequest } from '../../../../test-utils/create-session-requ
 import { savedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
 import { boundaryGeojson } from '../../../../test-utils/fixtures/boundary-geojson.js'
 import { quoteUploadSession } from '../../../../test-utils/fixtures/upload-session.js'
-
-const staleSession = {
-  manage: { whatWouldYouLikeToDo: 'quote' },
-  quote: { planningType: 'other', housingUnits: 7 },
-  retrieveQuote: { hasNrlReference: 'yes', nrlReference: 'NRL-654321' },
-  requestToUse: { nrlReference: 'NRL-654321' },
-  ...quoteUploadSession
-}
+import { staleJourneySession } from '../../../../test-utils/fixtures/session.js'
 
 describe('seedSessionFromQuote', () => {
   const seed = () => {
-    const request = createSessionRequest({ session: staleSession })
+    const request = createSessionRequest({ session: staleJourneySession })
     seedSessionFromQuote({ request, quote: savedQuote })
     return request
   }
 
   it('should fill the quote answers from the saved quote', () => {
     expect(seed().yar.get('quote')).toEqual({
-      planningType: 'full-planning-permission',
+      planningType: savedQuote.planningType,
       isHousing: 'yes',
-      housingUnits: 42,
+      housingUnits: savedQuote.housingUnits,
       email: savedQuote.email.address,
-      boundaryEntryType: 'upload',
-      boundaryFilename: 'site-plan.geojson',
+      boundaryEntryType: savedQuote.boundary.userInputType,
+      boundaryFilename: savedQuote.boundary.filename,
       // The quote record's geometry is nested in the check-response shape the
       // map pages read, so the saved boundary loads into the draw map. The
       // intersecting EDPs are rebuilt from the quote's own EDP list so the
@@ -34,8 +27,8 @@ describe('seedSessionFromQuote', () => {
       boundaryGeojson: {
         boundaryGeometryWgs84: boundaryGeojson.boundaryGeometryWgs84,
         intersectingEdps: [
-          { label: 'Norfolk Fens East' },
-          { label: 'Broadland Rivers' }
+          { label: savedQuote.edps[0].edpName },
+          { label: savedQuote.edps[1].edpName }
         ]
       }
     })
