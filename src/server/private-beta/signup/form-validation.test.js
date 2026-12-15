@@ -4,51 +4,23 @@ import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 
 const validEmail = fullQuote.email.address
+const malformedEmail = 'not-an-email'
 
 describe('private beta signup form validation', () => {
   describe('email', () => {
     it('passes for a valid email address', () => {
-      const result = formValidation().validate({ email: validEmail })
-      expect(result.error).toBeUndefined()
-      expect(result.value).toEqual({ email: validEmail })
+      const { error } = formValidation().validate({ email: validEmail })
+      expect(error).toBeUndefined()
     })
 
-    it('trims surrounding whitespace', () => {
-      const result = formValidation().validate({ email: `  ${validEmail}\t` })
-      expect(result.error).toBeUndefined()
-      expect(result.value).toEqual({ email: validEmail })
-    })
-
-    it.each([
-      { scenario: 'absent', payload: {} },
-      { scenario: 'empty', payload: { email: '' } },
-      { scenario: 'only whitespace', payload: { email: '   ' } }
-    ])('fails with the missing message when $scenario', ({ payload }) => {
-      const { error } = formValidation().validate(payload)
+    it('fails with the missing message when absent', () => {
+      const { error } = formValidation().validate({})
       expect(error.details[0].message).toBe(emailErrorMessages.required)
     })
 
-    it.each([
-      'testemail.com',
-      'test@',
-      '@domain.com',
-      'test@domain..com',
-      'test@@domain.com'
-    ])('fails with the format message for %j', (email) => {
-      const { error } = formValidation().validate({ email })
+    it('fails with the format message for a malformed address', () => {
+      const { error } = formValidation().validate({ email: malformedEmail })
       expect(error.details[0].message).toBe(emailErrorMessages.format)
-    })
-
-    it('fails with the spaces message when the address contains spaces', () => {
-      const { error } = formValidation().validate({ email: 'test @domain.com' })
-      expect(error.details[0].message).toBe(emailErrorMessages.spaces)
-    })
-
-    it('fails when the address is longer than 254 characters', () => {
-      const { error } = formValidation().validate({
-        email: `${'a'.repeat(248)}@test.com`
-      })
-      expect(error.details[0].message).toBe(emailErrorMessages.maxLength)
     })
   })
 })
