@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import Wreck from '@hapi/wreck'
 import Boom from '@hapi/boom'
+import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
+import { staffEmail } from '../../../test-utils/fixtures/internal-staff-access.js'
 import { config } from '../../../config/config.js'
 import { boundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
@@ -10,7 +12,8 @@ import {
   postRequestToBackend,
   patchRequestToBackend,
   createCommitmentCertificateInBackend,
-  compareQuoteBoundariesInBackend
+  compareQuoteBoundariesInBackend,
+  hasInternalStaffAccessInBackend
 } from './nrf-backend.js'
 
 const backendUrl = config.get('backend').apiUrl
@@ -214,6 +217,33 @@ describe('nrf-backend service', () => {
         'POST request to backend failed'
       )
     })
+  })
+
+  describe('hasInternalStaffAccessInBackend', () => {
+    it.each([true, false])(
+      'should post the email in the body and return hasAccess %s',
+      async (hasAccess) => {
+        vi.mocked(Wreck.post).mockResolvedValue({ payload: { hasAccess } })
+
+        const result = await hasInternalStaffAccessInBackend({
+          accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+          email: staffEmail
+        })
+
+        expect(Wreck.post).toHaveBeenCalledWith(
+          `${backendUrl}/internal-staff-access/check`,
+          {
+            payload: {
+              accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+              email: staffEmail
+            },
+            json: true,
+            headers: {}
+          }
+        )
+        expect(result).toBe(hasAccess)
+      }
+    )
   })
 
   describe('patchRequestToBackend', () => {
