@@ -85,7 +85,10 @@ describe('checkCertificateAccess allow-list', () => {
   it('should not ask the backend when the user is the owner', async () => {
     const requests = mockInternalStaffAccessCheck(mswServer)
 
-    await checkCertificateAccess(requestFor(ownerProfile), certificateQuote)
+    await checkCertificateAccess({
+      request: requestFor(ownerProfile),
+      quote: certificateQuote
+    })
 
     expect(requests).toEqual([])
   })
@@ -101,7 +104,7 @@ describe('checkCertificateAccess allow-list', () => {
       })
       const request = requestFor(otherProfile)
 
-      await checkCertificateAccess(request, quote)
+      await checkCertificateAccess({ request, quote })
 
       expect(requests).toEqual([
         {
@@ -110,8 +113,9 @@ describe('checkCertificateAccess allow-list', () => {
         }
       ])
       expect(request.logger.info).toHaveBeenCalledWith(
-        { reference },
-        expect.stringContaining('allow-list')
+        expect.stringContaining(
+          `${reference} viewed by a user on the allow-list`
+        )
       )
     }
   )
@@ -120,7 +124,10 @@ describe('checkCertificateAccess allow-list', () => {
     mockInternalStaffAccessCheck(mswServer)
 
     await expect(
-      checkCertificateAccess(requestFor(otherProfile), certificateQuote)
+      checkCertificateAccess({
+        request: requestFor(otherProfile),
+        quote: certificateQuote
+      })
     ).rejects.toMatchObject({ output: { statusCode: 403 } })
   })
 
@@ -128,10 +135,10 @@ describe('checkCertificateAccess allow-list', () => {
     const requests = mockInternalStaffAccessCheck(mswServer)
 
     await expect(
-      checkCertificateAccess(
-        requestFor({ id: otherDefraIdUserSub }),
-        certificateQuote
-      )
+      checkCertificateAccess({
+        request: requestFor({ id: otherDefraIdUserSub }),
+        quote: certificateQuote
+      })
     ).rejects.toMatchObject({ output: { statusCode: 403 } })
     expect(requests).toEqual([])
   })
@@ -140,7 +147,10 @@ describe('checkCertificateAccess allow-list', () => {
     mockInternalStaffAccessCheck(mswServer, { status: 500 })
 
     await expect(
-      checkCertificateAccess(requestFor(otherProfile), certificateQuote)
+      checkCertificateAccess({
+        request: requestFor(otherProfile),
+        quote: certificateQuote
+      })
     ).rejects.toMatchObject({ output: { statusCode: 500 } })
   })
 })
