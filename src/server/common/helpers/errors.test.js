@@ -78,7 +78,22 @@ describe('#catchAll', () => {
     catchAll(mockRequest(statusCodes.forbidden), mockToolkit)
 
     expect(mockErrorLogger).not.toHaveBeenCalled()
-    expect(mockToolkitView).toHaveBeenCalledWith('error/403', {
+    expect(mockToolkitView).toHaveBeenCalledWith(errorPage, {
+      pageTitle: 'Forbidden - Nature restoration levy - GOV.UK',
+      pageHeading: 'Forbidden',
+      statusCode: statusCodes.forbidden
+    })
+    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.forbidden)
+  })
+
+  it('Should provide the "You do not have access to this service" page when access to the page is denied', () => {
+    catchAll(
+      mockRequest(statusCodes.forbidden, { noAccess: true }),
+      mockToolkit
+    )
+
+    expect(mockErrorLogger).not.toHaveBeenCalled()
+    expect(mockToolkitView).toHaveBeenCalledWith('error/no-access', {
       pageTitle: noAccessTitle,
       pageHeading: noAccessHeading,
       statusCode: statusCodes.forbidden
