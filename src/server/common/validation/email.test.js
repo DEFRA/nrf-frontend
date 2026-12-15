@@ -1,6 +1,7 @@
 import joi from 'joi'
 import { maxEmailLength } from '@defra/nrf-library'
-import { emailField, emailErrorMessages } from './email.js'
+import { emailField } from './email.js'
+import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 
 const validate = (schema, value) =>
   joi.object({ email: schema }).validate({ email: value })

@@ -1,0 +1,53 @@
+{% extends "layouts/page.njk" %}
+
+{% block pageTitle %}{% if validationErrors %}Error: {% endif %}{{ pageTitle }}{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds-from-desktop">
+
+    <form method="post" novalidate>
+      {% include "partials/csrf-token.njk" %}
+
+      {% if validationErrors %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: validationErrors.summary
+      }) }}
+      {% endif %}
+
+      <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+
+      <h2 class="govuk-heading-m">Understanding how you will help shape our service in private beta</h2>
+      <p class="govuk-body">We use private beta to learn about our service and improve it before it is released to everyone.</p>
+      <p class="govuk-body">We do this by inviting a limited number of people to use our service. We listen to their feedback throughout and use it to make improvements.</p>
+
+      <h2 class="govuk-heading-m">Nature restoration levy</h2>
+      <p class="govuk-body">You can use the Manage the nature restoration levy service to:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>get a quote for the nature restoration levy</li>
+        <li>commit to use the nature restoration levy</li>
+      </ul>
+      <p class="govuk-body"><a href="#" class="govuk-link" target="_blank" rel="noopener noreferrer">Learn more about how the levy works (opens in new tab)</a></p>
+
+      {{ govukInput({
+        label: {
+          text: "Enter your email address"
+        },
+        hint: {
+          text: "Enter the email address that received an invitation to join the private beta"
+        },
+        name: "email",
+        type: "email",
+        autocomplete: "email",
+        spellcheck: false,
+        value: formSubmitData.email,
+        errorMessage: validationErrors.messagesByFormField.email
+      }) }}
+
+      {{ govukButton({ text: "Continue" }) }}
+
+    </form>
+  </div>
+</div>
+{% endblock %}

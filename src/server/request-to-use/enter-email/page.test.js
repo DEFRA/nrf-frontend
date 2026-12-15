@@ -24,11 +24,10 @@ import {
   mockEmailQuoteLink,
   mockEmailQuoteLinkError
 } from '../../../test-utils/mock-get-quote.js'
+import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 
 const inputLabel = 'Enter your email address'
-const missingMessage = 'Enter your email address'
-const formatMessage =
-  'Enter an email address in the correct format, like name@example.com'
+const { required: missingMessage, format: formatMessage } = emailErrorMessages
 const validEmail = fullQuote.email.address
 const otherEmail = 'other@example.com'
 const alreadyCommittedPath = '/request-to-use/already-committed'

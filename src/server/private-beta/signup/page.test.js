@@ -1,0 +1,173 @@
+import {
+  getByLabelText,
+  getByRole,
+  queryByRole,
+  within
+} from '@testing-library/dom'
+import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import { loadPage } from '../../../test-utils/load-page.js'
+import { submitForm } from '../../../test-utils/submit-form.js'
+import { expectInputError } from '../../../test-utils/assertions.js'
+import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
+
+const pagePath = '/private-beta-signup'
+const startPagePath = '/manage/start-page'
+const pageTitle =
+  'Enter your email address to access the Manage the nature restoration levy service - Nature restoration levy - GOV.UK'
+const pageHeading =
+  'Enter your email address to access the Manage the nature restoration levy service'
+const sectionHeadings = [
+  'Understanding how you will help shape our service in private beta',
+  'Nature restoration levy'
+]
+const pageParagraphs = [
+  'We use private beta to learn about our service and improve it before it is released to everyone.',
+  'We do this by inviting a limited number of people to use our service. We listen to their feedback throughout and use it to make improvements.',
+  'You can use the Manage the nature restoration levy service to:'
+]
+const usesOfTheService = [
+  'get a quote for the nature restoration levy',
+  'commit to use the nature restoration levy'
+]
+const inputLabel = 'Enter your email address'
+const inputHint =
+  'Enter the email address that received an invitation to join the private beta'
+const learnMoreLinkName =
+  'Learn more about how the levy works (opens in new tab)'
+const validEmail = fullQuote.email.address
+const invalidEmail = 'testemail.com'
+
+describe('Private beta access page', () => {
+  const getServer = setupTestServer()
+
+  const loadForm = (cookie) =>
+    loadPage({
+      requestUrl: pagePath,
+      server: getServer(),
+      cookie
+    })
+
+  const submitEmail = (formData) =>
+    submitForm({
+      requestUrl: pagePath,
+      server: getServer(),
+      formData
+    })
+
+  it('should render the page title and heading', async () => {
+    const document = await loadForm()
+    expect(document.title).toBe(pageTitle)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      pageHeading
+    )
+  })
+
+  it('should show the page sections in order', async () => {
+    const document = await loadForm()
+    const main = within(getByRole(document, 'main'))
+
+    expect(
+      main
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent.trim())
+    ).toEqual(sectionHeadings)
+  })
+
+  it.each(pageParagraphs)('should show the text %s', async (text) => {
+    const document = await loadForm()
+    expect(
+      within(getByRole(document, 'main')).getByText(text)
+    ).toBeInTheDocument()
+  })
+
+  it('should list what the service is used for', async () => {
+    const document = await loadForm()
+    const main = within(getByRole(document, 'main'))
+
+    expect(
+      main.getAllByRole('listitem').map((item) => item.textContent.trim())
+    ).toEqual(usesOfTheService)
+  })
+
+  it('should ask for an email address', async () => {
+    const document = await loadForm()
+    const input = getByLabelText(document, inputLabel)
+    expect(input).toHaveValue('')
+    expect(input).toHaveAttribute('type', 'email')
+    expect(input).toHaveAttribute('autocomplete', 'email')
+    expect(input).toHaveAccessibleDescription(inputHint)
+    expect(getByRole(document, 'button', { name: 'Continue' })).toBeVisible()
+  })
+
+  it('should have no back link', async () => {
+    const document = await loadForm()
+    expect(
+      queryByRole(document, 'link', { name: 'Back' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('should keep the Learn more link as a placeholder until its page is built', async () => {
+    const document = await loadForm()
+    const link = getByRole(document, 'link', { name: learnMoreLinkName })
+    expect(link).toHaveAttribute('href', '#')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('should contain a CSRF token in the form', async () => {
+    const document = await loadForm()
+    const csrfToken = document.querySelector('form input[name="csrfToken"]')
+    expect(csrfToken).toBeInTheDocument()
+  })
+
+  it('should go to the start page when an email address is submitted', async () => {
+    const { response } = await submitEmail({ email: validEmail })
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(startPagePath)
+  })
+
+  it.each([
+    {
+      scenario: 'is absent',
+      formData: {},
+      errorMessage: emailErrorMessages.required
+    },
+    {
+      scenario: 'is empty',
+      formData: { email: '' },
+      errorMessage: emailErrorMessages.required
+    },
+    {
+      scenario: 'is only whitespace',
+      formData: { email: '   ' },
+      errorMessage: emailErrorMessages.required
+    },
+    {
+      scenario: 'has no @ symbol',
+      formData: { email: invalidEmail },
+      errorMessage: emailErrorMessages.format
+    },
+    {
+      scenario: 'has no domain',
+      formData: { email: 'test@' },
+      errorMessage: emailErrorMessages.format
+    }
+  ])(
+    'should show an error when the email address $scenario',
+    async ({ formData, errorMessage }) => {
+      const { response, cookie } = await submitEmail(formData)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(`${pagePath}#`)
+      const document = await loadForm(cookie)
+      expectInputError({ document, inputLabel, errorMessage })
+      expect(document.title).toBe(`Error: ${pageTitle}`)
+    }
+  )
+
+  it('should show the invalid value as typed after a format error', async () => {
+    const { cookie } = await submitEmail({ email: invalidEmail })
+    const document = await loadForm(cookie)
+    expect(getByLabelText(document, inputLabel)).toHaveValue(invalidEmail)
+  })
+})
