@@ -7,6 +7,7 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
+import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 
 describe('Email page', () => {
   const getServer = setupTestServer()
@@ -78,7 +79,7 @@ describe('Email page', () => {
     expectInputError({
       document,
       inputLabel: 'Enter your email address',
-      errorMessage: 'Enter your email address'
+      errorMessage: emailErrorMessages.required
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
@@ -120,7 +121,7 @@ describe('Email page', () => {
     expectInputError({
       document,
       inputLabel: 'Enter your email address',
-      errorMessage: 'Enter your email address'
+      errorMessage: emailErrorMessages.required
     })
   })
 
