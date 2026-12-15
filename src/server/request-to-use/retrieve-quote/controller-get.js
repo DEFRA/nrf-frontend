@@ -13,6 +13,26 @@ import { routePath as reviewQuoteDetailsPath } from '../review-quote-details/rou
 import { routePath as linkExpiredPath } from '../link-expired/route-path.js'
 import { routePath as alreadyCommittedPath } from '../already-committed/route-path.js'
 
+/**
+ * Reads the quote a magic link is for. An expired link only needs the quote to
+ * find out whether it is committed, so a failed read gives null rather than
+ * stopping the user from reaching the link expired page.
+ * @param {{ reference: string, accessStatus: string }} params
+ * @returns {Promise<import('../../common/types/backend-quote.js').BackendQuote | null>} the quote, or null when it could not be read for an expired link
+ */
+const readLinkedQuote = async ({ reference, accessStatus }) => {
+  try {
+    const { payload } = await getQuoteFromBackend({ reference })
+    return payload
+  } catch (error) {
+    // getQuoteFromBackend has already logged the error.
+    if (accessStatus === QUOTE_ACCESS_STATUS.expired) {
+      return null
+    }
+    throw error
+  }
+}
+
 // Handles the magic link in the retrieve your quote email (see the backend
 // email-quote-link endpoint that sends it).
 export const retrieveQuoteEmailLinkGetController = {
@@ -35,11 +55,11 @@ export const retrieveQuoteEmailLinkGetController = {
       return Boom.notFound()
     }
 
-    const { payload: quote } = await getQuoteFromBackend({ reference })
+    const quote = await readLinkedQuote({ reference, accessStatus })
 
     // Checked before expiry: a committed quote cannot be reviewed or requested
     // again, so a new link would be of no use.
-    if (quote.commitmentCertificateCreatedAt) {
+    if (quote?.commitmentCertificateCreatedAt) {
       startAlreadyCommittedSession({ request, reference })
       return h.redirect(alreadyCommittedPath).code(statusCodes.found)
     }

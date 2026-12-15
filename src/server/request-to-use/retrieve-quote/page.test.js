@@ -4,6 +4,7 @@ import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import {
+  mockGetQuoteError,
   mockReadQuote,
   mockRedeemToken
 } from '../../../test-utils/mock-get-quote.js'
@@ -105,6 +106,36 @@ describe('Retrieve quote magic link', () => {
     expect(response.statusCode).toBe(302)
     expect(response.headers.location).toBe(linkExpiredPath)
     expect(response.headers.location).not.toContain(token)
+  })
+
+  it.each([404, 500])(
+    'should still redirect to the link expired page when the link has been used or timed out and reading the quote fails with a %i',
+    async (status) => {
+      mockRedeemToken(mswServer, { accessStatus: 'expired' })
+      mockGetQuoteError(mswServer, reference, status)
+
+      const response = await openLink()
+
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe(linkExpiredPath)
+
+      // The page is not found unless the expired link was saved to the session.
+      const linkExpiredResponse = await getResponse({
+        server: getServer(),
+        requestUrl: linkExpiredPath,
+        cookie: getYarCookie(response)
+      })
+      expect(linkExpiredResponse.statusCode).toBe(200)
+    }
+  )
+
+  it('should show the error page when the link is valid and reading the quote fails', async () => {
+    mockRedeemToken(mswServer)
+    mockGetQuoteError(mswServer, reference, 500)
+
+    const response = await openLink()
+
+    expect(response.statusCode).toBe(500)
   })
 
   it.each(['invalid', 'not_found'])(
