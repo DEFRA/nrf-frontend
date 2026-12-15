@@ -26,25 +26,27 @@ export const retrieveQuoteEmailLinkGetController = {
 
     const accessStatus = await redeemEmailQuoteLinkToken({ reference, token })
 
-    if (accessStatus === QUOTE_ACCESS_STATUS.expired) {
-      // The expired link is the proof that lets the user ask for a new one.
-      expiredLinkSession.save(request, { reference, token })
-      return h.redirect(linkExpiredPath).code(statusCodes.found)
-    }
+    const isExpired = accessStatus === QUOTE_ACCESS_STATUS.expired
 
     // An unknown reference and a wrong token get the same page, so a visitor
     // cannot tell whether a quote exists.
-    if (accessStatus !== QUOTE_ACCESS_STATUS.valid) {
+    if (accessStatus !== QUOTE_ACCESS_STATUS.valid && !isExpired) {
       return Boom.notFound()
     }
 
     const { payload: quote } = await getQuoteFromBackend({ reference })
 
-    // The link may have been sent before the quote was committed to, and a
-    // committed quote cannot be reviewed or requested again.
+    // Checked before expiry: a committed quote cannot be reviewed or requested
+    // again, so a new link would be of no use.
     if (quote.commitmentCertificateCreatedAt) {
       startAlreadyCommittedSession({ request, reference })
       return h.redirect(alreadyCommittedPath).code(statusCodes.found)
+    }
+
+    if (isExpired) {
+      // The expired link is the proof that lets the user ask for a new one.
+      expiredLinkSession.save(request, { reference, token })
+      return h.redirect(linkExpiredPath).code(statusCodes.found)
     }
 
     seedSessionFromQuote({ request, quote })

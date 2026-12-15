@@ -54,11 +54,14 @@ describe('Retrieve quote magic link', () => {
     expect(response.headers.location).not.toContain(token)
   })
 
-  describe('when the quote has been committed to since the link was sent', () => {
+  describe.each([
+    { linkState: 'live', accessStatus: 'valid' },
+    { linkState: 'used or timed out', accessStatus: 'expired' }
+  ])('when the quote is committed and the link is $linkState', (link) => {
     let linkResponse
 
     beforeEach(async () => {
-      mockRedeemToken(mswServer)
+      mockRedeemToken(mswServer, { accessStatus: link.accessStatus })
       mockReadQuote(mswServer, committedSavedQuote)
       linkResponse = await openLink()
     })
@@ -95,6 +98,7 @@ describe('Retrieve quote magic link', () => {
 
   it('should redirect to the link expired page, without the token in the URL, when the link has been used or timed out', async () => {
     mockRedeemToken(mswServer, { accessStatus: 'expired' })
+    mockReadQuote(mswServer, savedQuote)
 
     const response = await openLink()
 
@@ -115,7 +119,7 @@ describe('Retrieve quote magic link', () => {
   )
 
   it('should not read the quote when the link is not valid', async () => {
-    mockRedeemToken(mswServer, { accessStatus: 'expired' })
+    mockRedeemToken(mswServer, { accessStatus: 'invalid' })
     let quoteRead = false
     mswServer.use(
       http.get(`${config.get('backend').apiUrl}/quotes/${reference}`, () => {
