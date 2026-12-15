@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import formValidation from './form-validation.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 
-const missingMessage = 'Enter your email address'
-const formatMessage =
-  'Enter an email address in the correct format, like name@example.com'
-const spacesMessage = 'Email address must not contain spaces'
-const tooLongMessage = 'Email address must be 254 characters or less'
+const {
+  required: missingMessage,
+  format: formatMessage,
+  maxLength: tooLongMessage,
+  spaces: spacesMessage
+} = emailErrorMessages
 const validEmail = fullQuote.email.address
 
 describe('enter-email form validation', () => {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import getSchema from './form-validation.js'
+import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 
 describe('email form validation', () => {
   describe('email', () => {
@@ -24,59 +25,59 @@ describe('email form validation', () => {
 
     it('fails when absent', () => {
       const { error } = getSchema().validate({})
-      expect(error.details[0].message).toBe('Enter your email address')
+      expect(error.details[0].message).toBe(emailErrorMessages.required)
     })
 
     it('fails when empty string', () => {
       const { error } = getSchema().validate({ email: '' })
-      expect(error.details[0].message).toBe('Enter your email address')
+      expect(error.details[0].message).toBe(emailErrorMessages.required)
     })
 
     it.each([
       [
         'fails for invalid format - no @ symbol',
         'testemail.com',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - no domain',
         'test@',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - no local part',
         '@domain.com',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - no TLD',
         'test@domain',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - space in email',
         'test @domain.com',
-        'Email address must not contain spaces'
+        emailErrorMessages.spaces
       ],
       [
         'fails for invalid format - double dots in domain',
         'test@domain..com',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - double @ symbol',
         'test@@domain.com',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - comma instead of dot',
         'test@domain,com',
-        'Enter an email address in the correct format, like name@example.com'
+        emailErrorMessages.format
       ],
       [
         'fails for invalid format - space in domain',
         'test@domain com',
-        'Email address must not contain spaces'
+        emailErrorMessages.spaces
       ]
     ])('%s', (_description, email, expectedMessage) => {
       const { error } = getSchema().validate({ email })
@@ -86,9 +87,7 @@ describe('email form validation', () => {
     it('fails when email exceeds maximum length', () => {
       const longEmail = 'a'.repeat(248) + '@test.com'
       const { error } = getSchema().validate({ email: longEmail })
-      expect(error.details[0].message).toBe(
-        'Email address must be 254 characters or less'
-      )
+      expect(error.details[0].message).toBe(emailErrorMessages.maxLength)
     })
   })
 })
