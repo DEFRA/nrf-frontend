@@ -15,7 +15,6 @@ import {
   allowListedStaffEmail,
   staffEmail
 } from '../../../test-utils/fixtures/internal-staff-access.js'
-import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
 import { config } from '../../../config/config.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
 import {
@@ -26,9 +25,9 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import {
   mockGetQuoteError,
-  mockInternalStaffAccessCheck,
   mockReadQuote
 } from '../../../test-utils/mock-get-quote.js'
+import { mockInternalStaffAccessCheck } from '../../../test-utils/mock-internal-staff-access-check.js'
 import {
   boundaryGeojson,
   unitSquareMapBounds
@@ -172,17 +171,17 @@ describe('Commitment certificate page', () => {
     })
 
     describe('allow-list', () => {
-      const signInAs = (claims) => signIn({ claims })
-
       it.each([
         ['another user', agent],
         ['a quote with no committed user', { ...agent, user: null }]
       ])(
         'should show a user on the allow-list the certificate for %s',
         async (_, quote) => {
-          const { cookie: staffCookie } = await signInAs({
-            sub: otherDefraIdUserSub,
-            email: staffEmail
+          const { cookie: staffCookie } = await signIn({
+            claims: {
+              sub: otherDefraIdUserSub,
+              email: staffEmail
+            }
           })
           const requests = mockInternalStaffAccessCheck(mswServer, {
             allowedEmails: [allowListedStaffEmail]
@@ -199,7 +198,7 @@ describe('Commitment certificate page', () => {
           expect(response.payload).toContain(pageHeading)
           expect(requests).toEqual([
             {
-              accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+              accessType: 'commitment_certificate',
               email: staffEmail
             }
           ])
@@ -208,12 +207,12 @@ describe('Commitment certificate page', () => {
       )
 
       it('should deny a user who is not on the allow-list', async () => {
-        const { cookie: otherCookie } = await signInAs({
-          sub: otherDefraIdUserSub
+        const { cookie: otherCookie } = await signIn({
+          claims: {
+            sub: otherDefraIdUserSub
+          }
         })
-        mockInternalStaffAccessCheck(mswServer, {
-          allowedEmails: ['someone.else@example.com']
-        })
+        mockInternalStaffAccessCheck(mswServer)
         mockReadQuote(mswServer, agent)
 
         const response = await getResponse({
@@ -234,8 +233,10 @@ describe('Commitment certificate page', () => {
       })
 
       it('should not show the certificate when the allow-list check fails', async () => {
-        const { cookie: otherCookie } = await signInAs({
-          sub: otherDefraIdUserSub
+        const { cookie: otherCookie } = await signIn({
+          claims: {
+            sub: otherDefraIdUserSub
+          }
         })
         mockInternalStaffAccessCheck(mswServer, { status: 500 })
         mockReadQuote(mswServer, agent)

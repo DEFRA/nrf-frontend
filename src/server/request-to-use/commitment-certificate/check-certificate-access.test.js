@@ -1,7 +1,6 @@
-import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
 import { checkCertificateAccess } from './check-certificate-access.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
-import { mockInternalStaffAccessCheck } from '../../../test-utils/mock-get-quote.js'
+import { mockInternalStaffAccessCheck } from '../../../test-utils/mock-internal-staff-access-check.js'
 import { createMockRequest } from '../../../test-utils/create-mock-request.js'
 import {
   defraIdAccountEmail,
@@ -108,7 +107,7 @@ describe('checkCertificateAccess allow-list', () => {
 
       expect(requests).toEqual([
         {
-          accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+          accessType: 'commitment_certificate',
           email: staffEmail
         }
       ])
