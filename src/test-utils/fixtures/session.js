@@ -1,6 +1,7 @@
-import { fullQuote } from './quote.js'
+import { fullQuote, originalNrlReference } from './quote.js'
 import { boundaryGeojson } from './boundary-geojson.js'
 import { recalculatedLevy } from './levy.js'
+import { quoteUploadSession } from './upload-session.js'
 
 export const requestToUseJourneySession = {
   manage: { whatWouldYouLikeToDo: 'request-to-use' },
@@ -9,6 +10,16 @@ export const requestToUseJourneySession = {
 
 export const quoteJourneySession = {
   manage: { whatWouldYouLikeToDo: 'quote' }
+}
+
+// Answers left from an earlier journey, so a helper that starts a fresh
+// session can be shown to clear or replace them.
+export const staleJourneySession = {
+  manage: { whatWouldYouLikeToDo: 'quote' },
+  quote: { planningType: 'other', housingUnits: 7 },
+  retrieveQuote: { hasNrlReference: 'yes', nrlReference: originalNrlReference },
+  requestToUse: { nrlReference: originalNrlReference },
+  ...quoteUploadSession
 }
 
 export const reviewQuoteSession = {

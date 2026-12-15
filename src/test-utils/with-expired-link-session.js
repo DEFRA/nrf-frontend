@@ -1,4 +1,4 @@
-import { mockRedeemToken } from './mock-get-quote.js'
+import { mockReadQuote, mockRedeemToken } from './mock-get-quote.js'
 import { fullQuote } from './fixtures/quote.js'
 import { magicLinkToken } from './fixtures/magic-link-token.js'
 import { mergeCookies } from './merge-cookies.js'
@@ -19,6 +19,7 @@ export const expiredLinkToken = magicLinkToken
  */
 export async function withExpiredLinkSession({ server, mswServer }) {
   mockRedeemToken(mswServer, { accessStatus: 'expired' })
+  mockReadQuote(mswServer)
   const response = await server.inject({
     method: 'GET',
     url: `/request-to-use/retrieve/${expiredLinkReference}/${expiredLinkToken}`
