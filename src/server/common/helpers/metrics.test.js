@@ -4,22 +4,18 @@ import { StorageResolution, Unit } from 'aws-embedded-metrics'
 
 import { metricsCounter } from './metrics.js'
 import { config } from '../../../config/config.js'
+import {
+  mockFlush,
+  mockPutMetric
+} from '../../../test-utils/mock-aws-embedded-metrics.js'
 
-const mockPutMetric = vi.fn()
-const mockFlush = vi.fn()
 const mockLoggerError = vi.fn()
 
-vi.mock(import('aws-embedded-metrics'), async (importOriginal) => {
-  const original = await importOriginal()
-
-  return {
-    ...original,
-    createMetricsLogger: () => ({
-      putMetric: mockPutMetric,
-      flush: mockFlush
-    })
-  }
-})
+vi.mock(import('aws-embedded-metrics'), async (importOriginal) =>
+  (
+    await import('../../../test-utils/mock-aws-embedded-metrics.js')
+  ).mockAwsEmbeddedMetrics(importOriginal)
+)
 
 vi.mock('./logging/logger.js', () => ({
   createLogger: () => ({ error: (...args) => mockLoggerError(...args) })

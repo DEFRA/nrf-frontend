@@ -4,10 +4,16 @@ import {
   queryByRole,
   queryByText
 } from '@testing-library/dom'
-import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-test-server.js'
+import { getYarCookie } from '../../../test-utils/yar-cookie.js'
+import {
+  defraIdAccountEmail,
+  mockUser,
+  otherDefraIdUserSub
+} from '../../../test-utils/fixtures/mock-user.js'
+import { config } from '../../../config/config.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { getResponse } from '../../../test-utils/get-response.js'
-import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import {
   mockGetQuoteError,
   mockReadQuote
@@ -20,6 +26,18 @@ import {
   certificateQuote,
   fullQuote
 } from '../../../test-utils/fixtures/quote.js'
+import { mockPutMetric } from '../../../test-utils/mock-aws-embedded-metrics.js'
+
+// The metrics library's AWS boundary; metrics are switched on in describe('access')
+vi.mock(import('aws-embedded-metrics'), async (importOriginal) =>
+  (
+    await import('../../../test-utils/mock-aws-embedded-metrics.js')
+  ).mockAwsEmbeddedMetrics(importOriginal)
+)
+
+const attemptMetric = 'commitmentCertificateAccessAttempt'
+const deniedMetric = 'commitmentCertificateAccessDenied'
+const metricNames = () => mockPutMetric.mock.calls.map(([name]) => name)
 
 const { reference } = certificateQuote
 const pagePath = `/request-to-use/commitment-certificate/${reference}`
@@ -31,13 +49,139 @@ const agent = certificateQuote
 const individual = { ...certificateQuote, organisation: null }
 
 describe('Commitment certificate page', () => {
-  const getServer = setupTestServer()
-  const mswServer = setupMswServer()
+  const { getServer, signIn, mswServer } = setupSignedInTestServer()
+  let cookie
+
+  beforeEach(async () => {
+    ;({ cookie } = await signIn())
+  })
 
   const load = async (quote) => {
     mockReadQuote(mswServer, quote)
-    return loadPage({ requestUrl: pagePath, server: getServer() })
+    return loadPage({ requestUrl: pagePath, server: getServer(), cookie })
   }
+
+  const get = (requestUrl = pagePath) =>
+    getResponse({ server: getServer(), requestUrl, cookie })
+
+  describe('access', () => {
+    beforeEach(() => {
+      config.set('isMetricsEnabled', true)
+    })
+
+    afterEach(() => {
+      config.set('isMetricsEnabled', false)
+    })
+
+    it('should count an attempt only when the owner views the certificate', async () => {
+      await load(agent)
+
+      expect(metricNames()).toEqual([attemptMetric])
+    })
+
+    it('should count an attempt and a denial when another user views it', async () => {
+      const { cookie: otherCookie } = await signIn({
+        claims: { sub: otherDefraIdUserSub }
+      })
+      mockReadQuote(mswServer, agent)
+
+      await getResponse({
+        server: getServer(),
+        requestUrl: pagePath,
+        cookie: otherCookie
+      })
+
+      expect(metricNames()).toEqual([attemptMetric, deniedMetric])
+    })
+
+    it('should count an attempt but no mismatch for a quote with no user', async () => {
+      mockReadQuote(mswServer, { ...agent, user: null })
+
+      await get()
+
+      expect(metricNames()).toEqual([attemptMetric])
+    })
+
+    it('should count nothing for a signed-out visitor or an unknown reference', async () => {
+      await getResponse({ server: getServer(), requestUrl: pagePath })
+      mockGetQuoteError(mswServer, reference, 404)
+      await get()
+
+      expect(mockPutMetric).not.toHaveBeenCalled()
+    })
+
+    it('should send a signed-out visitor to sign in without reading the quote', async () => {
+      const response = await getResponse({
+        server: getServer(),
+        requestUrl: pagePath
+      })
+
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/auth/sign-in')
+    })
+
+    it('should return a signed-out visitor to the certificate after signing in', async () => {
+      mockReadQuote(mswServer, agent)
+      const challenge = await getResponse({
+        server: getServer(),
+        requestUrl: pagePath
+      })
+
+      const { response, cookie: signedInCookie } = await signIn({
+        cookie: getYarCookie(challenge)
+      })
+      expect(response.headers.location).toBe(pagePath)
+
+      const document = await loadPage({
+        requestUrl: pagePath,
+        server: getServer(),
+        cookie: signedInCookie
+      })
+      expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+        pageHeading
+      )
+    })
+
+    it('should show a signed-in user who is not the owner the 403 page with no certificate content', async () => {
+      const { cookie: otherCookie } = await signIn({
+        claims: { sub: otherDefraIdUserSub }
+      })
+      mockReadQuote(mswServer, agent)
+
+      const response = await getResponse({
+        server: getServer(),
+        requestUrl: pagePath,
+        cookie: otherCookie
+      })
+
+      expect(response.statusCode).toBe(403)
+      expect(response.payload).not.toContain(agent.developerFullName)
+      expect(response.payload).not.toContain(pageHeading)
+    })
+
+    it('should deny a quote with no committed user', async () => {
+      mockReadQuote(mswServer, { ...agent, user: null })
+
+      expect((await get()).statusCode).toBe(403)
+    })
+
+    it('should show the owner the certificate when their email differs from the quote email', async () => {
+      const { cookie: ownerCookie } = await signIn({
+        claims: { sub: mockUser.sub, email: defraIdAccountEmail }
+      })
+      mockReadQuote(mswServer, agent)
+
+      const document = await loadPage({
+        requestUrl: pagePath,
+        server: getServer(),
+        cookie: ownerCookie
+      })
+
+      expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+        pageHeading
+      )
+    })
+  })
 
   it('should show the heading and a title with the NRL reference', async () => {
     const document = await load(agent)
@@ -306,10 +450,7 @@ describe('Commitment certificate page', () => {
   it('should return not found for an unknown reference', async () => {
     mockGetQuoteError(mswServer, reference, 404)
 
-    const response = await getResponse({
-      server: getServer(),
-      requestUrl: pagePath
-    })
+    const response = await get()
 
     expect(response.statusCode).toBe(404)
   })
@@ -321,10 +462,7 @@ describe('Commitment certificate page', () => {
       commitmentCertificateCreatedAt: null
     })
 
-    const response = await getResponse({
-      server: getServer(),
-      requestUrl: pagePath
-    })
+    const response = await get()
 
     expect(response.statusCode).toBe(404)
   })
