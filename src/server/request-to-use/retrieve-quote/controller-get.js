@@ -26,11 +26,12 @@ export const retrieveQuoteEmailLinkGetController = {
 
     const accessStatus = await redeemEmailQuoteLinkToken({ reference, token })
 
-    const isExpired = accessStatus === QUOTE_ACCESS_STATUS.expired
-
     // An unknown reference and a wrong token get the same page, so a visitor
     // cannot tell whether a quote exists.
-    if (accessStatus !== QUOTE_ACCESS_STATUS.valid && !isExpired) {
+    if (
+      accessStatus !== QUOTE_ACCESS_STATUS.valid &&
+      accessStatus !== QUOTE_ACCESS_STATUS.expired
+    ) {
       return Boom.notFound()
     }
 
@@ -43,7 +44,7 @@ export const retrieveQuoteEmailLinkGetController = {
       return h.redirect(alreadyCommittedPath).code(statusCodes.found)
     }
 
-    if (isExpired) {
+    if (accessStatus === QUOTE_ACCESS_STATUS.expired) {
       // The expired link is the proof that lets the user ask for a new one.
       expiredLinkSession.save(request, { reference, token })
       return h.redirect(linkExpiredPath).code(statusCodes.found)
