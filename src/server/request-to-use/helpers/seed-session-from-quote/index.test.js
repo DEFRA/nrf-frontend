@@ -14,12 +14,12 @@ describe('seedSessionFromQuote', () => {
 
   it('should fill the quote answers from the saved quote', () => {
     expect(seed().yar.get('quote')).toEqual({
-      planningType: 'full-planning-permission',
+      planningType: savedQuote.planningType,
       isHousing: 'yes',
-      housingUnits: 42,
+      housingUnits: savedQuote.housingUnits,
       email: savedQuote.email.address,
-      boundaryEntryType: 'upload',
-      boundaryFilename: 'site-plan.geojson',
+      boundaryEntryType: savedQuote.boundary.userInputType,
+      boundaryFilename: savedQuote.boundary.filename,
       // The quote record's geometry is nested in the check-response shape the
       // map pages read, so the saved boundary loads into the draw map. The
       // intersecting EDPs are rebuilt from the quote's own EDP list so the
@@ -27,8 +27,8 @@ describe('seedSessionFromQuote', () => {
       boundaryGeojson: {
         boundaryGeometryWgs84: boundaryGeojson.boundaryGeometryWgs84,
         intersectingEdps: [
-          { label: 'Norfolk Fens East' },
-          { label: 'Broadland Rivers' }
+          { label: savedQuote.edps[0].edpName },
+          { label: savedQuote.edps[1].edpName }
         ]
       }
     })
