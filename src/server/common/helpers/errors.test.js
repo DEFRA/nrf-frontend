@@ -2,6 +2,10 @@ import { vi } from 'vitest'
 
 import { catchAll } from './errors.js'
 import { createServer } from '../../server.js'
+import {
+  noAccessHeading,
+  noAccessTitle
+} from '../../../test-utils/fixtures/page-titles.js'
 import { statusCodes } from '../constants/status-codes.js'
 
 describe('#errors', () => {
@@ -74,9 +78,9 @@ describe('#catchAll', () => {
     catchAll(mockRequest(statusCodes.forbidden), mockToolkit)
 
     expect(mockErrorLogger).not.toHaveBeenCalled()
-    expect(mockToolkitView).toHaveBeenCalledWith(errorPage, {
-      pageTitle: 'Forbidden - Nature restoration levy - GOV.UK',
-      pageHeading: 'Forbidden',
+    expect(mockToolkitView).toHaveBeenCalledWith('error/403', {
+      pageTitle: noAccessTitle,
+      pageHeading: noAccessHeading,
       statusCode: statusCodes.forbidden
     })
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.forbidden)

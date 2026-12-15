@@ -3,6 +3,7 @@ import { getPageTitle } from './page-title.js'
 
 const errorTemplates = {
   [statusCodes.badRequest]: 'error/400',
+  [statusCodes.forbidden]: 'error/403',
   [statusCodes.notFound]: 'error/404',
   [statusCodes.internalServerError]: 'error/500',
   [statusCodes.serviceUnavailable]: 'error/503'
@@ -13,7 +14,7 @@ function statusCodeMessage(statusCode) {
     case statusCodes.notFound:
       return 'Page not found'
     case statusCodes.forbidden:
-      return 'Forbidden'
+      return 'You do not have access to this service'
     case statusCodes.unauthorized:
       return 'Unauthorized'
     case statusCodes.badRequest:
@@ -30,7 +31,7 @@ function statusCodeMessage(statusCode) {
 
 /**
  * Renders the error page for a Boom response status. Dedicated pages exist
- * for 400, 404, 500 and 503; all other statuses use the generic error page.
+ * for 400, 403, 404, 500 and 503; all other statuses use the generic error page.
  * @param {object} options - error page options
  * @param {number} options.statusCode - HTTP status of the Boom response
  * @param {string} options.errorMessage - human-readable message for the status
