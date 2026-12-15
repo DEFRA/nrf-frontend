@@ -1,3 +1,4 @@
+import { mockUser } from './mock-user.js'
 import { boundaryGeometryWgs84Text } from './boundary-geojson.js'
 
 export const originalNrlReference = 'NRL-654321'
@@ -71,6 +72,7 @@ export const certificateQuote = {
   },
   commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
   developerFullName: 'Trevor Barker',
+  user: { defraId: mockUser.sub, email: mockUser.email },
   organisation: {
     defraId: 'org-1',
     name: 'Greenfield Developments Ltd',
