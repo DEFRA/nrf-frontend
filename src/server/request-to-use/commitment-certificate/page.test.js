@@ -26,18 +26,17 @@ import {
   certificateQuote,
   fullQuote
 } from '../../../test-utils/fixtures/quote.js'
+import { mockPutMetric } from '../../../test-utils/mock-aws-embedded-metrics.js'
 
-const mockPutMetric = vi.fn()
+// The metrics library's AWS boundary; metrics are switched on in describe('access')
+vi.mock(import('aws-embedded-metrics'), async (importOriginal) =>
+  (
+    await import('../../../test-utils/mock-aws-embedded-metrics.js')
+  ).mockAwsEmbeddedMetrics(importOriginal)
+)
 
-// The metrics library's AWS boundary, with metrics switched on in the tests
-vi.mock(import('aws-embedded-metrics'), async (importOriginal) => ({
-  ...(await importOriginal()),
-  createMetricsLogger: () => ({
-    putMetric: mockPutMetric,
-    flush: vi.fn()
-  })
-}))
-
+const attemptMetric = 'commitmentCertificateAccessAttempt'
+const deniedMetric = 'commitmentCertificateAccessDenied'
 const metricNames = () => mockPutMetric.mock.calls.map(([name]) => name)
 
 const { reference } = certificateQuote
@@ -77,7 +76,7 @@ describe('Commitment certificate page', () => {
     it('should count an attempt only when the owner views the certificate', async () => {
       await load(agent)
 
-      expect(metricNames()).toEqual(['commitmentCertificateAccessAttempt'])
+      expect(metricNames()).toEqual([attemptMetric])
     })
 
     it('should count an attempt and a denial when another user views it', async () => {
@@ -92,10 +91,7 @@ describe('Commitment certificate page', () => {
         cookie: otherCookie
       })
 
-      expect(metricNames()).toEqual([
-        'commitmentCertificateAccessAttempt',
-        'commitmentCertificateAccessDenied'
-      ])
+      expect(metricNames()).toEqual([attemptMetric, deniedMetric])
     })
 
     it('should count an attempt but no mismatch for a quote with no user', async () => {
@@ -103,7 +99,7 @@ describe('Commitment certificate page', () => {
 
       await get()
 
-      expect(metricNames()).toEqual(['commitmentCertificateAccessAttempt'])
+      expect(metricNames()).toEqual([attemptMetric])
     })
 
     it('should count nothing for a signed-out visitor or an unknown reference', async () => {
@@ -175,13 +171,15 @@ describe('Commitment certificate page', () => {
       })
       mockReadQuote(mswServer, agent)
 
-      const response = await getResponse({
-        server: getServer(),
+      const document = await loadPage({
         requestUrl: pagePath,
+        server: getServer(),
         cookie: ownerCookie
       })
 
-      expect(response.statusCode).toBe(200)
+      expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+        pageHeading
+      )
     })
   })
 

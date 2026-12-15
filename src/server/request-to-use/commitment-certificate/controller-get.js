@@ -13,7 +13,7 @@ export const commitmentCertificateGetController = {
       return Boom.notFound()
     }
 
-    await checkCertificateAccess(request, quote)
+    await checkCertificateAccess({ request, quote })
 
     return h.view(
       'request-to-use/commitment-certificate/index',

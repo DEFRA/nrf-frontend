@@ -155,7 +155,7 @@ describe('After the retrieve quote email is sent', () => {
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.found)
+      expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe('/auth/sign-in')
     })
 
