@@ -47,6 +47,12 @@
  */
 
 /**
+ * The private beta access page's state.
+ * @typedef {object} PrivateBetaSessionData
+ * @property {string | null} [redirectTo] the in-service page to send the user on to once they have entered an email address
+ */
+
+/**
  * @typedef {object} ManageSessionData
  * @property {string} [whatWouldYouLikeToDo]
  */
