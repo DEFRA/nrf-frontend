@@ -60,7 +60,7 @@ const getController = requestToUseController({
  *                 type: string
  *     responses:
  *       303:
- *         description: Redirect to the enter address page, or back to the form on validation failure. Signing in again with the Defra ID stub redirects to its end session endpoint with the sign-out fields in the query
+ *         description: Redirect to the enter address page, or back to the form on validation failure.
  *       307:
  *         description: Signing in again signs the user out of the service, then redirects the form to the Defra ID end session endpoint, for the browser to post it there. Defra ID returns the user to the enter address page
  */

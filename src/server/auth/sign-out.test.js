@@ -53,7 +53,6 @@ describe('Signing out and returning to a page', () => {
   })
 
   afterEach(() => {
-    config.set('defraId.signOutWithPost', true)
     resetOidcConfigCache()
   })
 
@@ -108,24 +107,6 @@ describe('Signing out and returning to a page', () => {
     expect(signingOut.headers['set-cookie']).toEqual(
       expect.arrayContaining([expect.stringMatching(/^csrfToken=;/)])
     )
-  })
-
-  it('puts the sign-out fields in the end session URL when signing out with a GET, for the Defra ID stub', async () => {
-    config.set('defraId.signOutWithPost', false)
-    const { cookie, formData } = await signInAndReadSignOutForm()
-
-    const { signingOut } = await signOutThroughDefraId({
-      server: getServer(),
-      cookie,
-      formData
-    })
-
-    expect(signingOut.statusCode).toBe(303)
-    const endSessionUrl = new URL(signingOut.headers.location)
-    expect(`${endSessionUrl.origin}${endSessionUrl.pathname}`).toBe(
-      defraIdEndSessionEndpoint
-    )
-    expect(Object.fromEntries(endSessionUrl.searchParams)).toEqual(formData)
   })
 
   it('brings the user back to the page they were on', async () => {

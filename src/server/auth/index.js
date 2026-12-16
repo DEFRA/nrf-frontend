@@ -86,7 +86,7 @@ import {
  *     tags:
  *       - Auth
  *     summary: Sign out
- *     description: Clears the local session, then redirects the posted sign-out form to the Defra ID end_session_endpoint with a 307, so the browser posts the fields on to Defra ID. With defraId.signOutWithPost off (the Defra ID stub), it redirects with a 303 and the fields in the query instead. Defra ID then returns the user to /login/signed-out, which sends them on to the page given in redirectTo.
+ *     description: Clears the local session, then redirects the posted sign-out form to the Defra ID end_session_endpoint with a 307, so the browser posts the fields on to Defra ID. Defra ID then returns the user to /login/signed-out, which sends them on to the page given in redirectTo.
  *     parameters:
  *       - in: query
  *         name: redirectTo
@@ -107,7 +107,7 @@ import {
  *                 type: string
  *     responses:
  *       303:
- *         description: Redirect to Defra ID sign-out with the fields in the query (Defra ID stub), or home when signed out or the OIDC config is unavailable
+ *         description: Redirect home when signed out or the OIDC config is unavailable
  *       307:
  *         description: Redirect to the Defra ID end_session_endpoint, for the browser to post the form there
  * /login/signed-out:

@@ -1,4 +1,3 @@
-import { config } from '../../config/config.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { createLogger } from '../common/helpers/logging/logger.js'
 import { getSafeRedirect } from '../common/helpers/safe-redirect.js'
@@ -7,7 +6,6 @@ import { routePath as startPath } from '../manage/start-page/route-path.js'
 import { clearAccountAnswers } from '../request-to-use/helpers/request-to-use-session/index.js'
 import { clearAllSessionData } from '../common/helpers/journey-session/index.js'
 import { getOidcConfig } from './get-oidc-config.js'
-import { getSignOutFormFields } from './sign-out-form.js'
 import { CSRF_COOKIE_NAME } from '../common/helpers/csrf.js'
 
 const logger = createLogger()
@@ -47,33 +45,20 @@ async function endServiceSession({ request, redirectTo, clearAnswers }) {
 
 /**
  * Redirects to the end session endpoint. A 307 makes the browser send the
- * posted form again, sign-out fields and all, to Defra ID. The Defra ID stub
- * only takes a GET, so for it the fields go in the URL instead. A posted CSRF
- * token goes to Defra ID too, so its cookie is cleared and the next page
- * makes a new one.
+ * posted form again, sign-out fields and all, to Defra ID. A posted CSRF token
+ * goes to Defra ID too, so its cookie is cleared and the next page makes a new
+ * one.
  * @param {object} params
  * @param {import('@hapi/hapi').ResponseToolkit} params.h
  * @param {string} params.endSessionEndpoint
- * @param {import('../plugins/defra-identity.js').UserSession} params.credentials
  * @returns {import('@hapi/hapi').ResponseObject} the redirect
  */
-function redirectToEndSession({ h, endSessionEndpoint, credentials }) {
-  if (config.get('defraId.signOutWithPost')) {
-    return h
-      .redirect(endSessionEndpoint)
-      .temporary()
-      .rewritable(false)
-      .unstate(CSRF_COOKIE_NAME)
-  }
-
-  const endSessionUrl = new URL(endSessionEndpoint)
-  for (const { name, value } of getSignOutFormFields(credentials)) {
-    endSessionUrl.searchParams.set(name, value ?? '')
-  }
-  return h
-    .redirect(endSessionUrl.toString())
-    .code(statusCodes.redirectAfterPost)
-}
+const redirectToEndSession = ({ h, endSessionEndpoint }) =>
+  h
+    .redirect(endSessionEndpoint)
+    .temporary()
+    .rewritable(false)
+    .unstate(CSRF_COOKIE_NAME)
 
 /**
  * Signs the user out of the service, then sends a posted sign-out form on to
@@ -94,7 +79,6 @@ export async function signOutThroughDefraId({
   redirectTo,
   keepJourneyAnswers = false
 }) {
-  const { credentials } = request.auth
   await endServiceSession({
     request,
     redirectTo,
@@ -106,7 +90,7 @@ export async function signOutThroughDefraId({
   try {
     const { end_session_endpoint: endSessionEndpoint } =
       await getOidcConfig(logger)
-    return redirectToEndSession({ h, endSessionEndpoint, credentials })
+    return redirectToEndSession({ h, endSessionEndpoint })
   } catch (error) {
     logger.error(
       error,
