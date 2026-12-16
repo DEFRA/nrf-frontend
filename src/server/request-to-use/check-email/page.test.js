@@ -196,6 +196,18 @@ describe('You have updated your email address page', () => {
     ).toBeInTheDocument()
   })
 
+  it('should let a long email address wrap inside its option label', async () => {
+    const document = await loadPage({
+      requestUrl: pagePath,
+      server: getServer(),
+      cookie: await signInWithQuoteSession()
+    })
+
+    expect(getByText(document, continueLabel)).toHaveClass(
+      'govuk-!-text-break-word'
+    )
+  })
+
   it('should have no back link and no sign out link', async () => {
     const document = await loadPage({
       requestUrl: pagePath,
