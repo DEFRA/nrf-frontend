@@ -6,6 +6,9 @@ import { followGetRedirect } from '../../../test-utils/follow-get-redirect.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { signOutThroughDefraId } from '../../../test-utils/sign-out-through-defra-id.js'
+import { getSignOutFormData } from '../../../test-utils/get-sign-out-form-data.js'
+import { defraIdEndSessionEndpoint } from '../../../test-utils/defra-id-sign-in-handlers.js'
+import { signedOutCallbackUrl } from '../../../test-utils/fixtures/sign-out.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { findSummaryListRowElement } from '../../../test-utils/find-summary-list-row.js'
@@ -44,8 +47,6 @@ const acceptLevyPath = '/request-to-use/accept-levy'
 const variationPath = '/request-to-use/variation'
 const defraAccountUserTypePath = '/request-to-use/defra-account-user-type'
 const signInPath = '/auth/sign-in'
-const signOutPath = '/auth/sign-out'
-const signedOutPath = '/login/signed-out'
 const startPath = '/manage/start-page'
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 
@@ -103,29 +104,32 @@ const reachEnterAddressStep = async (cookie) => {
   return current
 }
 
-// Chooses to sign in again and follows the redirects through Defra ID's
-// sign-out, which ends back at the page the user was on, still signed out
+// Chooses to sign in again, posting the sign-out fields the page's form holds,
+// and follows the redirects through Defra ID's sign-out, which ends back at
+// the page the user was on, still signed out
 const askToSignInAgain = async (cookie) => {
-  const { response, cookie: answered } = await submitForm({
+  const document = await loadPage({
     requestUrl: pagePath,
     server: getServer(),
-    formData: { checkEmail: 'different-email' },
     cookie
   })
-  expect(response.statusCode).toBe(303)
-  expect(response.headers.location).toBe(
-    `${signOutPath}?redirectTo=%2Frequest-to-use%2Fenter-address`
+  const signOutFields = getSignOutFormData(
+    getByRole(document, 'button', { name: 'Continue' }).closest('form')
   )
+  expect(signOutFields).toEqual({
+    id_token_hint: expect.any(String),
+    post_logout_redirect_uri: signedOutCallbackUrl,
+    state: expect.any(String)
+  })
 
   const signedOut = await signOutThroughDefraId({
     server: getServer(),
-    cookie: answered,
-    signOutUrl: response.headers.location
+    cookie,
+    signOutUrl: pagePath,
+    formData: { checkEmail: 'different-email', ...signOutFields }
   })
-  expect(signedOut.endSessionUrl.pathname).toBe('/logout')
-  expect(
-    signedOut.endSessionUrl.searchParams.get('post_logout_redirect_uri')
-  ).toMatch(new RegExp(`${signedOutPath}$`))
+  expect(signedOut.signingOut.statusCode).toBe(307)
+  expect(signedOut.signingOut.headers.location).toBe(defraIdEndSessionEndpoint)
   expect(signedOut.response.statusCode).toBe(302)
   expect(signedOut.response.headers.location).toBe(enterAddressPath)
 
@@ -208,7 +212,7 @@ describe('You have updated your email address page', () => {
     )
   })
 
-  it('should have no back link and no sign out link', async () => {
+  it('should have no back link and no sign out button', async () => {
     const document = await loadPage({
       requestUrl: pagePath,
       server: getServer(),
@@ -219,7 +223,7 @@ describe('You have updated your email address page', () => {
       queryByRole(document, 'link', { name: 'Back' })
     ).not.toBeInTheDocument()
     expect(
-      queryByRole(document, 'link', { name: 'Sign out' })
+      queryByRole(document, 'button', { name: 'Sign out' })
     ).not.toBeInTheDocument()
   })
 
@@ -380,6 +384,27 @@ describe('You have updated your email address page', () => {
         getByRole(document, 'radio', { name: `Continue with ${claims.email}` })
       ).not.toBeChecked()
     }
+  })
+
+  it('should keep the quote answers when the user signs in again, so they carry on with their request', async () => {
+    const signedOut = await askToSignInAgain(await signInWithQuoteSession())
+    const { cookie } = await signIn({
+      claims: mockUser,
+      cookie: signedOut
+    })
+
+    const document = await loadPage({
+      requestUrl: reviewQuoteDetailsPath,
+      server: getServer(),
+      cookie
+    })
+
+    expect(
+      getByRole(document, 'heading', {
+        level: 1,
+        name: `Review and amend the quote details for ${savedQuote.reference}`
+      })
+    ).toBeInTheDocument()
   })
 
   it.each([

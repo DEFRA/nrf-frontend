@@ -2,7 +2,7 @@ import Jwt from '@hapi/jwt'
 import { createLogger } from '../common/helpers/logging/logger.js'
 import { redirectToSignIn } from '../auth/redirect-to-sign-in.js'
 import { AUTH_STRATEGY_NAME } from '../auth/auth-urls.js'
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 
 const logger = createLogger()
 
@@ -99,9 +99,23 @@ function isTokenValid(token) {
 }
 
 /**
+ * A signed-in user's session, held in the session cache.
+ * @typedef {object} UserSession
+ * @property {string} sessionId
+ * @property {boolean} isAuthenticated
+ * @property {Record<string, unknown>} profile
+ * @property {string} token
+ * @property {string} refreshToken
+ * @property {string} idToken
+ * @property {string} [signOutState] - the state the sign-out form sends to Defra ID; unset in sessions created before it was added
+ * @property {string} role
+ * @property {string[]} scope
+ */
+
+/**
  * Creates a new user session from the OAuth token exchange credentials
  * @param {{ profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, expiresIn: number }} credentials - Credentials built in auth/controller.js
- * @returns {{ sessionId: string, isAuthenticated: boolean, profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, role: string, scope: string[] }} User session object
+ * @returns {UserSession} User session object
  */
 export function createUserSession(credentials) {
   return {
@@ -111,6 +125,7 @@ export function createUserSession(credentials) {
     token: credentials.token,
     refreshToken: credentials.refreshToken,
     idToken: credentials.idToken,
+    signOutState: randomBytes(16).toString('base64url'),
     role: 'user',
     scope: []
   }

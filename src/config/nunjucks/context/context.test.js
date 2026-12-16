@@ -61,13 +61,15 @@ describe('context and cache', () => {
           getAssetPath: expect.any(Function),
           gtmId: null,
           isAuthenticated: false,
-          navigation: [],
           serviceName: 'Manage the nature restoration levy',
           serviceVersion: 'abc123',
           serviceUrl: startPagePath,
           phaseBanner: {
             feedbackUrl: genericSurveyUrl
           },
+          showsSignOut: false,
+          signOutFormFields: [],
+          signOutPath: '/auth/sign-out',
           user: null
         })
       })
@@ -219,13 +221,15 @@ describe('context and cache', () => {
           getAssetPath: expect.any(Function),
           gtmId: null,
           isAuthenticated: false,
-          navigation: [],
           serviceName: 'Manage the nature restoration levy',
           serviceVersion: 'abc123',
           serviceUrl: startPagePath,
           phaseBanner: {
             feedbackUrl: genericSurveyUrl
           },
+          showsSignOut: false,
+          signOutFormFields: [],
+          signOutPath: '/auth/sign-out',
           user: null
         })
       })

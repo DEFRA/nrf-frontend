@@ -83,10 +83,18 @@
 
 {% block govukServiceNavigation %}
   {% if serviceName %}
+    {% set signOutHtml %}
+      <li class="govuk-service-navigation__item">
+        <form method="post" action="{{ signOutPath }}" class="app-sign-out-form" novalidate>
+          {% include "partials/sign-out-fields.njk" %}
+          <button type="submit" class="govuk-service-navigation__link app-sign-out-form__button">Sign out</button>
+        </form>
+      </li>
+    {% endset %}
     {{ govukServiceNavigation({
       serviceName: serviceName,
       serviceUrl: serviceUrl,
-      navigation: navigation
+      slots: { navigationEnd: signOutHtml if showsSignOut }
     }) }}
   {% endif %}
 {% endblock %}

@@ -320,6 +320,12 @@ export const config = convict({
       format: Array,
       default: ['https://dcidmpreprod.b2clogin.com'],
       env: 'DEFRA_ID_REDIRECT_HOSTS'
+    },
+    signOutWithPost: {
+      doc: 'Send the sign-out parameters to the end session endpoint in a form POST, as Defra ID recommends. Set false for the Defra ID stub, whose end session endpoint only takes a GET',
+      format: Boolean,
+      default: true,
+      env: 'DEFRA_ID_SIGN_OUT_WITH_POST'
     }
   },
   cookie: {

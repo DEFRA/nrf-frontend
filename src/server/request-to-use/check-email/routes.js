@@ -1,9 +1,8 @@
 import { requestToUseController } from '../controller-get.js'
-import { createPostController } from '../../common/controllers/post-controller.js'
 import getViewModel from './get-view-model.js'
+import { checkEmailPostController } from './controller-post.js'
 import formValidation from './form-validation.js'
-import getNextPage from './get-next-page.js'
-import { saveCheckEmail } from './save-to-session.js'
+import { redirectToFormWithValidationErrors } from '../../common/helpers/redirect-to-form-with-validation-errors.js'
 import { redirectWhenEmailsMatch } from './redirect-when-emails-match.js'
 import { routeId, routePath } from './route-path.js'
 
@@ -12,11 +11,6 @@ export { routePath }
 const getController = requestToUseController({
   routeId,
   getViewModel
-})
-const postController = createPostController({
-  formValidation,
-  getNextPage,
-  saveToSession: saveCheckEmail
 })
 
 /**
@@ -58,9 +52,17 @@ const postController = createPostController({
  *                 enum:
  *                   - continue
  *                   - different-email
+ *               id_token_hint:
+ *                 type: string
+ *               post_logout_redirect_uri:
+ *                 type: string
+ *               state:
+ *                 type: string
  *     responses:
  *       303:
- *         description: Redirect to the enter address page, to sign out and then back to the enter address page, or back to the form on validation failure
+ *         description: Redirect to the enter address page, or back to the form on validation failure. Signing in again with the Defra ID stub redirects to its end session endpoint with the sign-out fields in the query
+ *       307:
+ *         description: Signing in again signs the user out of the service, then redirects the form to the Defra ID end session endpoint, for the browser to post it there. Defra ID returns the user to the enter address page
  */
 export default [
   {
@@ -75,9 +77,12 @@ export default [
     path: routePath,
     rules: { requireAuth: true },
     options: {
-      ...postController.options,
+      validate: {
+        payload: formValidation(),
+        failAction: redirectToFormWithValidationErrors
+      },
       pre: [{ method: redirectWhenEmailsMatch }]
     },
-    handler: postController.handler
+    handler: checkEmailPostController.handler
   }
 ]
