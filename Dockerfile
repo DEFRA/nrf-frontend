@@ -11,8 +11,6 @@ ENV TZ="Europe/London"
 ARG PORT
 ARG PORT_DEBUG
 ENV PORT=${PORT}
-# Inspector binds to all interfaces inside the container only; compose publishes it on 127.0.0.1
-ENV NODE_INSPECT_HOST=0.0.0.0
 EXPOSE ${PORT} ${PORT_DEBUG}
 
 COPY --chown=node:node --chmod=755 package*.json .npmrc ./
