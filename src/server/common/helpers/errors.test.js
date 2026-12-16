@@ -2,6 +2,10 @@ import { vi } from 'vitest'
 
 import { catchAll } from './errors.js'
 import { createServer } from '../../server.js'
+import {
+  noAccessHeading,
+  noAccessTitle
+} from '../../../test-utils/fixtures/page-titles.js'
 import { statusCodes } from '../constants/status-codes.js'
 
 describe('#errors', () => {
@@ -77,6 +81,21 @@ describe('#catchAll', () => {
     expect(mockToolkitView).toHaveBeenCalledWith(errorPage, {
       pageTitle: 'Forbidden - Nature restoration levy - GOV.UK',
       pageHeading: 'Forbidden',
+      statusCode: statusCodes.forbidden
+    })
+    expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.forbidden)
+  })
+
+  it('Should provide the "You do not have access to this service" page when access to the page is denied', () => {
+    catchAll(
+      mockRequest(statusCodes.forbidden, { noAccess: true }),
+      mockToolkit
+    )
+
+    expect(mockErrorLogger).not.toHaveBeenCalled()
+    expect(mockToolkitView).toHaveBeenCalledWith('error/no-access', {
+      pageTitle: noAccessTitle,
+      pageHeading: noAccessHeading,
       statusCode: statusCodes.forbidden
     })
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.forbidden)

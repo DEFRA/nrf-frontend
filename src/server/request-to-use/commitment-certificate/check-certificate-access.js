@@ -15,7 +15,7 @@ import { hasEmailMismatch } from '../helpers/email-mismatch/index.js'
  * @param {import('@hapi/hapi').Request} params.request - a signed-in request
  * @param {import('../../common/types/backend-quote.js').BackendQuote} params.quote
  * @returns {Promise<void>}
- * @throws {import('@hapi/boom').Boom} forbidden when the signed-in user is not the owner
+ * @throws {import('@hapi/boom').Boom} forbidden, flagged `noAccess` for the no access page, when the signed-in user is not the owner
  */
 export async function checkCertificateAccess({ request, quote }) {
   const { profile } = request.auth.credentials
@@ -31,7 +31,7 @@ export async function checkCertificateAccess({ request, quote }) {
     if (ownerDefraId) {
       await metricsCounter('commitmentCertificateAccessDenied')
     }
-    throw Boom.forbidden()
+    throw Boom.forbidden(undefined, { noAccess: true })
   }
 
   if (
