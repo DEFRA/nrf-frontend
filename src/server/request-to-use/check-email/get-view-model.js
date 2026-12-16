@@ -21,7 +21,7 @@ const selectedOption = ({ signin, signedInUser } = {}) =>
 
 /**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {{ pageTitle: string, pageHeading: string, checkEmailOptions: { value: string, text: string }[], formData: { checkEmail: string | undefined } }} view model for the check email page
+ * @returns {{ pageTitle: string, pageHeading: string, checkEmailOptions: import('./options.js').CheckEmailOption[], formData: { checkEmail: string | undefined } }} view model for the check email page
  */
 export default function getViewModel({ session, signedInUser } = {}) {
   const { signin } = session?.requestToUse ?? {}
