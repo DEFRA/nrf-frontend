@@ -12,6 +12,11 @@ import {
   otherDefraIdUserSub
 } from '../../../test-utils/fixtures/mock-user.js'
 import { config } from '../../../config/config.js'
+import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
+import {
+  noAccessHeading,
+  noAccessTitle
+} from '../../../test-utils/fixtures/page-titles.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import {
@@ -157,6 +162,26 @@ describe('Commitment certificate page', () => {
       expect(response.statusCode).toBe(403)
       expect(response.payload).not.toContain(agent.developerFullName)
       expect(response.payload).not.toContain(pageHeading)
+    })
+
+    it('should show the you do not have access page with Natural England contact details', async () => {
+      const { cookie: otherCookie } = await signIn({
+        claims: { sub: otherDefraIdUserSub }
+      })
+      mockReadQuote(mswServer, agent)
+
+      const document = await loadPage({
+        requestUrl: pagePath,
+        server: getServer(),
+        cookie: otherCookie
+      })
+
+      expect(document.title).toBe(noAccessTitle)
+      expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+        noAccessHeading
+      )
+      expect(queryByRole(document, 'link', { name: 'Back' })).toBeNull()
+      assertContactDetails(document)
     })
 
     it('should deny a quote with no committed user', async () => {
