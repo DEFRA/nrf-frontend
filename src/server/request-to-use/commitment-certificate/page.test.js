@@ -47,6 +47,7 @@ vi.mock(import('aws-embedded-metrics'), async (importOriginal) =>
 
 const attemptMetric = 'commitmentCertificateAccessAttempt'
 const deniedMetric = 'commitmentCertificateAccessDenied'
+const allowListMetric = 'commitmentCertificateAccessAllowList'
 const metricNames = () => mockPutMetric.mock.calls.map(([name]) => name)
 
 const { reference } = certificateQuote
@@ -202,27 +203,35 @@ describe('Commitment certificate page', () => {
               email: staffEmail
             }
           ])
-          expect(metricNames()).toEqual(['commitmentCertificateAccessAttempt'])
+          expect(metricNames()).toEqual([attemptMetric, allowListMetric])
         }
       )
 
-      it('should deny a user who is not on the allow-list', async () => {
-        const { cookie: otherCookie } = await signIn({
-          claims: {
-            sub: otherDefraIdUserSub
-          }
-        })
-        mockInternalStaffAccessCheck(mswServer)
-        mockReadQuote(mswServer, agent)
+      it.each([
+        ['is not on the allow-list', 200, 403],
+        ['has an email the allow-list check rejects as invalid', 400, 403],
+        ['cannot be checked because the allow-list check fails', 500, 500]
+      ])(
+        'should not show the certificate to a user who %s',
+        async (_, checkStatus, expectedStatus) => {
+          const { cookie: otherCookie } = await signIn({
+            claims: {
+              sub: otherDefraIdUserSub
+            }
+          })
+          mockInternalStaffAccessCheck(mswServer, { status: checkStatus })
+          mockReadQuote(mswServer, agent)
 
-        const response = await getResponse({
-          server: getServer(),
-          requestUrl: pagePath,
-          cookie: otherCookie
-        })
+          const response = await getResponse({
+            server: getServer(),
+            requestUrl: pagePath,
+            cookie: otherCookie
+          })
 
-        expect(response.statusCode).toBe(403)
-      })
+          expect(response.statusCode).toBe(expectedStatus)
+          expect(response.payload).not.toContain(pageHeading)
+        }
+      )
 
       it('should not ask the backend for the owner', async () => {
         const requests = mockInternalStaffAccessCheck(mswServer)
@@ -230,25 +239,6 @@ describe('Commitment certificate page', () => {
         await load(agent)
 
         expect(requests).toEqual([])
-      })
-
-      it('should not show the certificate when the allow-list check fails', async () => {
-        const { cookie: otherCookie } = await signIn({
-          claims: {
-            sub: otherDefraIdUserSub
-          }
-        })
-        mockInternalStaffAccessCheck(mswServer, { status: 500 })
-        mockReadQuote(mswServer, agent)
-
-        const response = await getResponse({
-          server: getServer(),
-          requestUrl: pagePath,
-          cookie: otherCookie
-        })
-
-        expect(response.statusCode).toBe(500)
-        expect(response.payload).not.toContain(pageHeading)
       })
     })
 

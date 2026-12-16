@@ -112,8 +112,15 @@ describe('checkCertificateAccess allow-list', () => {
         }
       ])
       expect(request.logger.info).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'commitment-certificate-view',
+            outcome: 'success',
+            reason: 'allow-list'
+          }
+        },
         expect.stringContaining(
-          `${reference} viewed by a user on the allow-list`
+          `${reference} viewed by a user on the allow-list, Defra ID ${otherDefraIdUserSub}`
         )
       )
     }

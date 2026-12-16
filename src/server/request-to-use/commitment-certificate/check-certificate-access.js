@@ -8,8 +8,8 @@ import { hasEmailMismatch } from '../helpers/email-mismatch/index.js'
  * Only the Defra ID user who committed to the quote, or a Natural England
  * staff member on the commitment certificate allow-list, may view its
  * certificate. A quote with no committed user belongs to nobody, but the
- * allow-list can still view it. The log messages name the reference only, as
- * emails are personal data.
+ * allow-list can still view it. The log messages name the reference, and for an
+ * allow-listed view the viewer's Defra ID subject, but never an email.
  *
  * Counts every attempt by a signed-in user to view a certificate that exists,
  * and every one of those denied for a Defra ID mismatch, so the ratio of denied
@@ -48,7 +48,10 @@ export async function checkCertificateAccess({ request, quote }) {
 /**
  * Checked after the owner, so the usual case makes no backend call. If the
  * allow-list check fails the error propagates, so access is never granted by
- * default.
+ * default. An allow-listed view logs the viewer's Defra ID subject (a
+ * pseudonymous ID, not their email), so it is known who opened another
+ * person's certificate, and is counted separately to show how often staff use
+ * the allow-list.
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request - a signed-in request
  * @param {import('../../common/types/backend-quote.js').BackendQuote} params.quote
@@ -57,11 +60,20 @@ export async function checkCertificateAccess({ request, quote }) {
  */
 async function checkNonOwnerAccess({ request, quote }) {
   const { reference } = quote
+  const { profile } = request.auth.credentials
 
-  if (await isOnAllowList(request.auth.credentials.profile.email)) {
+  if (await isOnAllowList(profile.email)) {
     request.logger.info(
-      `Commitment certificate ${reference} viewed by a user on the allow-list`
+      {
+        event: {
+          action: 'commitment-certificate-view',
+          outcome: 'success',
+          reason: 'allow-list'
+        }
+      },
+      `Commitment certificate ${reference} viewed by a user on the allow-list, Defra ID ${profile.id}`
     )
+    await metricsCounter('commitmentCertificateAccessAllowList')
     return
   }
 

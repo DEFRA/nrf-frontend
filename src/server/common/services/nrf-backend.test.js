@@ -244,6 +244,29 @@ describe('nrf-backend service', () => {
         expect(result).toBe(hasAccess)
       }
     )
+
+    it('should return false when the backend rejects the email as invalid', async () => {
+      vi.mocked(Wreck.post).mockRejectedValue(Boom.badRequest())
+
+      const result = await hasInternalStaffAccessInBackend({
+        accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+        email: staffEmail
+      })
+
+      expect(result).toBe(false)
+    })
+
+    it('should rethrow any other backend failure', async () => {
+      const error = Boom.badGateway()
+      vi.mocked(Wreck.post).mockRejectedValue(error)
+
+      await expect(
+        hasInternalStaffAccessInBackend({
+          accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+          email: staffEmail
+        })
+      ).rejects.toBe(error)
+    })
   })
 
   describe('patchRequestToBackend', () => {
