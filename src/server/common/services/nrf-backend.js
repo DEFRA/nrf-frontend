@@ -135,6 +135,32 @@ export const postRequestToBackend = async ({ endpointPath, payload }) => {
   }
 }
 
+/**
+ * Asks whether an email is on an internal staff allow-list. The email goes in
+ * the body so it is not recorded in access logs. A 400 means the backend
+ * rejected the email as invalid, so it cannot be on the allow-list; other
+ * failures are rethrown.
+ * @param {{ accessType: string, email: string }} params
+ * @returns {Promise<boolean>}
+ */
+export const hasInternalStaffAccessInBackend = async ({
+  accessType,
+  email
+}) => {
+  try {
+    const { payload } = await postRequestToBackend({
+      endpointPath: '/internal-staff-access/check',
+      payload: { accessType, email }
+    })
+    return payload.hasAccess === true
+  } catch (error) {
+    if (error.output?.statusCode === statusCodes.badRequest) {
+      return false
+    }
+    throw error
+  }
+}
+
 export const patchRequestToBackend = async ({ endpointPath, payload }) => {
   try {
     const url = `${config.get('backend').apiUrl}${endpointPath}`
