@@ -28,7 +28,6 @@ export const csrf = {
       // in any earlier tab. Lax still withholds it from cross-site POSTs.
       isSameSite: 'Lax'
     },
-    skip: (request) =>
-      config.get('isTest') || NO_CRUMB_PATHS.has(request.path)
+    skip: (request) => config.get('isTest') || NO_CRUMB_PATHS.has(request.path)
   }
 }
