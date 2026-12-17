@@ -79,7 +79,7 @@ const toOrganisation = (signin) => {
  * @param {AmendmentSessionAnswers} requestToUse - the request to use session data
  * @returns {RequestToUseAnswers['amendment']}
  */
-const toAmendment = ({
+export const toAmendment = ({
   variation,
   originalCommitted,
   originalNrlReference

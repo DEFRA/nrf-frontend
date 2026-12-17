@@ -4,24 +4,42 @@ import { createSessionRequest } from '../../../test-utils/create-session-request
 import { createMockRedirectToolkit } from '../../../test-utils/create-mock-redirect-toolkit.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
+import { mockCapacityCheck } from '../../../test-utils/mock-capacity-check.js'
+import { CAPACITY_OUTCOMES } from '@defra/nrf-library'
+import { committedAmendmentAnswers } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
+import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
-import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import {
+  boundaryGeojsonWithEdp,
+  edpId
+} from '../../../test-utils/fixtures/boundary-geojson.js'
+import {
+  fullQuote,
+  originalNrlReference
+} from '../../../test-utils/fixtures/quote.js'
 
 const nrlReference = fullQuote.reference
+const { housingUnits } = reviewQuoteSession.quote
 
-const buildRequest = () =>
+/**
+ * @param {import('../helpers/build-request-to-use-answers/index.js').AmendmentSessionAnswers} [amendmentAnswers] - request to use answers saved alongside the NRL reference
+ * @returns {import('@hapi/hapi').Request} a request with a quote and request to use session
+ */
+const buildRequest = (amendmentAnswers = {}) =>
   createSessionRequest({
     session: {
-      quote: { housingUnits: 42 },
-      requestToUse: { nrlReference }
+      quote: { housingUnits, boundaryGeojson: boundaryGeojsonWithEdp },
+      requestToUse: { nrlReference, ...amendmentAnswers }
     }
   })
 
 describe('reviewQuoteDetailsPostController', () => {
   const mswServer = setupMswServer()
+  let capacityRequests
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
+    capacityRequests = mockCapacityCheck({ mswServer })
   })
 
   afterEach(() => {
@@ -38,7 +56,7 @@ describe('reviewQuoteDetailsPostController', () => {
     )
 
     expect(requests.map(({ body }) => body)).toEqual([
-      { units: 42, requestDate: '2026-10-14T09:30:00.000Z' }
+      { edpId, units: housingUnits, requestDate: '2026-10-14T09:30:00.000Z' }
     ])
   })
 
@@ -114,5 +132,89 @@ describe('reviewQuoteDetailsPostController', () => {
 
     expect(request.yar.get('requestToUse')).toEqual({ nrlReference })
     expect(toolkit.redirect).not.toHaveBeenCalled()
+  })
+
+  describe('capacity check', () => {
+    it.each([
+      [
+        'all the units before the amendment questions are answered',
+        {},
+        { housingUnits, edpId }
+      ],
+      [
+        'the units with the original NRL reference for an amendment of a committed permission',
+        committedAmendmentAnswers,
+        { housingUnits, originalNrlReference, edpId }
+      ],
+      [
+        'all the units when the request is not an amendment',
+        { ...committedAmendmentAnswers, variation: 'no' },
+        { housingUnits, edpId }
+      ],
+      [
+        'all the units for an amendment of a permission that did not rely on the levy',
+        { ...committedAmendmentAnswers, originalCommitted: 'no' },
+        { housingUnits, edpId }
+      ]
+    ])('should check %s', async (_, amendmentAnswers, expectedCheck) => {
+      mockRecalculateLevy(mswServer)
+
+      await reviewQuoteDetailsPostController.handler(
+        buildRequest(amendmentAnswers),
+        createMockRedirectToolkit()
+      )
+
+      expect(capacityRequests).toEqual([expectedCheck])
+    })
+
+    it('should redirect to the not enough capacity page without recalculating the levy when not enough capacity remains', async () => {
+      mockCapacityCheck({
+        mswServer,
+        outcome: CAPACITY_OUTCOMES.notEnoughCapacity
+      })
+      const levyRequests = mockRecalculateLevy(mswServer)
+      const request = buildRequest()
+      const toolkit = createMockRedirectToolkit()
+
+      await reviewQuoteDetailsPostController.handler(request, toolkit)
+
+      expect(toolkit.redirect).toHaveBeenCalledWith(
+        '/request-to-use/not-enough-capacity'
+      )
+      expect(toolkit.response.code).toHaveBeenCalledWith(303)
+      expect(levyRequests).toEqual([])
+      expect(request.yar.get('requestToUse')).toEqual({ nrlReference })
+    })
+
+    it('should continue to the accept levy page when the original certificate covers the units', async () => {
+      mockCapacityCheck({
+        mswServer,
+        outcome: CAPACITY_OUTCOMES.originalCoversUnits
+      })
+      mockRecalculateLevy(mswServer)
+      const toolkit = createMockRedirectToolkit()
+
+      await reviewQuoteDetailsPostController.handler(
+        buildRequest(committedAmendmentAnswers),
+        toolkit
+      )
+
+      expect(toolkit.redirect).toHaveBeenCalledWith(
+        '/request-to-use/accept-levy'
+      )
+    })
+
+    it('should not recalculate the levy or redirect when the capacity check fails', async () => {
+      mockCapacityCheck({ mswServer, status: 500 })
+      const levyRequests = mockRecalculateLevy(mswServer)
+      const toolkit = createMockRedirectToolkit()
+
+      await expect(
+        reviewQuoteDetailsPostController.handler(buildRequest(), toolkit)
+      ).rejects.toThrow()
+
+      expect(levyRequests).toEqual([])
+      expect(toolkit.redirect).not.toHaveBeenCalled()
+    })
   })
 })

@@ -1,6 +1,11 @@
 import Wreck from '@hapi/wreck'
 import Boom from '@hapi/boom'
-import { buildServiceHeaders, getRequestFromService } from '@defra/nrf-library'
+import joi from 'joi'
+import {
+  buildServiceHeaders,
+  CAPACITY_OUTCOMES,
+  getRequestFromService
+} from '@defra/nrf-library'
 import { config } from '../../../config/config.js'
 import { statusCodes } from '../constants/status-codes.js'
 import { createLogger } from '../helpers/logging/logger.js'
@@ -100,6 +105,53 @@ export const compareQuoteBoundariesInBackend = async ({
     }
     throw error
   }
+}
+
+/**
+ * @typedef {typeof import('@defra/nrf-library').CAPACITY_OUTCOMES} CapacityOutcomes
+ * @typedef {CapacityOutcomes[keyof CapacityOutcomes]} CapacityOutcome
+ */
+
+/**
+ * @typedef {object} CapacityCheckPayload
+ * @property {number} housingUnits
+ * @property {string} [originalNrlReference]
+ * @property {number} edpId
+ */
+
+const capacityCheckResponseSchema = joi
+  .object({
+    outcome: joi
+      .string()
+      .valid(...Object.values(CAPACITY_OUTCOMES))
+      .required()
+  })
+  .unknown()
+
+/**
+ * Asks the backend whether the EDP has capacity left for a request to use.
+ * Send the original NRL reference for an amendment of a committed original,
+ * so only the units it adds are checked. The check holds no capacity.
+ * @param {CapacityCheckPayload} params
+ * @returns {Promise<CapacityOutcome>}
+ * @throws {Boom.Boom} bad gateway when the backend returns an unknown outcome,
+ * so the user is never let on without a known outcome
+ */
+export const checkCapacityInBackend = async ({
+  housingUnits,
+  originalNrlReference,
+  edpId
+}) => {
+  const { payload } = await postRequestToBackend({
+    endpointPath: '/capacity/check',
+    payload: { housingUnits, originalNrlReference, edpId }
+  })
+  const { error, value } = capacityCheckResponseSchema.validate(payload)
+  if (error) {
+    logger.error(error, 'Capacity check returned an unknown outcome')
+    throw Boom.badGateway('Capacity check returned an unknown outcome')
+  }
+  return value.outcome
 }
 
 /**

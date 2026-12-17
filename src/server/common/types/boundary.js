@@ -13,11 +13,11 @@
 /**
  * The checked boundary the boundary check returns and the quote session keeps
  * as boundaryGeojson. A boundary seeded from a saved quote has only the WGS84
- * geometry and the EDP labels.
+ * geometry and the EDP labels and ids.
  * @typedef {object} BoundaryCheck
  * @property {GeoJson} [boundaryGeometryOriginal]
  * @property {GeoJson} boundaryGeometryWgs84
- * @property {Array<{ label: string, overlapAreaHa?: number }>} intersectingEdps
+ * @property {Array<{ label: string, edpId: number, overlapAreaHa?: number }>} intersectingEdps
  * @property {string[]} [intersectingExcludedAreas]
  * @property {{ area: { hectares: number, acres: number }, perimeter: { kilometres: number, miles: number }, centre: number[], bounds: Record<'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft', number[]> }} [boundaryMetadata]
  */

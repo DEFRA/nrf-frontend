@@ -8,7 +8,8 @@ import { routePath as excludedAreaPath } from '../excluded-area/route-path.js'
 import { routePath as emailPath } from '../email/routes.js'
 import {
   boundaryGeojsonWithEdp,
-  boundaryGeojsonWithExcludedArea
+  boundaryGeojsonWithExcludedArea,
+  edpId
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 
 vi.mock('../helpers/quote-session-cache/index.js', () => ({
@@ -360,7 +361,7 @@ describe('POST /quote/draw-boundary/save', () => {
   it('accepts an EDP with a label and no overlap figures', async () => {
     const boundaryGeojson = {
       ...validBoundaryGeojson,
-      intersectingEdps: [{ label: 'EDP 1' }]
+      intersectingEdps: [{ label: 'EDP 1', edpId }]
     }
 
     const response = await getServer().inject({
@@ -374,10 +375,14 @@ describe('POST /quote/draw-boundary/save', () => {
   })
 
   it.each([
-    ['no label', { overlap_area_ha: 0.5 }],
-    ['a non-string label', { label: 42 }],
-    ['a null label', { label: null }],
-    ['a non-numeric overlap figure', { label: 'EDP 1', overlap_area_ha: 'a' }]
+    ['no label', { edpId, overlap_area_ha: 0.5 }],
+    ['a non-string label', { label: 42, edpId }],
+    ['a null label', { label: null, edpId }],
+    ['no EDP id', { label: 'EDP 1' }],
+    [
+      'a non-numeric overlap figure',
+      { label: 'EDP 1', edpId, overlap_area_ha: 'a' }
+    ]
   ])('rejects an EDP with %s', async (_description, edp) => {
     const response = await getServer().inject({
       method: 'POST',

@@ -1,3 +1,6 @@
+// The EDP_Id the boundary check reports for the EDP a fixture boundary lies in
+export const edpId = 1
+
 export const boundaryGeojson = {
   boundaryGeometryWgs84: {
     type: 'FeatureCollection',
@@ -73,6 +76,7 @@ export const boundaryGeojsonWithEdp = {
   intersectingEdps: [
     {
       label: 'Kent Downs EDP',
+      edpId,
       overlap_area_ha: 0.5,
       overlap_area_sqm: 5000.0,
       overlap_percentage: 25.0
@@ -129,7 +133,7 @@ export const boundaryGeojsonWithExcludedArea = {
   // The impact assessor populates intersectingEdps even when an excluded
   // area intersects (the zones sit inside the EDP) — a non-empty
   // intersectingExcludedAreas is the sole ineligibility signal.
-  intersectingEdps: [{ label: 'Norfolk EDP' }],
+  intersectingEdps: [{ label: 'Norfolk EDP', edpId }],
   intersectingExcludedAreas: ['River Wensum Exclusion Zone']
 }
 
@@ -138,6 +142,7 @@ export const boundaryGeojsonWithExcludedAreaAndCatchments = {
   intersectingEdps: [
     {
       label: 'Norfolk EDP',
+      edpId,
       catchments: [
         { label: 'Catchment A' },
         { label: 'Catchment B' },

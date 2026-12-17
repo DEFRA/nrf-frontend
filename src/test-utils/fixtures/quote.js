@@ -21,7 +21,7 @@ export const fullQuote = {
   levyGbp: '£1500 - £3500',
   edps: [
     {
-      edpId: 'EDP-001',
+      edpId: 1,
       edpName: 'Norfolk Fens East',
       impact: {
         nitrogenTotal: {
@@ -38,7 +38,7 @@ export const fullQuote = {
       levyGbp: { min: 1000, max: 2000 }
     },
     {
-      edpId: 'EDP-002',
+      edpId: 2,
       edpName: 'Broadland Rivers',
       impact: {
         nitrogenTotal: {

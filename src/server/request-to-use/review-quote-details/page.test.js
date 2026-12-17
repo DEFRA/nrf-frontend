@@ -3,9 +3,16 @@ import { statusCodes } from '../../common/constants/status-codes.js'
 import { routePath } from './routes.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
+import { mockCapacityCheck } from '../../../test-utils/mock-capacity-check.js'
+import { CAPACITY_OUTCOMES } from '@defra/nrf-library'
 import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-test-server.js'
-import { setupSeededRequestToUseServer } from '../../../test-utils/setup-seeded-request-to-use-server.js'
+import {
+  seedRequestToUseSessionWith,
+  setupSeededRequestToUseServer
+} from '../../../test-utils/setup-seeded-request-to-use-server.js'
+import { committedAmendmentAnswers } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
+import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import { failIfBackendCalled } from '../../../test-utils/fail-if-backend-called.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -25,18 +32,34 @@ import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
 import { singleOrgEmployeeClaims } from '../../../test-utils/fixtures/defra-id-org-claims.js'
 import {
   boundaryGeojson,
-  boundaryGeojsonWithExcludedArea
+  boundaryGeojsonWithExcludedArea,
+  edpId
 } from '../../../test-utils/fixtures/boundary-geojson.js'
-import { changedHousingUnits } from '../../../test-utils/fixtures/quote.js'
+import {
+  changedHousingUnits,
+  originalNrlReference
+} from '../../../test-utils/fixtures/quote.js'
 
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
 const changeUnitNumberPath = '/request-to-use/change/unit-number'
 const acceptLevyPath = '/request-to-use/accept-levy'
+const notEnoughCapacityPath = '/request-to-use/not-enough-capacity'
 
 describe('Review and amend the quote details page', () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()
   const getSeededServer = setupSeededRequestToUseServer()
+  let capacityRequests
+  let seededAnswers
+
+  beforeAll(() => {
+    seedRequestToUseSessionWith(getSeededServer(), () => seededAnswers)
+  })
+
+  beforeEach(() => {
+    seededAnswers = null
+    capacityRequests = mockCapacityCheck({ mswServer })
+  })
 
   it('should redirect to the start page when there is no session', async () => {
     const response = await getResponse({
@@ -270,7 +293,8 @@ describe('Review and amend the quote details page', () => {
     expect(response.headers.location).toBe(acceptLevyPath)
     expect(requests.map(({ body }) => body)).toEqual([
       {
-        units: 42,
+        edpId,
+        units: reviewQuoteSession.quote.housingUnits,
         requestDate: expect.stringMatching(
           /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
         )
@@ -296,6 +320,74 @@ describe('Review and amend the quote details page', () => {
 
     expect(requests.map(({ body }) => body.units)).toEqual([
       changedHousingUnits
+    ])
+    expect(capacityRequests).toEqual([
+      { housingUnits: changedHousingUnits, edpId }
+    ])
+  })
+
+  it('should not check capacity when the page is shown or an answer is changed, only on continue', async () => {
+    const cookie = await withCompleteQuoteSession(getSeededServer())
+
+    await loadPage({ requestUrl: routePath, server: getSeededServer(), cookie })
+    await submitForm({
+      requestUrl: changeUnitNumberPath,
+      server: getSeededServer(),
+      formData: { housingUnits: changedHousingUnits },
+      cookie
+    })
+    await loadPage({ requestUrl: routePath, server: getSeededServer(), cookie })
+
+    expect(capacityRequests).toEqual([])
+  })
+
+  it('should show the not enough capacity remaining page on continue when not enough capacity remains', async () => {
+    mockCapacityCheck({
+      mswServer,
+      outcome: CAPACITY_OUTCOMES.notEnoughCapacity
+    })
+    const levyRequests = mockRecalculateLevy(mswServer)
+    const cookie = await withCompleteQuoteSession(getSeededServer())
+
+    const { response } = await submitForm({
+      requestUrl: routePath,
+      server: getSeededServer(),
+      formData: {},
+      cookie
+    })
+    const document = await loadPage({
+      requestUrl: response.headers.location,
+      server: getSeededServer(),
+      cookie
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(notEnoughCapacityPath)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      'Not enough capacity remaining'
+    )
+    expect(levyRequests).toEqual([])
+  })
+
+  it('should send the original NRL reference in the capacity check for a known amendment', async () => {
+    mockRecalculateLevy(mswServer)
+    seededAnswers = committedAmendmentAnswers
+    const cookie = await withCompleteQuoteSession(getSeededServer())
+
+    const { response } = await submitForm({
+      requestUrl: routePath,
+      server: getSeededServer(),
+      formData: {},
+      cookie
+    })
+
+    expect(response.headers.location).toBe(acceptLevyPath)
+    expect(capacityRequests).toEqual([
+      {
+        housingUnits: reviewQuoteSession.quote.housingUnits,
+        originalNrlReference,
+        edpId
+      }
     ])
   })
 

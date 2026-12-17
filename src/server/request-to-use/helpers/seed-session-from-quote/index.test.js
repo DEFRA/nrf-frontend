@@ -27,8 +27,14 @@ describe('seedSessionFromQuote', () => {
       boundaryGeojson: {
         boundaryGeometryWgs84: boundaryGeojson.boundaryGeometryWgs84,
         intersectingEdps: [
-          { label: savedQuote.edps[0].edpName },
-          { label: savedQuote.edps[1].edpName }
+          {
+            label: savedQuote.edps[0].edpName,
+            edpId: savedQuote.edps[0].edpId
+          },
+          {
+            label: savedQuote.edps[1].edpName,
+            edpId: savedQuote.edps[1].edpId
+          }
         ]
       }
     })
