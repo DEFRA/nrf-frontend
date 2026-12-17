@@ -3,6 +3,7 @@ import joi from 'joi'
 
 import { getSignOutFormFields, signOutFormFieldKeys } from './sign-out-form.js'
 import {
+  otherSignedOutCallbackUrl,
   signOutCredentials,
   signedOutCallbackUrl
 } from '../../test-utils/fixtures/sign-out.js'
@@ -46,9 +47,14 @@ describe('sign-out form', () => {
   it.each([
     [
       "a callback URL other than the service's",
-      { post_logout_redirect_uri: 'https://example.com/login/signed-out' }
+      { post_logout_redirect_uri: otherSignedOutCallbackUrl }
     ],
-    ['a state longer than one the service makes', { state: 'a'.repeat(65) }]
+    ['an id token that is not a JWT', { id_token_hint: 'not-a-jwt' }],
+    [
+      'a state longer than one the service makes',
+      { state: `${signOutCredentials.signOutState}a` }
+    ],
+    ['a state with characters outside base64url', { state: '<'.repeat(22) }]
   ])('rejects %s', (_, payload) => {
     const { error } = joi.object(signOutFormFieldKeys()).validate(payload)
 

@@ -26,6 +26,8 @@ export function clearSignedInUserAnswers(request) {
 
 /**
  * Ends the service's own session and keeps what the sign-out callback needs.
+ * The state kept is the one posted, which Defra ID echoes back, rather than the
+ * session's: a page left open from an earlier sign-in posts that sign-in's.
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request - a signed-in request
  * @param {string} [params.redirectTo] - the page to return to once signed out
@@ -33,15 +35,18 @@ export function clearSignedInUserAnswers(request) {
  */
 async function endServiceSession({ request, redirectTo, clearAnswers }) {
   /** @type {import('../plugins/defra-identity.js').UserSession} */
-  const { sessionId, signOutState } = request.auth.credentials
+  const { sessionId } = request.auth.credentials
 
   await request.server.app.sessionCache.drop(sessionId)
   request.yar.clear('sessionId')
   clearAnswers(request)
   request.yar.set(SIGNED_OUT_REDIRECT_KEY, getSafeRedirect(redirectTo))
-  request.yar.set(SIGN_OUT_STATE_KEY, signOutState)
+  request.yar.set(SIGN_OUT_STATE_KEY, request.payload?.state)
 
-  logger.info(`User session ${sessionId} signed out`)
+  logger.info(
+    { event: { action: 'sign-out' } },
+    `User session ${sessionId} signed out`
+  )
 }
 
 /**

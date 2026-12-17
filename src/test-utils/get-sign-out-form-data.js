@@ -2,20 +2,18 @@ import { getByRole } from '@testing-library/dom'
 
 import { loadPage } from './load-page.js'
 
-const signOutFieldNames = ['id_token_hint', 'post_logout_redirect_uri', 'state']
-
 /**
- * The sign-out fields a page's form holds, as the browser would post them.
- * Hidden inputs have no role or label, so they are found by name.
+ * The sign-out fields a page's form holds, as the browser would post them:
+ * every hidden input but the CSRF token, so a field added later is posted and
+ * asserted too. Hidden inputs have no role or label, so they are found by type.
  * @param {HTMLFormElement} form
  * @returns {import('./sign-out-through-defra-id.js').SignOutFormData} the fields' values
  */
 export const getSignOutFormData = (form) =>
   Object.fromEntries(
-    signOutFieldNames.map((name) => [
-      name,
-      form.querySelector(`input[type="hidden"][name="${name}"]`)?.value
-    ])
+    [...form.querySelectorAll('input[type="hidden"]')]
+      .filter(({ name }) => name !== 'csrfToken')
+      .map(({ name, value }) => [name, value])
   )
 
 /**

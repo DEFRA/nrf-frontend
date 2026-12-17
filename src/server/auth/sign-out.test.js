@@ -18,6 +18,7 @@ import {
   observeJourneySessionKeys,
   seedSessionKeysWith
 } from '../../test-utils/journey-session-keys.js'
+import { withCsrfCheck } from '../../test-utils/with-csrf-check.js'
 import { resetOidcConfigCache } from './get-oidc-config.js'
 
 const enterAddressPath = '/request-to-use/enter-address'
@@ -99,6 +100,16 @@ describe('Signing out and returning to a page', () => {
 
     expect(signingOut.statusCode).toBe(307)
     expect(signingOut.headers.location).toBe(defraIdEndSessionEndpoint)
+  })
+
+  it('takes the form without a CSRF token, which would otherwise go on to Defra ID', async () => {
+    const { cookie, formData } = await signInAndReadSignOutForm()
+
+    const { signingOut } = await withCsrfCheck(() =>
+      signOutThroughDefraId({ server: getServer(), cookie, formData })
+    )
+
+    expect(signingOut.statusCode).toBe(307)
   })
 
   it('clears the CSRF cookie, as the token in a posted form goes on to Defra ID', async () => {

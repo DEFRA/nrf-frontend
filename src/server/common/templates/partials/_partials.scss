@@ -27,6 +27,7 @@ body:has(.no-service-header) {
 // A button for the posted sign-out form, looking like the navigation's links,
 // whose colours are set for :link and :visited, which a button never is
 .app-sign-out-form__button {
+  appearance: none;
   padding: 0;
   border: 0;
   background: none;
