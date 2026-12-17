@@ -12,7 +12,7 @@ import { AUTH_SIGN_OUT_PATH } from '../../auth/auth-urls.js'
 // The sign-out form is posted on to Defra ID, so it carries no CSRF token to
 // leak there. The SameSite=Lax session cookie already keeps a cross-site post
 // from signing anyone out.
-const NO_CRUMB_PATHS = ['/api/browser-logs', AUTH_SIGN_OUT_PATH]
+const NO_CRUMB_PATHS = new Set(['/api/browser-logs', AUTH_SIGN_OUT_PATH])
 
 export const CSRF_COOKIE_NAME = 'csrfToken'
 
@@ -29,6 +29,6 @@ export const csrf = {
       isSameSite: 'Lax'
     },
     skip: (request) =>
-      config.get('isTest') || NO_CRUMB_PATHS.includes(request.path)
+      config.get('isTest') || NO_CRUMB_PATHS.has(request.path)
   }
 }

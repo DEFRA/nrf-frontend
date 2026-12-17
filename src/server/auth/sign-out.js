@@ -32,6 +32,7 @@ export function clearSignedInUserAnswers(request) {
  * @param {(request: import('@hapi/hapi').Request) => void} params.clearAnswers - clears what the user entered
  */
 async function endServiceSession({ request, redirectTo, clearAnswers }) {
+  /** @type {import('../plugins/defra-identity.js').UserSession} */
   const { sessionId, signOutState } = request.auth.credentials
 
   await request.server.app.sessionCache.drop(sessionId)
