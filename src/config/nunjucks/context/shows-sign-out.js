@@ -1,4 +1,3 @@
-import { AUTH_SIGN_OUT_PATH } from '../../../server/auth/auth-urls.js'
 import { routePath as enterAddressPath } from '../../../server/request-to-use/enter-address/route-path.js'
 import { routePath as reviewDetailsPath } from '../../../server/request-to-use/review-details/route-path.js'
 import { routePath as readThisPath } from '../../../server/request-to-use/read-this/route-path.js'
@@ -20,16 +19,14 @@ const signOutRoutePaths = new Set([commitmentCertificatePath])
 
 /**
  * @param {import('@hapi/hapi').Request} [request]
- * @returns {{ text: string, href: string }[]} service navigation items; a sign out link when signed in, on the enter address page, the pages after it and the commitment certificate page
+ * @returns {boolean} whether the service navigation has a sign out button: when signed in, on the enter address page, the pages after it and the commitment certificate page
  */
-export function buildNavigation(request) {
+export function showsSignOut(request) {
   const isAuthenticated = request?.auth?.credentials?.isAuthenticated || false
 
-  const showsSignOut =
-    signOutPaths.has(request?.path) ||
-    signOutRoutePaths.has(request?.route?.path)
-
-  return isAuthenticated && showsSignOut
-    ? [{ text: 'Sign out', href: AUTH_SIGN_OUT_PATH }]
-    : []
+  return (
+    isAuthenticated &&
+    (signOutPaths.has(request?.path) ||
+      signOutRoutePaths.has(request?.route?.path))
+  )
 }

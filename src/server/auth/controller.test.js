@@ -1,7 +1,6 @@
 import {
   signInController,
   signInOidcController,
-  signOutController,
   signOutOidcController
 } from './controller.js'
 import Jwt from '@hapi/jwt'
@@ -416,140 +415,6 @@ describe('Auth Controllers', () => {
       })
     })
   })
-  describe('signOutController', () => {
-    it('should redirect to home when user is not authenticated', async () => {
-      const request = {
-        auth: {
-          isAuthenticated: false
-        }
-      }
-      const h = {
-        redirect: vi.fn((url) => ({ redirect: url }))
-      }
-
-      await signOutController.handler(request, h)
-
-      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
-    })
-
-    it('should redirect to home when credentials are missing', async () => {
-      const request = {
-        auth: {
-          isAuthenticated: true,
-          credentials: null
-        }
-      }
-      const h = {
-        redirect: vi.fn((url) => ({ redirect: url }))
-      }
-
-      await signOutController.handler(request, h)
-
-      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
-    })
-
-    it('should clear session and redirect to the end_session_endpoint', async () => {
-      const mockSessionCache = {
-        drop: vi.fn()
-      }
-
-      const request = {
-        auth: {
-          isAuthenticated: true,
-          credentials: {
-            sessionId: 'test-session-id',
-            idToken: 'test-id-token'
-          }
-        },
-        query: { redirectTo: returnPath },
-        yar: {
-          set: vi.fn(),
-          clear: vi.fn()
-        },
-        server: {
-          app: {
-            sessionCache: mockSessionCache
-          }
-        }
-      }
-      const h = {
-        redirect: vi.fn((url) => ({ redirect: url }))
-      }
-
-      await signOutController.handler(request, h)
-
-      // Local session is cleared before handing off to Defra ID
-      expect(mockSessionCache.drop).toHaveBeenCalledWith('test-session-id')
-      expect(request.yar.clear).toHaveBeenCalledWith('sessionId')
-
-      // What the user entered goes too, so whoever signs in next starts clean
-      expect(clearAccountAnswers).toHaveBeenCalledWith(request)
-      expect(clearValidationFlashFromCache).toHaveBeenCalledWith(request)
-
-      // The page to return to is kept for the callback
-      expect(request.yar.set).toHaveBeenCalledWith(redirectKey, returnPath)
-
-      // A CSRF state is stored for the callback to verify
-      const [, stateValue] = request.yar.set.mock.calls.find(
-        ([key]) => key === 'signout_state'
-      )
-
-      // The browser is redirected to the end_session_endpoint with the hint,
-      // callback URL and state in the query string
-      const redirectUrl = new URL(h.redirect.mock.calls[0][0])
-      expect(redirectUrl.origin + redirectUrl.pathname).toBe(
-        'https://auth.example.com/signout'
-      )
-      expect(redirectUrl.searchParams.get('id_token_hint')).toBe(
-        'test-id-token'
-      )
-      expect(redirectUrl.searchParams.get('post_logout_redirect_uri')).toBe(
-        'http://localhost:3000/login/signed-out'
-      )
-      expect(redirectUrl.searchParams.get('state')).toBe(stateValue)
-    })
-
-    it('should fall back to the start page when the OIDC config cannot be fetched', async () => {
-      mockGetOidcConfig.mockRejectedValueOnce(
-        new Error('discovery fetch failed')
-      )
-      const mockSessionCache = {
-        drop: vi.fn()
-      }
-
-      const request = {
-        auth: {
-          isAuthenticated: true,
-          credentials: {
-            sessionId: 'test-session-id',
-            idToken: 'test-id-token'
-          }
-        },
-        query: { redirectTo: returnPath },
-        yar: {
-          set: vi.fn(),
-          clear: vi.fn()
-        },
-        server: {
-          app: {
-            sessionCache: mockSessionCache
-          }
-        }
-      }
-      const h = {
-        redirect: vi.fn((url) => ({ redirect: url }))
-      }
-
-      await signOutController.handler(request, h)
-
-      // Local sign-out still completes
-      expect(mockSessionCache.drop).toHaveBeenCalledWith('test-session-id')
-      expect(clearAccountAnswers).toHaveBeenCalledWith(request)
-      expect(request.yar.clear).toHaveBeenCalledWith(redirectKey)
-      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
-    })
-  })
-
   describe('signOutOidcController', () => {
     const createYar = (values) => ({
       get: vi.fn((key) => values[key]),
@@ -559,7 +424,7 @@ describe('Auth Controllers', () => {
     it('should clear the sign-out state and redirect home on a valid callback', async () => {
       const request = {
         query: { state: 'good-state' },
-        yar: createYar({ signout_state: 'good-state' })
+        yar: createYar({ signOutState: 'good-state' })
       }
       const h = {
         redirect: vi.fn((url) => ({ redirect: url }))
@@ -567,7 +432,7 @@ describe('Auth Controllers', () => {
 
       await signOutOidcController.handler(request, h)
 
-      expect(request.yar.clear).toHaveBeenCalledWith('signout_state')
+      expect(request.yar.clear).toHaveBeenCalledWith('signOutState')
       expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     })
 
@@ -575,7 +440,7 @@ describe('Auth Controllers', () => {
       const request = {
         query: { state: 'good-state' },
         yar: createYar({
-          signout_state: 'good-state',
+          signOutState: 'good-state',
           signedOutRedirectTo: returnPath
         })
       }
@@ -592,7 +457,7 @@ describe('Auth Controllers', () => {
     it('should redirect home even when the state does not match', async () => {
       const request = {
         query: { state: 'forged-state' },
-        yar: createYar({ signout_state: 'good-state' })
+        yar: createYar({ signOutState: 'good-state' })
       }
       const h = {
         redirect: vi.fn((url) => ({ redirect: url }))

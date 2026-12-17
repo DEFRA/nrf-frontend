@@ -194,6 +194,7 @@ describe('defra-identity plugin', () => {
           token: 't',
           refreshToken: 'r',
           idToken: 'id',
+          signOutState: expect.any(String),
           role: 'user',
           scope: []
         })

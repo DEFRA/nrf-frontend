@@ -2,7 +2,7 @@ import path from 'node:path'
 import { readFileSync, statSync } from 'node:fs'
 
 import { config } from '../../config.js'
-import { buildNavigation } from './build-navigation.js'
+import { showsSignOut } from './shows-sign-out.js'
 import { gitHash } from '../../../server/common/helpers/git-hash.js'
 import { createLogger } from '../../../server/common/helpers/logging/logger.js'
 import {
@@ -11,6 +11,8 @@ import {
 } from '../../../server/cookies/helpers/cookie-service.js'
 import { ANALYTICS_INTERNAL_ROUTE } from '../../../server/cookies/helpers/constants.js'
 import { routePath as startPagePath } from '../../../server/manage/start-page/routes.js'
+import { AUTH_SIGN_OUT_PATH } from '../../../server/auth/auth-urls.js'
+import { getSignOutFormFields } from '../../../server/auth/sign-out-form.js'
 
 const MANAGE_SERVICE_NAME = 'Manage the nature restoration levy'
 const QUOTE_SERVICE_NAME = 'Get a quote for the nature restoration levy'
@@ -106,7 +108,9 @@ export function context(request) {
       feedbackUrl: getPhaseBannerFeedbackUrl(request)
     },
     breadcrumbs: [],
-    navigation: buildNavigation(request),
+    showsSignOut: showsSignOut(request),
+    signOutPath: AUTH_SIGN_OUT_PATH,
+    signOutFormFields: user ? getSignOutFormFields(user) : [],
     isAuthenticated,
     user,
     analyticsEnabled:

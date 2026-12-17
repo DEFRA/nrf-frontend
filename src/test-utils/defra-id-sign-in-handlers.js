@@ -6,6 +6,9 @@ import { mockUser } from './fixtures/mock-user.js'
 
 const SIGNING_SECRET = 'test-signing-secret-not-for-production'
 
+// The end session endpoint the mocked discovery document advertises
+export const defraIdEndSessionEndpoint = `${config.get('defraId.baseUrl')}/logout`
+
 /**
  * MSW handlers that let a test server complete a Defra ID sign-in: the OIDC
  * well-known document and the token endpoint. Signing out only redirects to
@@ -28,7 +31,7 @@ export function defraIdSignInHandlers({ getClaims = () => mockUser } = {}) {
         issuer: defraIdBaseUrl,
         authorization_endpoint: `${defraIdBaseUrl}/authorize`,
         token_endpoint: tokenUrl,
-        end_session_endpoint: `${defraIdBaseUrl}/logout`
+        end_session_endpoint: defraIdEndSessionEndpoint
       })
     ),
     http.post(tokenUrl, () => {

@@ -1,10 +1,10 @@
-import { buildNavigation } from './build-navigation.js'
+import { showsSignOut } from './shows-sign-out.js'
 
 const signedOutRequest = { path: '/request-to-use/enter-address' }
 
-describe('#buildNavigation', () => {
-  it('Should provide no navigation items when signed out', () => {
-    expect(buildNavigation(signedOutRequest)).toEqual([])
+describe('#showsSignOut', () => {
+  it('Should show no sign out button when signed out', () => {
+    expect(showsSignOut(signedOutRequest)).toBe(false)
   })
 
   it.each([
@@ -13,12 +13,10 @@ describe('#buildNavigation', () => {
     '/request-to-use/read-this',
     '/request-to-use/check-your-answers',
     '/request-to-use/confirmation'
-  ])('Should provide a sign out link on %s when signed in', (path) => {
+  ])('Should show a sign out button on %s when signed in', (path) => {
     const request = { path, auth: { credentials: { isAuthenticated: true } } }
 
-    expect(buildNavigation(request)).toEqual([
-      { text: 'Sign out', href: '/auth/sign-out' }
-    ])
+    expect(showsSignOut(request)).toBe(true)
   })
 
   it.each([
@@ -26,30 +24,28 @@ describe('#buildNavigation', () => {
     '/request-to-use/have-nrl-reference',
     '/request-to-use/enter-email',
     '/quote/planning-type'
-  ])('Should provide no sign out link on %s when signed in', (path) => {
+  ])('Should show no sign out button on %s when signed in', (path) => {
     const request = { path, auth: { credentials: { isAuthenticated: true } } }
 
-    expect(buildNavigation(request)).toEqual([])
+    expect(showsSignOut(request)).toBe(false)
   })
 
-  it('Should provide a sign out link on the commitment certificate page when signed in', () => {
+  it('Should show a sign out button on the commitment certificate page when signed in', () => {
     const request = {
       path: '/request-to-use/commitment-certificate/NRL-123456',
       route: { path: '/request-to-use/commitment-certificate/{reference}' },
       auth: { credentials: { isAuthenticated: true } }
     }
 
-    expect(buildNavigation(request)).toEqual([
-      { text: 'Sign out', href: '/auth/sign-out' }
-    ])
+    expect(showsSignOut(request)).toBe(true)
   })
 
-  it('Should provide no sign out link on the commitment certificate page when signed out', () => {
+  it('Should show no sign out button on the commitment certificate page when signed out', () => {
     const request = {
       path: '/request-to-use/commitment-certificate/NRL-123456',
       route: { path: '/request-to-use/commitment-certificate/{reference}' }
     }
 
-    expect(buildNavigation(request)).toEqual([])
+    expect(showsSignOut(request)).toBe(false)
   })
 })
