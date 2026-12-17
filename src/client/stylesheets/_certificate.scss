@@ -91,4 +91,22 @@
   .app-certificate .app-certificate__map {
     break-inside: avoid;
   }
+
+  // The map library has no option to drop its zoom buttons for print only
+  .app-certificate
+    .app-certificate__map
+    :is(.im-c-button-wrapper--zoom-in, .im-c-button-wrapper--zoom-out) {
+    display: none;
+  }
+
+  // Browsers leave out background colours when printing, and the scale bar's
+  // bar is a background colour, so print-color-adjust keeps it
+  .app-certificate .app-certificate__map .im-c-scale-bar {
+    color: govuk-colour('black');
+
+    &::after {
+      background-color: govuk-colour('black');
+      print-color-adjust: exact;
+    }
+  }
 }
