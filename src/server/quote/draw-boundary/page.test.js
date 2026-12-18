@@ -1,13 +1,24 @@
+import { http, HttpResponse } from 'msw'
 import { getByRole } from '@testing-library/dom'
-import { routePath, savePath } from './routes.js'
+import { config } from '../../../config/config.js'
+import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
-import { submitForm } from '../../../test-utils/submit-form.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
+import { saveDrawnBoundary } from '../../../test-utils/save-drawn-boundary.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
+import { submitForm } from '../../../test-utils/submit-form.js'
+import { drawnPolygon } from '../../../test-utils/fixtures/boundary-map-geojson.js'
 import {
+  boundaryGeojson,
   boundaryGeojsonWithEdp,
+  boundaryGeojsonWithExcludedArea,
+  edpId,
+  redrawnBoundaryGeojsonWithEdp,
   unitSquareMapBounds
 } from '../../../test-utils/fixtures/boundary-geojson.js'
+
+const mswServer = setupMswServer()
 
 describe('Draw boundary page', () => {
   const getServer = setupTestServer()
@@ -80,10 +91,11 @@ describe('Draw boundary page', () => {
 
   it('populates map element dataset attributes from cached boundaryGeojson session data', async () => {
     let cookie = await withValidQuoteSession(getServer())
-    ;({ cookie } = await submitForm({
-      requestUrl: savePath,
+    ;({ cookie } = await saveDrawnBoundary({
       server: getServer(),
-      formData: { boundaryGeojson: boundaryGeojsonWithEdp },
+      mswServer,
+      drawBoundaryPath: routePath,
+      boundaryGeojson: boundaryGeojsonWithEdp,
       cookie
     }))
 
@@ -126,4 +138,206 @@ describe('Draw boundary page', () => {
       '/quote/draw-boundary/save?change=true'
     )
   })
+
+  /**
+   * @param {string} cookie
+   * @returns {Promise<string | null>} the boundary the draw page starts from, as its map attribute holds it
+   */
+  const savedBoundaryAttribute = async (cookie) => {
+    const document = await loadPage({
+      requestUrl: routePath,
+      server: getServer(),
+      cookie
+    })
+    return document
+      .getElementById('draw-boundary-map')
+      .getAttribute('data-existing-boundary-geojson')
+  }
+
+  it.each([
+    ['intersects an EDP', boundaryGeojsonWithEdp, '', '/quote/email'],
+    [
+      'intersects an EDP, in change mode',
+      boundaryGeojsonWithEdp,
+      '?change=true',
+      '/quote/check-your-answers'
+    ],
+    [
+      'is in an excluded area',
+      boundaryGeojsonWithExcludedArea,
+      '',
+      '/quote/excluded-area'
+    ],
+    [
+      'is in an excluded area, in change mode',
+      boundaryGeojsonWithExcludedArea,
+      '?change=true',
+      '/quote/excluded-area?change=true'
+    ],
+    ['is outside every EDP', boundaryGeojson, '', '/quote/not-in-edp'],
+    [
+      'is outside every EDP, in change mode',
+      boundaryGeojson,
+      '?change=true',
+      '/quote/not-in-edp?change=true'
+    ]
+  ])(
+    'saves the checked boundary and redirects when it %s',
+    async (_description, checkedBoundary, query, location) => {
+      const { response, cookie } = await saveDrawnBoundary({
+        server: getServer(),
+        mswServer,
+        drawBoundaryPath: routePath,
+        boundaryGeojson: checkedBoundary,
+        cookie: await withValidQuoteSession(getServer()),
+        query
+      })
+
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(location)
+      expect(await savedBoundaryAttribute(cookie)).toBe(
+        JSON.stringify(checkedBoundary.boundaryGeometryWgs84)
+      )
+    }
+  )
+
+  it('saves the checked boundary, not a boundary posted by the browser', async () => {
+    const { response, cookie } = await saveDrawnBoundary({
+      server: getServer(),
+      mswServer,
+      drawBoundaryPath: routePath,
+      boundaryGeojson: boundaryGeojsonWithEdp,
+      cookie: await withValidQuoteSession(getServer()),
+      formData: { boundaryGeojson: redrawnBoundaryGeojsonWithEdp }
+    })
+
+    expect(response.headers.location).toBe('/quote/email')
+    expect(await savedBoundaryAttribute(cookie)).toBe(
+      JSON.stringify(boundaryGeojsonWithEdp.boundaryGeometryWgs84)
+    )
+  })
+
+  it('returns to the draw page when no boundary has been checked', async () => {
+    const cookie = await withValidQuoteSession(getServer())
+
+    const { response } = await submitForm({
+      requestUrl: '/quote/draw-boundary/save?change=true',
+      server: getServer(),
+      formData: { boundaryGeojson: boundaryGeojsonWithEdp },
+      cookie
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/draw-boundary?change=true')
+    expect(await savedBoundaryAttribute(cookie)).toBe('null')
+  })
+
+  it('saves a checked boundary only once', async () => {
+    const saved = await saveDrawnBoundary({
+      server: getServer(),
+      mswServer,
+      drawBoundaryPath: routePath,
+      boundaryGeojson: boundaryGeojsonWithEdp,
+      cookie: await withValidQuoteSession(getServer())
+    })
+
+    const { response } = await submitForm({
+      requestUrl: '/quote/draw-boundary/save',
+      server: getServer(),
+      formData: {},
+      cookie: saved.cookie
+    })
+
+    expect(response.headers.location).toBe('/quote/draw-boundary')
+  })
+
+  it('returns to the draw page when the latest check failed', async () => {
+    const saved = await saveDrawnBoundary({
+      server: getServer(),
+      mswServer,
+      drawBoundaryPath: routePath,
+      boundaryGeojson: boundaryGeojsonWithEdp,
+      cookie: await withValidQuoteSession(getServer())
+    })
+    mswServer.use(
+      http.post(`${config.get('backend').apiUrl}/boundary/check`, () =>
+        HttpResponse.json(
+          { error: 'self_intersecting_geometry' },
+          { status: 400 }
+        )
+      )
+    )
+    const checked = await submitForm({
+      requestUrl: '/quote/draw-boundary/check',
+      server: getServer(),
+      formData: { geometry: drawnPolygon },
+      cookie: saved.cookie
+    })
+
+    const { response } = await submitForm({
+      requestUrl: '/quote/draw-boundary/save',
+      server: getServer(),
+      formData: {},
+      cookie: checked.cookie
+    })
+
+    expect(checked.response.statusCode).toBe(400)
+    expect(response.headers.location).toBe('/quote/draw-boundary')
+    expect(await savedBoundaryAttribute(saved.cookie)).toBe(
+      JSON.stringify(boundaryGeojsonWithEdp.boundaryGeometryWgs84)
+    )
+  })
+
+  it('accepts a checked EDP with a label and no overlap figures', async () => {
+    const { response } = await saveDrawnBoundary({
+      server: getServer(),
+      mswServer,
+      drawBoundaryPath: routePath,
+      boundaryGeojson: {
+        ...boundaryGeojson,
+        intersectingEdps: [{ label: 'EDP 1', edpId }]
+      },
+      cookie: await withValidQuoteSession(getServer())
+    })
+
+    expect(response.headers.location).toBe('/quote/email')
+  })
+
+  it.each([
+    ['an EDP with no label', { intersectingEdps: [{ edpId }] }],
+    [
+      'an EDP with a non-string label',
+      { intersectingEdps: [{ label: 42, edpId }] }
+    ],
+    [
+      'an EDP with a null label',
+      { intersectingEdps: [{ label: null, edpId }] }
+    ],
+    ['an EDP with no EDP id', { intersectingEdps: [{ label: 'EDP 1' }] }],
+    [
+      'an EDP with a non-numeric overlap figure',
+      { intersectingEdps: [{ label: 'EDP 1', edpId, overlap_area_ha: 'a' }] }
+    ],
+    ['no intersectingEdps', { intersectingEdps: undefined }],
+    ['no intersectingExcludedAreas', { intersectingExcludedAreas: undefined }],
+    ['no boundaryGeometryWgs84', { boundaryGeometryWgs84: undefined }],
+    ['no boundaryMetadata', { boundaryMetadata: undefined }],
+    ['no boundaryGeometryOriginal', { boundaryGeometryOriginal: undefined }]
+  ])(
+    'does not save a checked boundary with %s',
+    async (_description, override) => {
+      const cookie = await withValidQuoteSession(getServer())
+
+      const saved = await saveDrawnBoundary({
+        server: getServer(),
+        mswServer,
+        drawBoundaryPath: routePath,
+        boundaryGeojson: { ...boundaryGeojson, ...override },
+        cookie
+      })
+
+      expect(saved.response.headers.location).toBe('/quote/draw-boundary')
+      expect(await savedBoundaryAttribute(saved.cookie)).toBe('null')
+    }
+  )
 })

@@ -1,7 +1,5 @@
 import joi from 'joi'
 
-import { boundaryGeojsonSchema } from '@defra/nrf-library'
-
 import { quoteController } from '../controller-get.js'
 import getViewModel from './get-view-model.js'
 import { checkBoundaryHandler, saveBoundaryHandler } from './controller.js'
@@ -66,9 +64,11 @@ export const createDrawBoundaryApiRoutes = ({
         crumb: { restful: true }
       },
       validate: {
-        payload: joi.object({
-          boundaryGeojson: boundaryGeojsonSchema
-        })
+        // The browser only confirms the save: the boundary saved is the
+        // checked one held in session. Anything posted is ignored, so a
+        // page still running the previous script, which posted the
+        // boundary, saves the checked boundary too.
+        payload: joi.object().unknown(true).allow(null)
       }
     },
     handler: saveHandler

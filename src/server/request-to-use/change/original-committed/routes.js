@@ -4,6 +4,7 @@ import getViewModel from './get-view-model.js'
 import formValidation from '../../original-committed/form-validation.js'
 import getNextPage from '../../original-committed/get-next-page.js'
 import { saveOriginalCommitted } from '../../original-committed/save-to-session.js'
+import { clearLevyWhenAmendmentChanges } from '../../helpers/clear-levy-when-amendment-changes/index.js'
 import resolveRedirect from './resolve-redirect.js'
 import { routePath } from './route-path.js'
 
@@ -12,7 +13,7 @@ export { routePath }
 const postController = createPostController({
   formValidation,
   getNextPage,
-  saveToSession: saveOriginalCommitted,
+  saveToSession: clearLevyWhenAmendmentChanges(saveOriginalCommitted),
   resolveRedirect
 })
 

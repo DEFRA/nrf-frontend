@@ -2,7 +2,7 @@ import { startAlreadyCommittedSession } from './index.js'
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
 import { committedSavedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
 import { staleJourneySession } from '../../../../test-utils/fixtures/session.js'
-import { quoteUploadSession } from '../../../../test-utils/fixtures/upload-session.js'
+import { quoteBoundarySession } from '../../../../test-utils/fixtures/boundary-session.js'
 
 describe('startAlreadyCommittedSession', () => {
   const start = () => {
@@ -32,7 +32,7 @@ describe('startAlreadyCommittedSession', () => {
     for (const key of [
       'quote',
       'requestToUse',
-      ...Object.keys(quoteUploadSession)
+      ...Object.keys(quoteBoundarySession)
     ]) {
       expect(request.yar.get(key)).toBeNull()
     }

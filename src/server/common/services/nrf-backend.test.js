@@ -1,11 +1,19 @@
 import { describe, it, expect, vi } from 'vitest'
 import Wreck from '@hapi/wreck'
 import Boom from '@hapi/boom'
-import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
+import {
+  CAPACITY_OUTCOMES,
+  INTERNAL_STAFF_ACCESS_TYPES
+} from '@defra/nrf-library'
 import { staffEmail } from '../../../test-utils/fixtures/internal-staff-access.js'
 import { config } from '../../../config/config.js'
-import { boundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
+import { statusCodes } from '../constants/status-codes.js'
+import {
+  boundaryGeojsonWithEdp,
+  edpId
+} from '../../../test-utils/fixtures/boundary-geojson.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
+import { originalNrlReference } from '../../../test-utils/fixtures/quote.js'
 import {
   getRequestFromBackend,
   getQuoteFromBackend,
@@ -13,7 +21,8 @@ import {
   patchRequestToBackend,
   createCommitmentCertificateInBackend,
   compareQuoteBoundariesInBackend,
-  hasInternalStaffAccessInBackend
+  hasInternalStaffAccessInBackend,
+  checkCapacityInBackend
 } from './nrf-backend.js'
 
 const backendUrl = config.get('backend').apiUrl
@@ -217,6 +226,41 @@ describe('nrf-backend service', () => {
         'POST request to backend failed'
       )
     })
+  })
+
+  describe('checkCapacityInBackend', () => {
+    const capacityCheck = { housingUnits: 10, originalNrlReference, edpId }
+
+    it('should post the units, original NRL reference and EDP and return the outcome', async () => {
+      vi.mocked(Wreck.post).mockResolvedValue({
+        payload: { outcome: CAPACITY_OUTCOMES.notEnoughCapacity }
+      })
+
+      const outcome = await checkCapacityInBackend(capacityCheck)
+
+      expect(Wreck.post).toHaveBeenCalledWith(`${backendUrl}/capacity/check`, {
+        payload: capacityCheck,
+        json: true,
+        headers: {}
+      })
+      expect(outcome).toBe(CAPACITY_OUTCOMES.notEnoughCapacity)
+    })
+
+    it.each([
+      ['an unknown outcome', { outcome: 'maybe' }],
+      ['no outcome', {}]
+    ])(
+      'should throw a bad gateway when the backend returns %s',
+      async (_, payload) => {
+        vi.mocked(Wreck.post).mockResolvedValue({ payload })
+
+        await expect(
+          checkCapacityInBackend(capacityCheck)
+        ).rejects.toMatchObject({
+          output: { statusCode: statusCodes.badGateway }
+        })
+      }
+    )
   })
 
   describe('hasInternalStaffAccessInBackend', () => {

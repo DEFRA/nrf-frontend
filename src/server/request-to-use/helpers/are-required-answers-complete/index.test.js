@@ -95,6 +95,13 @@ describe('areRequiredAnswersComplete', () => {
       address: complete.address
     },
     {
+      scenario:
+        'the boundary did not match the boundary of the original NRL reference',
+      requestToUse:
+        incompleteCheckYourAnswersSessions.committedWithUnmatchedOriginalBoundary,
+      address: complete.address
+    },
+    {
       scenario: 'the NRL reference is malformed',
       requestToUse: { ...complete, nrlReference: malformedReference },
       address: complete.address

@@ -63,7 +63,7 @@ async function submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }) {
   try {
     ;({ response } = await postJson(
       saveAndContinueUrl,
-      { boundaryGeojson: state.latestPayload },
+      {},
       { csrfToken, parseJson: false }
     ))
   } catch {
