@@ -38,6 +38,13 @@
  * @property {string} [originalCommitted]
  * @property {{ intendedUserType?: string, checkEmail?: 'continue' | 'different-email', continuedWithEmail?: string, actualUserType?: 'individual' | 'employee' | 'agent', organisation?: { organisationName?: string, organisationId?: string }, relationshipId?: string }} [signin]
  * @property {EnterAddressAnswers} [address]
+ * @property {ReassessImpactFlag} [reassessImpact] set once the housing units or boundary change
+ */
+
+/**
+ * Records that the housing units or the boundary changed in request to use.
+ * @typedef {object} ReassessImpactFlag
+ * @property {boolean} boundaryChanged whether the boundary, not only the units, changed
  */
 
 /**

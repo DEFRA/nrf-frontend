@@ -103,6 +103,15 @@ const signin = joi.object({
   relationshipId
 })
 
+// Set once the user saves a different number of housing units or a new
+// boundary, so the commitment certificate request asks for the impact to be
+// assessed again. It stays set if the answer is changed back: the impact
+// assessed for the saved quote may already have been replaced by then.
+// boundaryChanged says whether the boundary, not only the units, changed.
+const reassessImpact = joi
+  .object({ boundaryChanged: joi.boolean().required() })
+  .optional()
+
 const address = joi.object({
   fullName,
   addressLine1,
@@ -123,7 +132,8 @@ export const requestToUseSession = createSessionNamespace({
     variation,
     originalCommitted,
     signin,
-    address
+    address,
+    reassessImpact
   })
 })
 
@@ -234,6 +244,24 @@ export const getAddressForCurrentAccount = (request) =>
  */
 export const clearLevy = (request) => {
   requestToUseSession.save(request, { levy: undefined, acceptLevy: undefined })
+}
+
+/**
+ * Records that an answer the impact depends on has changed, so the commitment
+ * certificate request asks for the impact to be assessed again. A boundary
+ * change is never forgotten by a later units change.
+ * @param {object} params
+ * @param {import('@hapi/hapi').Request} params.request
+ * @param {boolean} params.boundaryChanged whether it was the boundary that changed
+ * @returns {void}
+ */
+export const flagImpactReassessment = ({ request, boundaryChanged }) => {
+  const previous = requestToUseSession.get(request)?.reassessImpact
+  requestToUseSession.save(request, {
+    reassessImpact: {
+      boundaryChanged: Boolean(previous?.boundaryChanged) || boundaryChanged
+    }
+  })
 }
 
 /**

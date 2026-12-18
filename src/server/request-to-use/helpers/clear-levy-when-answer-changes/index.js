@@ -1,13 +1,17 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getQuoteDataFromCache } from '../../../quote/helpers/quote-session-cache/index.js'
-import { clearLevy } from '../request-to-use-session/index.js'
+import {
+  clearLevy,
+  flagImpactReassessment
+} from '../request-to-use-session/index.js'
 
 /**
  * Wraps a change page's save (a `saveToSession` or a route handler) so the
  * levy is cleared when the save changes the given quote answer. The levy was
  * priced for the previous answer, so without this a user could skip the
- * review page and submit it. The save must be synchronous, because the answer
- * is compared as soon as it returns.
+ * review page and submit it. The change is also recorded, so the commitment
+ * certificate request asks for the impact to be assessed again. The save must
+ * be synchronous, because the answer is compared as soon as it returns.
  * @template {any[]} Args
  * @template Result
  * @param {object} params
@@ -23,6 +27,10 @@ export const clearLevyWhenAnswerChanges = ({ answer, save }) =>
       !isDeepStrictEqual(getQuoteDataFromCache(request)?.[answer], previous)
     ) {
       clearLevy(request)
+      flagImpactReassessment({
+        request,
+        boundaryChanged: answer === 'boundaryGeojson'
+      })
     }
     return result
   }
