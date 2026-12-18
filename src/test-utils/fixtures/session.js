@@ -1,7 +1,7 @@
 import { fullQuote, originalNrlReference } from './quote.js'
 import { boundaryGeojson } from './boundary-geojson.js'
 import { recalculatedLevy } from './levy.js'
-import { quoteUploadSession } from './upload-session.js'
+import { quoteBoundarySession } from './boundary-session.js'
 
 export const requestToUseJourneySession = {
   manage: { whatWouldYouLikeToDo: 'request-to-use' },
@@ -19,7 +19,7 @@ export const staleJourneySession = {
   quote: { planningType: 'other', housingUnits: 7 },
   retrieveQuote: { hasNrlReference: 'yes', nrlReference: originalNrlReference },
   requestToUse: { nrlReference: originalNrlReference },
-  ...quoteUploadSession
+  ...quoteBoundarySession
 }
 
 export const reviewQuoteSession = {

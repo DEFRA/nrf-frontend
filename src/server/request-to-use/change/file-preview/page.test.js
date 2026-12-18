@@ -8,6 +8,7 @@ import {
 import { getResponse } from '../../../../test-utils/get-response.js'
 import { loadPage } from '../../../../test-utils/load-page.js'
 import { submitForm } from '../../../../test-utils/submit-form.js'
+import { saveDrawnBoundary } from '../../../../test-utils/save-drawn-boundary.js'
 import { withCompleteQuoteSession } from '../../../../test-utils/with-complete-quote-session.js'
 import {
   boundaryGeojson,
@@ -113,10 +114,11 @@ describe('Change file preview page', () => {
     const cookie = await withCompleteQuoteSession(seededServer)
     // Replace the complete session's EDP boundary with an excluded one, as an
     // upload whose boundary check found an exclusion zone would have cached.
-    await submitForm({
-      requestUrl: '/request-to-use/change/draw-boundary/save',
+    await saveDrawnBoundary({
       server: seededServer,
-      formData: { boundaryGeojson: boundaryGeojsonWithExcludedArea },
+      mswServer,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
+      boundaryGeojson: boundaryGeojsonWithExcludedArea,
       cookie
     })
 
@@ -137,10 +139,11 @@ describe('Change file preview page', () => {
     const cookie = await withCompleteQuoteSession(seededServer)
     // Replace the complete session's EDP boundary with one outside every EDP,
     // as an upload whose boundary check found no EDP would have cached.
-    await submitForm({
-      requestUrl: '/request-to-use/change/draw-boundary/save',
+    await saveDrawnBoundary({
       server: seededServer,
-      formData: { boundaryGeojson },
+      mswServer,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
+      boundaryGeojson,
       cookie
     })
 
@@ -158,10 +161,11 @@ describe('Change file preview page', () => {
     const seededServer = getSeededServer()
     const cookie = await withCompleteQuoteSession(seededServer)
     // Replace the complete session's EDP boundary with one outside every EDP.
-    await submitForm({
-      requestUrl: '/request-to-use/change/draw-boundary/save',
+    await saveDrawnBoundary({
       server: seededServer,
-      formData: { boundaryGeojson },
+      mswServer,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
+      boundaryGeojson,
       cookie
     })
 

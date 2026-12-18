@@ -35,7 +35,7 @@ export const savePath = '/request-to-use/change/draw-boundary/save'
  *     description: Validates geometry drawn on the map against the backend boundary check
  *     responses:
  *       200:
- *         description: Checked geojson
+ *         description: Checked geojson, also held in session for the save
  *       400:
  *         description: Validation failure with resolved error copy
  * /request-to-use/change/draw-boundary/save:
@@ -43,10 +43,10 @@ export const savePath = '/request-to-use/change/draw-boundary/save'
  *     tags:
  *       - RequestToUse
  *     summary: Save a drawn boundary
- *     description: Saves the drawn boundary to the quote session and redirects to the review and amend page, or to the eligibility outcome page
+ *     description: Saves the boundary from the last successful check, held in session, to the quote session and redirects to the review and amend page, or to the eligibility outcome page. Any request body is ignored.
  *     responses:
  *       303:
- *         description: Redirect to the review and amend page, or to the excluded area or no EDP page
+ *         description: Redirect to the review and amend page, or to the excluded area or no EDP page, or back to the draw page when no checked boundary is held
  */
 export default [
   {
@@ -63,6 +63,7 @@ export default [
     saveHandler: clearLevyWhenAnswerChanges({
       answer: 'boundaryGeojson',
       save: createSaveBoundaryHandler({
+        drawBoundaryPath: routePath,
         successPath: reviewQuoteDetailsPath,
         excludedAreaPath: changeExcludedAreaPath,
         notInEdpPath: changeNotInEdpPath

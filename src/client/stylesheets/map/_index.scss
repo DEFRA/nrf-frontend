@@ -1,6 +1,6 @@
 // import custom component styles
-@use "attributions";
-@use "boundary-info-panel";
-@use "layers-panel";
-@forward "draw-boundary";
-@forward "preview-map";
+@use 'attributions';
+@use 'boundary-info-panel';
+@use 'layers-panel';
+@forward 'draw-boundary';
+@forward 'preview-map';

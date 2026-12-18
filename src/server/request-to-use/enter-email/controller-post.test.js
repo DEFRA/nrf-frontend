@@ -8,7 +8,7 @@ import {
   fullQuote,
   committedQuote
 } from '../../../test-utils/fixtures/quote.js'
-import { quoteUploadSession } from '../../../test-utils/fixtures/upload-session.js'
+import { quoteBoundarySession } from '../../../test-utils/fixtures/boundary-session.js'
 
 const nrlReference = fullQuote.reference
 const matchingEmail = fullQuote.email.address
@@ -26,14 +26,14 @@ const seededSession = {
   quote: quoteAnswers,
   retrieveQuote: retrieveQuoteAnswers,
   requestToUse: requestToUseAnswers,
-  ...quoteUploadSession
+  ...quoteBoundarySession
 }
 
 const clearedKeys = [
   'quote',
   'retrieveQuote',
   'requestToUse',
-  ...Object.keys(quoteUploadSession)
+  ...Object.keys(quoteBoundarySession)
 ]
 
 const buildRequest = () => createSessionRequest({ session: seededSession })

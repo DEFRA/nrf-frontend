@@ -2,7 +2,7 @@ import { seedSessionFromQuote } from './index.js'
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
 import { savedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
 import { boundaryGeojson } from '../../../../test-utils/fixtures/boundary-geojson.js'
-import { quoteUploadSession } from '../../../../test-utils/fixtures/upload-session.js'
+import { quoteBoundarySession } from '../../../../test-utils/fixtures/boundary-session.js'
 import { staleJourneySession } from '../../../../test-utils/fixtures/session.js'
 
 describe('seedSessionFromQuote', () => {
@@ -55,7 +55,7 @@ describe('seedSessionFromQuote', () => {
   it('should clear everything else the user had', () => {
     const request = seed()
 
-    for (const key of ['retrieveQuote', ...Object.keys(quoteUploadSession)]) {
+    for (const key of ['retrieveQuote', ...Object.keys(quoteBoundarySession)]) {
       expect(request.yar.get(key), `${key} should be cleared`).toBeNull()
     }
   })
