@@ -1,4 +1,4 @@
-@use '../../../../node_modules/govuk-frontend/dist/govuk/index' as *;
+@use "../../../../node_modules/govuk-frontend/dist/govuk/index" as *;
 
 .app-boundary-info-panel {
   display: flex;
@@ -14,14 +14,14 @@
 .app-boundary-info-panel [data-boundary-info-error][hidden],
 .app-boundary-info-panel [data-boundary-info-results][hidden],
 .app-boundary-info-panel [data-boundary-info-edps][hidden],
-.app-boundary-info-panel [data-boundary-action='edit'][hidden],
-.app-boundary-info-panel [data-boundary-action='save'][hidden] {
+.app-boundary-info-panel [data-boundary-action="edit"][hidden],
+.app-boundary-info-panel [data-boundary-action="save"][hidden] {
   display: none;
 }
 
 .app-boundary-info-panel__error {
   margin: 0;
-  color: govuk-colour('black');
+  color: govuk-colour("black");
   font-weight: 700;
 }
 
@@ -34,7 +34,7 @@
   justify-content: space-between;
   gap: govuk-spacing(2);
   padding: govuk-spacing(2) 0;
-  border-bottom: 1px solid govuk-colour('black', $variant: 'tint-80');
+  border-bottom: 1px solid govuk-colour("black", $variant: "tint-80");
 }
 
 .app-boundary-info-panel__stats-row:first-child {
@@ -83,7 +83,7 @@
 .app-boundary-info-panel__edp-swatch {
   width: govuk-spacing(4);
   height: govuk-spacing(4);
-  border: 1px solid govuk-colour('black');
+  border: 1px solid govuk-colour("black");
 }
 
 .app-boundary-info-panel__edp-text {
@@ -96,7 +96,7 @@
 
 .app-boundary-info-panel__edp-description {
   margin: govuk-spacing(1) 0 0;
-  color: govuk-colour('black', $variant: 'tint-25');
+  color: govuk-colour("black", $variant: "tint-25");
 }
 
 .app-boundary-info-panel__actions {
