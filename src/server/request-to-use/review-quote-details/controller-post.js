@@ -6,14 +6,15 @@ import { getBoundaryDropoutPath } from '../../quote/helpers/boundary-dropout/ind
 import { getQuoteDataFromCache } from '../../quote/helpers/quote-session-cache/index.js'
 import { routePath as acceptLevyPath } from '../accept-levy/route-path.js'
 import { routePath as notEnoughCapacityPath } from '../not-enough-capacity/route-path.js'
-import { toAmendment } from '../helpers/build-request-to-use-answers/index.js'
+import { getCapacityOriginalReference } from '../helpers/build-request-to-use-answers/index.js'
 import { dropoutPageAliases } from '../helpers/change-answer/index.js'
 import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
 
 /**
  * Whether the EDP has capacity left for the quote's units. Until the
  * amendment questions are answered every unit is checked; for an amendment
- * of a committed original, only the units it adds.
+ * of a committed original whose boundary matched the current one, only the
+ * units it adds.
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request
  * @param {number} params.housingUnits
@@ -21,12 +22,11 @@ import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
  * @returns {Promise<boolean>}
  */
 const hasEnoughCapacity = async ({ request, housingUnits, edpId }) => {
-  const { originalNrlReference } = toAmendment(
-    requestToUseSession.get(request) ?? {}
-  )
   const outcome = await checkCapacityInBackend({
     housingUnits,
-    originalNrlReference,
+    originalNrlReference: getCapacityOriginalReference(
+      requestToUseSession.get(request) ?? {}
+    ),
     edpId
   })
   return outcome !== CAPACITY_OUTCOMES.notEnoughCapacity

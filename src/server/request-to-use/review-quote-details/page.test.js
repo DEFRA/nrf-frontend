@@ -23,6 +23,7 @@ import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-re
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import {
   mockCommitmentCertificate,
+  mockCompareBoundaries,
   mockReadQuote,
   mockRedeemToken
 } from '../../../test-utils/mock-get-quote.js'
@@ -388,6 +389,29 @@ describe('Review and amend the quote details page', () => {
         originalNrlReference,
         edpId
       }
+    ])
+  })
+
+  it('should check every unit when the original NRL reference did not match the boundary', async () => {
+    mockRecalculateLevy(mswServer)
+    mockCompareBoundaries(mswServer, { boundariesMatch: false })
+    seededAnswers = { variation: 'yes', originalCommitted: 'yes' }
+    const { cookie } = await submitForm({
+      requestUrl: '/request-to-use/change/original-reference',
+      server: getSeededServer(),
+      formData: { originalReference: originalNrlReference },
+      cookie: await withCompleteQuoteSession(getSeededServer())
+    })
+
+    await submitForm({
+      requestUrl: routePath,
+      server: getSeededServer(),
+      formData: {},
+      cookie
+    })
+
+    expect(capacityRequests).toEqual([
+      { housingUnits: reviewQuoteSession.quote.housingUnits, edpId }
     ])
   })
 

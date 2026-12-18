@@ -11,7 +11,7 @@ import { statusCodes } from '../constants/status-codes.js'
  * focus from the error summary.
  * @param {import('@hapi/hapi').Request} request - Hapi request
  * @param {import('@hapi/hapi').ResponseToolkit} h - response toolkit
- * @param {import('joi').ValidationError} err - validation error
+ * @param {import('joi').ValidationError | { details: import('joi').ValidationError['details'] }} err - a validation error, or just its details for an error a form's own validation cannot raise
  * @returns {import('@hapi/hapi').Lifecycle.ReturnValue} redirect takeover
  */
 export const redirectToFormWithValidationErrors = (request, h, err) => {

@@ -31,6 +31,7 @@
  * @typedef {object} RequestToUseSessionData
  * @property {string} [nrlReference]
  * @property {string} [originalNrlReference]
+ * @property {boolean} [originalBoundaryMatched] whether the current boundary matched the original reference's
  * @property {import('../services/nrf-impact-assessor.js').LevyCalculation} [levy]
  * @property {string} [acceptLevy]
  * @property {string} [variation]

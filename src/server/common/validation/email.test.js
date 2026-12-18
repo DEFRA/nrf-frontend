@@ -2,6 +2,7 @@ import joi from 'joi'
 import { maxEmailLength } from '@defra/nrf-library'
 import { emailField } from './email.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
+import { malformedEmail } from '../../../test-utils/fixtures/emails.js'
 
 const validate = (schema, value) =>
   joi.object({ email: schema }).validate({ email: value })
@@ -28,7 +29,7 @@ describe('emailField', () => {
   })
 
   it('rejects a malformed email with the format message', () => {
-    const { error } = validate(emailField(), 'not-an-email')
+    const { error } = validate(emailField(), malformedEmail)
     expect(error.message).toBe(emailErrorMessages.format)
   })
 

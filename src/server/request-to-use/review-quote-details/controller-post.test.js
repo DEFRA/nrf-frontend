@@ -147,6 +147,11 @@ describe('reviewQuoteDetailsPostController', () => {
         { housingUnits, originalNrlReference, edpId }
       ],
       [
+        'all the units when the boundary did not match the original NRL reference',
+        { ...committedAmendmentAnswers, originalBoundaryMatched: false },
+        { housingUnits, edpId }
+      ],
+      [
         'all the units when the request is not an amendment',
         { ...committedAmendmentAnswers, variation: 'no' },
         { housingUnits, edpId }

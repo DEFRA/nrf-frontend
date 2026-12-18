@@ -4,13 +4,14 @@ import {
   getOrdnanceSurveyMapUrl,
   ordnanceSurveyMapBaseUrl
 } from './ordnance-survey-url.js'
+import { routePath } from './route-path.js'
 
 const logger = createLogger()
 
 const defaultCacheControl = 'no-cache'
 const cacheControlHeader = 'cache-control'
 
-export const routePath = '/os-base-map'
+export { routePath }
 
 // Rewrites api.os.uk URLs in JSON responses to route through our proxy, stripping
 // query strings so the API key isn't leaked to the client.
