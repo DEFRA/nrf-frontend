@@ -67,9 +67,9 @@ describe('Commitment certificate page', () => {
     ;({ cookie } = await signIn())
   })
 
-  const load = async (quote, requestUrl = pagePath) => {
+  const load = async (quote) => {
     mockReadQuote(mswServer, quote)
-    return loadPage({ requestUrl, server: getServer(), cookie })
+    return loadPage({ requestUrl: pagePath, server: getServer(), cookie })
   }
 
   const get = (requestUrl = pagePath) =>
@@ -551,8 +551,38 @@ describe('Commitment certificate page', () => {
   })
 
   it('should show the certificate for a lowercase reference', async () => {
-    const document = await load(agent, pagePath.toLowerCase())
+    mockReadQuote(mswServer, agent)
+    const document = await loadPage({
+      requestUrl: pagePath.toLowerCase(),
+      server: getServer(),
+      cookie
+    })
 
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      pageHeading
+    )
+  })
+
+  it('should return a signed-out visitor to the lowercase link after signing in', async () => {
+    const lowercasePath = pagePath.toLowerCase()
+    mockReadQuote(mswServer, agent)
+    const challenge = await getResponse({
+      server: getServer(),
+      requestUrl: lowercasePath
+    })
+    expect(challenge.statusCode).toBe(302)
+    expect(challenge.headers.location).toBe('/auth/sign-in')
+
+    const { response, cookie: signedInCookie } = await signIn({
+      cookie: getYarCookie(challenge)
+    })
+    expect(response.headers.location).toBe(lowercasePath)
+
+    const document = await loadPage({
+      requestUrl: lowercasePath,
+      server: getServer(),
+      cookie: signedInCookie
+    })
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
       pageHeading
     )
