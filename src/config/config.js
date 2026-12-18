@@ -7,7 +7,7 @@ import convictFormatWithValidator from 'convict-format-with-validator'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const oneHourMs = 3600000
-const threeHoursMs = 3 * oneHourMs
+const threeHoursMs = 10800000
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
 const oneDaySeconds = 86400
