@@ -33,6 +33,8 @@ export const getMapTile = async (path, request) => {
 /**
  * The levy with every field of its calculation, as the impact assessor returns it.
  * @typedef {object} LevyCalculation
+ * @property {number} edpId the EDP priced
+ * @property {string} edpName the EDP's name when the levy was calculated
  * @property {string} calculationDate ISO 8601 date-time
  * @property {number} provisionalAmount
  * @property {number} inflationAdjustedAmount

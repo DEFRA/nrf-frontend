@@ -1,4 +1,9 @@
+import { boundaryGeojsonWithEdp } from './boundary-geojson.js'
+
+// The levy endpoint's response for the EDP of boundaryGeojsonWithEdp
 export const recalculatedLevy = {
+  edpId: boundaryGeojsonWithEdp.intersectingEdps[0].edpId,
+  edpName: boundaryGeojsonWithEdp.intersectingEdps[0].label,
   calculationDate: '2026-10-14T09:30:00Z',
   provisionalAmount: 26750,
   inflationAdjustedAmount: 27123.5,

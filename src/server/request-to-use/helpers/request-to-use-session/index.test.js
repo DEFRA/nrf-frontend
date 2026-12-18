@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   clearAccountAnswers,
   clearLevy,
+  flagImpactReassessment,
   getAddressForCurrentAccount,
   requestToUseSession,
   saveEnterAddress
@@ -333,4 +334,28 @@ describe('requestToUseSession', () => {
       }
     )
   })
+})
+
+describe('flagImpactReassessment', () => {
+  it.each([
+    ['no flag', undefined, false, false],
+    ['no flag', undefined, true, true],
+    ['a units change', { boundaryChanged: false }, false, false],
+    ['a units change', { boundaryChanged: false }, true, true],
+    ['a boundary change', { boundaryChanged: true }, false, true]
+  ])(
+    'after %s, flags boundaryChanged %s for a change where boundaryChanged is %s',
+    (_previous, reassessImpact, boundaryChanged, expected) => {
+      const request = createSessionRequest({
+        session: { requestToUse: { ...savedNrlReference, reassessImpact } }
+      })
+
+      flagImpactReassessment({ request, boundaryChanged })
+
+      expect(requestToUseSession.get(request)).toEqual({
+        ...savedNrlReference,
+        reassessImpact: { boundaryChanged: expected }
+      })
+    }
+  )
 })
