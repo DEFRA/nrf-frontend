@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 
 import { wireBoundaryInfoPanel } from './boundary-info.js'
 import { logger } from '../../../logger/index.js'
+import { boundaryGeojsonWithEdp } from '../../../../../test-utils/fixtures/boundary-geojson.js'
 import { setupMswServer } from '../../../../../test-utils/setup-msw-server.js'
 import { trackDocumentListeners } from '../../../../../test-utils/track-document-listeners.js'
 import {
@@ -461,12 +462,14 @@ describe('wireBoundaryInfoPanel', () => {
     expect(panelHidden('[data-boundary-action="save"]')).toBe(true)
   })
 
-  it('submits save and continue and follows a redirect', async () => {
+  it('confirms save and continue without posting the boundary, and follows a redirect', async () => {
+    const saveBodies = []
     mswServer.use(
-      http.post(CHECK_URL, () => HttpResponse.json({})),
-      http.post(SAVE_URL, () =>
-        HttpResponse.redirect('http://localhost:3000/quote/email', 303)
-      ),
+      http.post(CHECK_URL, () => HttpResponse.json(boundaryGeojsonWithEdp)),
+      http.post(SAVE_URL, async ({ request }) => {
+        saveBodies.push(await request.json())
+        return HttpResponse.redirect('http://localhost:3000/quote/email', 303)
+      }),
       http.get(
         'http://localhost:3000/quote/email',
         () => new HttpResponse(null)
@@ -490,6 +493,7 @@ describe('wireBoundaryInfoPanel', () => {
     expect(assignMock).toHaveBeenCalledWith(
       expect.stringContaining('/quote/email')
     )
+    expect(saveBodies).toEqual([{}])
   })
 
   it('stops tile loading before following a redirect', async () => {

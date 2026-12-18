@@ -5,7 +5,7 @@ import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seed
 import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
 import { getResponse } from '../../../../test-utils/get-response.js'
 import { loadPage } from '../../../../test-utils/load-page.js'
-import { submitForm } from '../../../../test-utils/submit-form.js'
+import { saveDrawnBoundary } from '../../../../test-utils/save-drawn-boundary.js'
 import { mergeCookies } from '../../../../test-utils/merge-cookies.js'
 import { withCompleteQuoteSession } from '../../../../test-utils/with-complete-quote-session.js'
 import {
@@ -25,7 +25,6 @@ const pageHeading =
 describe('Change excluded area page', () => {
   const getServer = setupTestServer()
   const getSeededServer = setupSeededRequestToUseServer()
-  const changeDrawBoundarySavePath = '/request-to-use/change/draw-boundary/save'
 
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
@@ -66,10 +65,11 @@ describe('Change excluded area page', () => {
     })
     const cookie = mergeCookies(null, headers['set-cookie'])
 
-    const { response, cookie: postCookie } = await submitForm({
-      requestUrl: changeDrawBoundarySavePath,
+    const { response, cookie: postCookie } = await saveDrawnBoundary({
       server: getServer(),
-      formData: { boundaryGeojson: boundaryGeojsonWithExcludedArea },
+      mswServer,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
+      boundaryGeojson: boundaryGeojsonWithExcludedArea,
       cookie
     })
     expect(response.headers.location).toBe(routePath)

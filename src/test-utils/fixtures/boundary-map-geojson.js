@@ -19,3 +19,6 @@ export const validGeojson = {
     }
   ]
 }
+
+// The Polygon geometry the draw page posts to the boundary check
+export const drawnPolygon = validGeojson.features[0].geometry

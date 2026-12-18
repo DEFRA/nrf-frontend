@@ -3,6 +3,7 @@ import { seedRequestToUseSessionWith } from '../../../test-utils/setup-seeded-re
 import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
+import { saveDrawnBoundary } from '../../../test-utils/save-drawn-boundary.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
@@ -329,45 +330,56 @@ describe('Check your answers page', () => {
     }
   )
 
+  /**
+   * @param {number} housingUnits
+   * @returns {(cookie: string) => Promise<import('../../../test-utils/get-response-and-cookie.js').ResponseWithCookie>} a submit of the change unit number page
+   */
+  const submitUnits = (housingUnits) => (cookie) =>
+    submitForm({
+      requestUrl: '/request-to-use/change/unit-number',
+      server: getAppServer(),
+      formData: { housingUnits },
+      cookie
+    })
+
   // The levy was priced for the previous answers, so after a change the user
   // has to price it again on the review page rather than submit it
   it.each([
     {
       change: 'changing the housing units',
-      requestUrl: '/request-to-use/change/unit-number',
-      formData: { housingUnits: changedHousingUnits },
+      submitChange: submitUnits(changedHousingUnits),
       statusCode: 302,
       location: reviewQuoteDetailsPath
     },
     {
       change: 'changing the drawn boundary',
-      requestUrl: '/request-to-use/change/draw-boundary/save',
-      formData: { boundaryGeojson: redrawnBoundaryGeojsonWithEdp },
+      submitChange: (cookie) =>
+        saveDrawnBoundary({
+          server: getAppServer(),
+          mswServer,
+          drawBoundaryPath: '/request-to-use/change/draw-boundary',
+          boundaryGeojson: redrawnBoundaryGeojsonWithEdp,
+          cookie
+        }),
       statusCode: 302,
       location: reviewQuoteDetailsPath
     },
     {
       change: 'submitting the same housing units',
-      requestUrl: '/request-to-use/change/unit-number',
-      formData: { housingUnits: fullQuote.housingUnits },
+      submitChange: submitUnits(fullQuote.housingUnits),
       statusCode: 200,
       location: undefined
     }
   ])(
     'should respond $statusCode after $change',
-    async ({ requestUrl, formData, statusCode, location }) => {
+    async ({ submitChange, statusCode, location }) => {
       const signedInCookie = await signInWithAnswers({
         claims: singleOrgEmployeeClaims,
         session: checkYourAnswersSessions.employee
       })
       seededSession = null
 
-      const { cookie } = await submitForm({
-        requestUrl,
-        server: getAppServer(),
-        formData,
-        cookie: signedInCookie
-      })
+      const { cookie } = await submitChange(signedInCookie)
 
       const response = await getResponse({
         server: getAppServer(),

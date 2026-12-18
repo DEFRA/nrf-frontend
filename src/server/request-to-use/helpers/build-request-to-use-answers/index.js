@@ -16,6 +16,7 @@ import { getDisplayName } from '../../../common/helpers/get-organisation-heading
  * @property {string} [variation]
  * @property {string} [originalCommitted]
  * @property {string} [originalNrlReference]
+ * @property {boolean} [originalBoundaryMatched]
  */
 
 /**
@@ -79,7 +80,7 @@ const toOrganisation = (signin) => {
  * @param {AmendmentSessionAnswers} requestToUse - the request to use session data
  * @returns {RequestToUseAnswers['amendment']}
  */
-const toAmendment = ({
+export const toAmendment = ({
   variation,
   originalCommitted,
   originalNrlReference
@@ -92,6 +93,18 @@ const toAmendment = ({
   }
   return { isAmendment: true, isOriginalNrl: true, originalNrlReference }
 }
+
+/**
+ * The original NRL reference the capacity check sends, so only the units the
+ * amendment adds are checked: only for an amendment of a committed original
+ * whose boundary matched the current one.
+ * @param {AmendmentSessionAnswers} requestToUse - the request to use session data
+ * @returns {string | undefined}
+ */
+export const getCapacityOriginalReference = (requestToUse) =>
+  requestToUse.originalBoundaryMatched
+    ? toAmendment(requestToUse).originalNrlReference
+    : undefined
 
 /**
  * Builds the request to use answers from the session and the signed-in Defra

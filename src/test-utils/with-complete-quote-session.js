@@ -1,4 +1,5 @@
 import { submitForm } from './submit-form.js'
+import { saveCheckedDrawnBoundary } from './save-checked-drawn-boundary.js'
 import { withValidQuoteSession } from './with-valid-quote-session.js'
 import { boundaryGeojsonWithEdp } from './fixtures/boundary-geojson.js'
 import { routePath as planningTypePath } from '../server/quote/planning-type/routes.js'
@@ -47,10 +48,10 @@ export async function withCompleteQuoteSession(
     formData: { boundaryEntryType: 'draw' },
     cookie
   }))
-  ;({ cookie } = await submitForm({
-    requestUrl: drawBoundarySavePath,
+  ;({ cookie } = await saveCheckedDrawnBoundary({
     server,
-    formData: { boundaryGeojson },
+    savePath: drawBoundarySavePath,
+    boundaryGeojson,
     cookie
   }))
   ;({ cookie } = await submitForm({

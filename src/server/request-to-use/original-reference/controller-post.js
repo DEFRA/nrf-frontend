@@ -12,6 +12,7 @@ import getNextPage from './get-next-page.js'
  * @property {(sessionData: import('../../common/types/session.js').RequestToUseSessionData) => string} nextPageAfterMatch - where a matching reference continues to
  * @property {string} referenceNotMatchedPath - where an unknown reference goes
  * @property {string} boundaryNotMatchedPath - where a reference with a different boundary goes
+ * @property {typeof saveOriginalReference} saveToSession - saves the reference and whether its boundary matched
  */
 
 /**
@@ -47,7 +48,8 @@ const getRedirectPath = ({
 export const createOriginalReferencePostController = ({
   nextPageAfterMatch = getNextPage,
   referenceNotMatchedPath = originalReferenceNotMatchedPath,
-  boundaryNotMatchedPath = originalBoundaryNotMatchedPath
+  boundaryNotMatchedPath = originalBoundaryNotMatchedPath,
+  saveToSession = saveOriginalReference
 } = {}) => ({
   async handler(request, h) {
     const currentBoundaryGeoJson =
@@ -57,11 +59,19 @@ export const createOriginalReferencePostController = ({
       return h.redirect(startPath).code(statusCodes.redirectAfterPost)
     }
 
-    const sessionData = saveOriginalReference(request, request.payload)
-
+    const { originalReference } = request.payload
     const comparison = await compareQuoteBoundariesInBackend({
-      originalReference: sessionData.originalNrlReference,
+      originalReference,
       currentBoundaryGeoJson
+    })
+
+    // The reference is kept even when it does not match, for the not matched
+    // pages to show; boundaryMatched stops it being used for the capacity
+    // check or the submitted answers
+    const sessionData = saveToSession(request, {
+      originalReference,
+      boundaryMatched:
+        comparison.originalFound === true && comparison.boundariesMatch === true
     })
 
     return h

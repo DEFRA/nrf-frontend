@@ -9,10 +9,12 @@ import {
   initQuoteSession
 } from '../../../quote/helpers/quote-session-cache/index.js'
 
-// Quote journey state the upload controllers keep outside the quote key.
-const quoteUploadKeys = [
+// Quote journey state the upload and draw boundary controllers keep outside
+// the quote key.
+const quoteBoundaryKeys = [
   'boundaryFailureReason',
   'boundaryGeojson',
+  'drawnBoundaryGeojson',
   'pendingUploadId',
   'pendingUploadUrl',
   'uploadRejectionReason'
@@ -37,7 +39,7 @@ export const isJourneySelected = ({ request, journey }) =>
  */
 const clearQuoteJourneyData = (request) => {
   clearQuoteDataFromCache(request)
-  for (const key of quoteUploadKeys) {
+  for (const key of quoteBoundaryKeys) {
     request.yar.clear(key)
   }
 }

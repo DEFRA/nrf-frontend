@@ -2,6 +2,8 @@ import { requestToUseController } from '../../controller-get.js'
 import { redirectToFormWithValidationErrors } from '../../../common/helpers/redirect-to-form-with-validation-errors.js'
 import { createOriginalReferencePostController } from '../../original-reference/controller-post.js'
 import formValidation from '../../original-reference/form-validation.js'
+import { saveOriginalReference } from '../../helpers/request-to-use-session/index.js'
+import { clearLevyWhenAmendmentChanges } from '../../helpers/clear-levy-when-amendment-changes/index.js'
 import { routePath as checkYourAnswersPath } from '../../check-your-answers/route-path.js'
 import { routePath as changeOriginalReferenceNotMatchedPath } from '../original-reference-not-matched/route-path.js'
 import { routePath as changeOriginalBoundaryNotMatchedPath } from '../original-boundary-not-matched/route-path.js'
@@ -70,7 +72,8 @@ export default [
     ...createOriginalReferencePostController({
       nextPageAfterMatch: () => checkYourAnswersPath,
       referenceNotMatchedPath: changeOriginalReferenceNotMatchedPath,
-      boundaryNotMatchedPath: changeOriginalBoundaryNotMatchedPath
+      boundaryNotMatchedPath: changeOriginalBoundaryNotMatchedPath,
+      saveToSession: clearLevyWhenAmendmentChanges(saveOriginalReference)
     })
   }
 ]

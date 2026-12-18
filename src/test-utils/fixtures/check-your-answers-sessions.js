@@ -30,11 +30,13 @@ export const checkYourAnswersSessions = {
 }
 
 // The planning answers of an amendment to a planning permission that was
-// already committed to the levy, so all three of them apply
+// already committed to the levy, so all three of them apply, with the boundary
+// matched against the original's
 export const committedAmendmentAnswers = {
   variation: 'yes',
   originalCommitted: 'yes',
-  originalNrlReference
+  originalNrlReference,
+  originalBoundaryMatched: true
 }
 
 const { levy: _calculated, ...answersWithoutLevy } =
@@ -66,6 +68,12 @@ export const incompleteCheckYourAnswersSessions = {
   },
   // A committed original permission makes its reference apply
   committedWithoutOriginalReference: committedAmendmentWithoutReference,
+  // A reference whose boundary did not match the current one cannot be used
+  committedWithUnmatchedOriginalBoundary: {
+    ...checkYourAnswersSessions.employee,
+    ...committedAmendmentAnswers,
+    originalBoundaryMatched: false
+  },
   // The address is only read back while it was entered under the signed in
   // relationship
   addressForAnotherAccount: {

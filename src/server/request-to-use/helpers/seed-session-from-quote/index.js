@@ -43,12 +43,15 @@ export const seedSessionFromQuote = ({ request, quote }) => {
   // (boundaryGeometryWgs84) — a redraw then starts from the saved boundary.
   // The file preview reads the intersecting EDPs from the same blob and would
   // otherwise bounce to the not-in-EDP page, so they are rebuilt from the
-  // quote's own EDP list in the check response's label shape. Only the
+  // quote's own EDP list in the check response's label and edpId shape. Only the
   // metadata stays unset until the boundary is redrawn or re-uploaded.
   saveQuoteDataToCache(request, {
     boundaryGeojson: {
       boundaryGeometryWgs84: JSON.parse(quote.boundary.geoJsonWgs84),
-      intersectingEdps: quote.edps.map(({ edpName: label }) => ({ label }))
+      intersectingEdps: quote.edps.map(({ edpName: label, edpId }) => ({
+        label,
+        edpId
+      }))
     }
   })
 

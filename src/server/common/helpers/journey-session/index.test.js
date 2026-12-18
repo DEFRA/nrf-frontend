@@ -7,7 +7,7 @@ import {
   selectJourney
 } from './index.js'
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
-import { quoteUploadSession } from '../../../../test-utils/fixtures/upload-session.js'
+import { quoteBoundarySession } from '../../../../test-utils/fixtures/boundary-session.js'
 import { magicLinkToken } from '../../../../test-utils/fixtures/magic-link-token.js'
 
 const MANAGE_KEY = 'manage'
@@ -116,12 +116,12 @@ describe('journey session', () => {
   })
 
   describe('quote upload state', () => {
-    const uploadKeys = Object.keys(quoteUploadSession)
+    const uploadKeys = Object.keys(quoteBoundarySession)
 
     it('is cleared when request to use is chosen', () => {
       const request = buildRequest({
         quote: quoteAnswers,
-        ...quoteUploadSession
+        ...quoteBoundarySession
       })
 
       selectJourney({ request, journey: journeys.requestToUse })
@@ -134,18 +134,18 @@ describe('journey session', () => {
     it('is kept when quote is chosen again', () => {
       const request = buildRequest({
         quote: quoteAnswers,
-        ...quoteUploadSession
+        ...quoteBoundarySession
       })
 
       selectJourney({ request, journey: journeys.quote })
 
       for (const key of uploadKeys) {
-        expect(request.yar.get(key)).toEqual(quoteUploadSession[key])
+        expect(request.yar.get(key)).toEqual(quoteBoundarySession[key])
       }
     })
 
     it('is cleared when the journeys are cleared', () => {
-      const request = buildRequest({ ...quoteUploadSession })
+      const request = buildRequest({ ...quoteBoundarySession })
 
       clearJourneySessions(request)
 
