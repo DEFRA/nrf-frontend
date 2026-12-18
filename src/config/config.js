@@ -7,14 +7,16 @@ import convictFormatWithValidator from 'convict-format-with-validator'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const oneHourMs = 3600000
-const threeHoursMs = 10800000
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
 const oneDaySeconds = 86400
 const fiveSecondsMs = 5000
 
-// An hour longer than the private beta access window, so a user who comes
-// back after access has run out still has the answers they entered
+const threeHoursMs = 10800000
+
+// An hour longer than the private beta access period (a constant in the
+// private beta gate), so a user who comes back after access has run out still
+// has the answers they entered
 const sessionTtlMs = threeHoursMs + oneHourMs
 
 const SESSION_RATE_LIMIT_MAX = 60
@@ -216,18 +218,13 @@ export const config = convict({
       env: 'SESSION_RATE_LIMIT_MAX_REQUESTS'
     }
   },
+  // Set in code, not by an environment variable: there is no environment switch.
+  // It is off in tests, which switch it on for the tests of the gate.
   privateBeta: {
     accessRequired: {
-      doc: 'Whether a page is shown only to someone who has entered an invited email address on the private beta access page. Off in tests, which switch it on for the tests of the gate',
+      doc: 'Whether a page is shown only to someone who has entered an invited email address on the private beta access page',
       format: Boolean,
-      default: !isTest,
-      env: 'PRIVATE_BETA_ACCESS_REQUIRED'
-    },
-    accessTtl: {
-      doc: 'How long, in milliseconds, an invited email address gives access for. Every request starts the time again',
-      format: Number,
-      default: threeHoursMs,
-      env: 'PRIVATE_BETA_ACCESS_TTL'
+      default: !isTest
     }
   },
   redis: {

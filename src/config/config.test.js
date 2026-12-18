@@ -81,17 +81,9 @@ describe('#config', () => {
       expect(config.get('session.cookie.ttl')).toBe(14400000)
     })
 
-    it('the session outlasts the private beta access window by an hour, so answers are kept when access runs out', () => {
-      expect(
-        config.get('session.cache.ttl') - config.get('privateBeta.accessTtl')
-      ).toBe(3600000)
-      expect(
-        config.get('session.cookie.ttl') - config.get('privateBeta.accessTtl')
-      ).toBe(3600000)
-    })
-
-    it('privateBeta.accessTtl is 10800000 (3 hours)', () => {
-      expect(config.get('privateBeta.accessTtl')).toBe(10800000)
+    it('the session outlasts the private beta access period of three hours by an hour, so answers are kept when access runs out', () => {
+      expect(config.get('session.cache.ttl') - 10800000).toBe(3600000)
+      expect(config.get('session.cookie.ttl') - 10800000).toBe(3600000)
     })
 
     it('privateBeta.accessRequired is false', () => {

@@ -1,5 +1,5 @@
+import { ACCESS_TTL_MS } from './index.js'
 import {
-  accessTtlMs,
   accessCookieName,
   invitedEmail,
   maskedInvitedEmail,
@@ -79,7 +79,7 @@ describe('checkPrivateBetaAccess', () => {
         request: createMockGateRequest({ cache: cache() }),
         email: invitedEmail
       })
-      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
+      vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
 
       const continued = await checkPrivateBetaAccess(
         createMockGateRequest({ cookie, cache: cache() }),
@@ -89,7 +89,7 @@ describe('checkPrivateBetaAccess', () => {
 
       // Nearly two periods after the grant, but one period less a minute
       // since the request that restarted the access
-      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
+      vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
       expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
     })
 
@@ -124,6 +124,46 @@ describe('checkPrivateBetaAccess', () => {
       `Private beta access withdrawn for ${maskedInvitedEmail}`
     )
   })
+
+  it.each([
+    ['a map tile', '/os-base-map/tile/15/10706/16499.pbf'],
+    ['a place search', '/os-names-search'],
+    ['a boundary check', 'POST /quote/draw-boundary/check']
+  ])(
+    'lets %s through without asking the backend, and restarts the access',
+    async (_title, target) => {
+      const [method, path] = target.split(' ')
+      const requests = mockPrivateBetaUsersCheck(mswServer)
+      const h = createMockRedirectToolkit()
+
+      await withPrivateBetaAccessRequired(async () => {
+        const cookie = await grantAccess({
+          request: createMockGateRequest({ cache: cache() }),
+          email: invitedEmail
+        })
+        vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+
+        const continued = await checkPrivateBetaAccess(
+          createMockGateRequest({
+            method: method.toLowerCase(),
+            path,
+            cookie,
+            cache: cache(),
+            hasPage: false
+          }),
+          h
+        )
+        expect(continued).toBe(h.continue)
+
+        // One period less a minute since the request that restarted the access
+        vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+        expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
+      })
+
+      expect(requests).toHaveLength(0)
+      expect(h.redirect).not.toHaveBeenCalled()
+    }
+  )
 
   it('fails the request, and keeps the access, when the backend cannot be asked', async () => {
     mockPrivateBetaUsersCheck(mswServer, { status: 500 })
