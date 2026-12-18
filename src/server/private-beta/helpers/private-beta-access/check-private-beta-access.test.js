@@ -1,5 +1,5 @@
-import { ACCESS_TTL_MS } from './index.js'
 import {
+  accessTtlMs,
   accessCookieName,
   invitedEmail,
   maskedInvitedEmail,
@@ -79,7 +79,7 @@ describe('checkPrivateBetaAccess', () => {
         request: createMockGateRequest({ cache: cache() }),
         email: invitedEmail
       })
-      vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
 
       const continued = await checkPrivateBetaAccess(
         createMockGateRequest({ cookie, cache: cache() }),
@@ -89,7 +89,7 @@ describe('checkPrivateBetaAccess', () => {
 
       // Nearly two periods after the grant, but one period less a minute
       // since the request that restarted the access
-      vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
       expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
     })
 
@@ -141,7 +141,7 @@ describe('checkPrivateBetaAccess', () => {
           request: createMockGateRequest({ cache: cache() }),
           email: invitedEmail
         })
-        vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
 
         const continued = await checkPrivateBetaAccess(
           createMockGateRequest({
@@ -156,7 +156,7 @@ describe('checkPrivateBetaAccess', () => {
         expect(continued).toBe(h.continue)
 
         // One period less a minute since the request that restarted the access
-        vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
         expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
       })
 

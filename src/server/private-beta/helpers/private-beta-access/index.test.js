@@ -6,8 +6,10 @@ import {
   errorPageHeading,
   privateBetaAccessPageHeading
 } from '../../../../test-utils/fixtures/page-titles.js'
-import { ACCESS_TTL_MS } from './index.js'
-import { invitedEmail } from '../../../../test-utils/fixtures/private-beta.js'
+import {
+  accessTtlMs,
+  invitedEmail
+} from '../../../../test-utils/fixtures/private-beta.js'
 import { savedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
 import { MINUTE_MS, fakeDate } from '../../../../test-utils/fake-date.js'
 import { getResponse } from '../../../../test-utils/get-response.js'
@@ -228,10 +230,10 @@ describe('Private beta access gate', () => {
       await withPrivateBetaAccessRequired(async () => {
         const { cookie } = await enterTheEmail(undefined)
 
-        vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
         expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
 
-        vi.setSystemTime(Date.now() + ACCESS_TTL_MS - MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
         expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
       })
     })
@@ -241,7 +243,7 @@ describe('Private beta access gate', () => {
 
       await withPrivateBetaAccessRequired(async () => {
         const { cookie } = await enterTheEmail(undefined)
-        vi.setSystemTime(Date.now() + ACCESS_TTL_MS + MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() + MINUTE_MS)
 
         const { response } = await getPage({ requestUrl: COOKIES_PATH, cookie })
 
@@ -266,7 +268,7 @@ describe('Private beta access gate', () => {
           formData: { planningType: PLANNING_TYPE },
           cookie: withAJourney
         })
-        vi.setSystemTime(Date.now() + ACCESS_TTL_MS + MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() + MINUTE_MS)
 
         const refused = await getPage({
           requestUrl: PLANNING_TYPE_PATH,

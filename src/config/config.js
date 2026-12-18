@@ -218,13 +218,19 @@ export const config = convict({
       env: 'SESSION_RATE_LIMIT_MAX_REQUESTS'
     }
   },
-  // Set in code, not by an environment variable: there is no environment switch.
-  // It is off in tests, which switch it on for the tests of the gate.
+  // Neither is set by an environment variable. There is no environment switch,
+  // and no environment changes how long access lasts, so the session above
+  // always outlasts access by an hour.
   privateBeta: {
     accessRequired: {
-      doc: 'Whether a page is shown only to someone who has entered an invited email address on the private beta access page',
+      doc: 'Whether a page is shown only to someone who has entered an invited email address on the private beta access page. Off in tests, which switch it on for the tests of the gate',
       format: Boolean,
       default: !isTest
+    },
+    accessTtl: {
+      doc: 'How long, in milliseconds, an invited email address gives access to the private beta. Every request starts the time again',
+      format: Number,
+      default: threeHoursMs
     }
   },
   redis: {
