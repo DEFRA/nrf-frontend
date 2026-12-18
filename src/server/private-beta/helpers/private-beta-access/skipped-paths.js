@@ -1,0 +1,58 @@
+import { config } from '../../../../config/config.js'
+import {
+  AUTH_SIGN_IN_PATH,
+  AUTH_SIGN_OUT_PATH,
+  CHANGE_ORGANISATION_PATH,
+  RETURN_PATH,
+  SIGNED_OUT_PATH
+} from '../../../auth/auth-urls.js'
+import { routePath as accessPagePath } from '../../signup/route-path.js'
+
+// Never gated: the access page itself, what the platform probes, and the
+// sign-in handshake, which must finish even when access runs out mid-flow
+const SKIPPED_PATHS = new Set([
+  accessPagePath,
+  '/favicon.ico',
+  '/health',
+  '/version',
+  AUTH_SIGN_IN_PATH,
+  AUTH_SIGN_OUT_PATH,
+  CHANGE_ORGANISATION_PATH,
+  RETURN_PATH,
+  SIGNED_OUT_PATH,
+  // A service call with its own API key, made with no browser session
+  '/admin/tile-cache'
+])
+
+// Requests a page makes for data. A user cannot be sent back to one, so it
+// must not replace the page they asked for.
+const DATA_PATHS = [
+  '/api/browser-logs',
+  '/impact-assessor-map',
+  '/os-base-map',
+  '/os-names-search'
+]
+
+const isUnder = (path, parent) =>
+  path === parent || path.startsWith(`${parent}/`)
+
+/**
+ * Whether a request needs no invited email address.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {boolean}
+ */
+export const isSkipped = (request) =>
+  SKIPPED_PATHS.has(request.path) ||
+  request.path.startsWith(`${config.get('assetPath')}/`)
+
+/**
+ * Whether a request is for a page the user can be sent back to: not one a
+ * page makes for data, and either a GET or a submit to a path that also
+ * serves a page.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {boolean}
+ */
+export const isPageRequest = (request) =>
+  !DATA_PATHS.some((path) => isUnder(request.path, path)) &&
+  (request.method === 'get' ||
+    Boolean(request.server.match('get', request.path)))
