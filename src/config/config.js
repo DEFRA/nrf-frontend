@@ -7,7 +7,7 @@ import convictFormatWithValidator from 'convict-format-with-validator'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const oneHourMs = 3600000
-const twoHoursMs = 7200000
+const threeHoursMs = 3 * oneHourMs
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
 const oneDaySeconds = 86400
@@ -15,7 +15,7 @@ const fiveSecondsMs = 5000
 
 // An hour longer than the private beta access window, so a user who comes
 // back after access has run out still has the answers they entered
-const sessionTtlMs = twoHoursMs + oneHourMs
+const sessionTtlMs = threeHoursMs + oneHourMs
 
 const SESSION_RATE_LIMIT_MAX = 60
 const SESSION_RATE_LIMIT_MAX_TEST = 35
@@ -226,7 +226,7 @@ export const config = convict({
     accessTtl: {
       doc: 'How long, in milliseconds, an invited email address gives access for. Every request starts the time again',
       format: Number,
-      default: twoHoursMs,
+      default: threeHoursMs,
       env: 'PRIVATE_BETA_ACCESS_TTL'
     }
   },
