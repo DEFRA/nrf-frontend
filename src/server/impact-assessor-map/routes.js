@@ -8,6 +8,7 @@ import {
   isCacheableTilePath,
   setCachedTile
 } from '../common/services/tile-cache.js'
+import { routePath } from './route-path.js'
 
 const logger = createLogger()
 const defaultCacheControl = 'no-cache'
@@ -20,7 +21,7 @@ const pngMagic = Buffer.from('89504e47', 'hex')
 const aerialOutcomeHeader = 'x-aerial-proxy-tile'
 const aerialHitOutcome = 'hit'
 
-export const routePath = '/impact-assessor-map'
+export { routePath }
 
 function getResponseHeaders(res) {
   return {

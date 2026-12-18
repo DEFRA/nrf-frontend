@@ -21,6 +21,7 @@ import { registerAuthRules } from './auth/auth-rules.js'
 import { cookies } from './plugins/cookies.js'
 import { analyticsCookieMetrics } from './plugins/analytics-cookie-metrics.js'
 import { csrf } from './common/helpers/csrf.js'
+import { privateBetaAccess } from './private-beta/helpers/private-beta-access/index.js'
 
 const AUTH_SESSION_TTL_HOURS = 2
 const AUTH_SESSION_TTL_MS = AUTH_SESSION_TTL_HOURS * 60 * 60 * 1000
@@ -63,7 +64,10 @@ export async function createServer() {
       strictHeader: false
     }
   })
+  // The private beta gate is registered first so that its onPreHandler runs
+  // ahead of every other one, including the redirect to sign-in
   await server.register([
+    privateBetaAccess,
     requestLogger,
     requestTracing,
     secureContext,

@@ -5,18 +5,22 @@ import {
   within
 } from '@testing-library/dom'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
+import { mockPrivateBetaUsersCheck } from '../../../test-utils/mock-private-beta-users-check.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
-import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
+import { privateBetaAccessPageHeading } from '../../../test-utils/fixtures/page-titles.js'
+import {
+  invitedEmail as validEmail,
+  uninvitedEmail
+} from '../../../test-utils/fixtures/private-beta.js'
 
 const pagePath = '/private-beta-signup'
 const startPagePath = '/manage/start-page'
-const pageTitle =
-  'Enter your email address to access the Manage the nature restoration levy service - Nature restoration levy - GOV.UK'
-const pageHeading =
-  'Enter your email address to access the Manage the nature restoration levy service'
+const pageTitle = `${privateBetaAccessPageHeading} - Nature restoration levy - GOV.UK`
+const pageHeading = privateBetaAccessPageHeading
 const sectionHeadings = [
   'Understanding how you will help shape our service in private beta',
   'Nature restoration levy'
@@ -35,11 +39,11 @@ const inputHint =
   'Enter the email address that received an invitation to join the private beta'
 const learnMoreLinkName =
   'Learn more about how the levy works (opens in new tab)'
-const validEmail = fullQuote.email.address
 const invalidEmail = 'testemail.com'
 
 describe('Private beta access page', () => {
   const getServer = setupTestServer()
+  const mswServer = setupMswServer()
 
   const loadForm = (cookie) =>
     loadPage({
@@ -121,10 +125,29 @@ describe('Private beta access page', () => {
     expect(csrfToken).toBeInTheDocument()
   })
 
-  it('should go to the start page when an email address is submitted', async () => {
+  it('should go to the start page when an invited email address is submitted', async () => {
+    mockPrivateBetaUsersCheck(mswServer, { invitedEmails: [validEmail] })
+
     const { response } = await submitEmail({ email: validEmail })
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(startPagePath)
+  })
+
+  it('should show the not invited error and keep the address that was refused', async () => {
+    mockPrivateBetaUsersCheck(mswServer)
+
+    const { response, cookie } = await submitEmail({ email: uninvitedEmail })
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(`${pagePath}#`)
+
+    const document = await loadForm(cookie)
+    expectInputError({
+      document,
+      inputLabel,
+      errorMessage: emailErrorMessages.notInvited
+    })
+    expect(getByLabelText(document, inputLabel)).toHaveValue(uninvitedEmail)
+    expect(document.title).toBe(`Error: ${pageTitle}`)
   })
 
   it.each([

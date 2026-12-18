@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import formValidation from './form-validation.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
+import { malformedEmail } from '../../../test-utils/fixtures/emails.js'
 
 const validEmail = fullQuote.email.address
-const malformedEmail = 'not-an-email'
 
 describe('private beta signup form validation', () => {
   describe('email', () => {
