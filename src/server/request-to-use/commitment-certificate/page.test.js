@@ -67,9 +67,9 @@ describe('Commitment certificate page', () => {
     ;({ cookie } = await signIn())
   })
 
-  const load = async (quote) => {
+  const load = async (quote, requestUrl = pagePath) => {
     mockReadQuote(mswServer, quote)
-    return loadPage({ requestUrl: pagePath, server: getServer(), cookie })
+    return loadPage({ requestUrl, server: getServer(), cookie })
   }
 
   const get = (requestUrl = pagePath) =>
@@ -548,6 +548,14 @@ describe('Commitment certificate page', () => {
     })
 
     expect(response.statusCode).toBe(404)
+  })
+
+  it('should show the certificate for a lowercase reference', async () => {
+    const document = await load(agent, pagePath.toLowerCase())
+
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      pageHeading
+    )
   })
 
   it('should return not found for an unknown reference', async () => {
