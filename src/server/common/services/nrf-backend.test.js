@@ -3,7 +3,6 @@ import Wreck from '@hapi/wreck'
 import Boom from '@hapi/boom'
 import { INTERNAL_STAFF_ACCESS_TYPES } from '@defra/nrf-library'
 import { staffEmail } from '../../../test-utils/fixtures/internal-staff-access.js'
-import { invitedEmail } from '../../../test-utils/fixtures/private-beta.js'
 import { config } from '../../../config/config.js'
 import { boundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
@@ -14,8 +13,7 @@ import {
   patchRequestToBackend,
   createCommitmentCertificateInBackend,
   compareQuoteBoundariesInBackend,
-  hasInternalStaffAccessInBackend,
-  isInvitedToPrivateBeta
+  hasInternalStaffAccessInBackend
 } from './nrf-backend.js'
 
 const backendUrl = config.get('backend').apiUrl
@@ -267,36 +265,6 @@ describe('nrf-backend service', () => {
           accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
           email: staffEmail
         })
-      ).rejects.toBe(error)
-    })
-  })
-
-  describe('isInvitedToPrivateBeta', () => {
-    it.each([true, false])(
-      'should post the email in the body and return hasAccess %s',
-      async (hasAccess) => {
-        vi.mocked(Wreck.post).mockResolvedValue({ payload: { hasAccess } })
-
-        const result = await isInvitedToPrivateBeta({ email: invitedEmail })
-
-        expect(Wreck.post).toHaveBeenCalledWith(
-          `${backendUrl}/private-beta-users/check`,
-          {
-            payload: { email: invitedEmail },
-            json: true,
-            headers: {}
-          }
-        )
-        expect(result).toBe(hasAccess)
-      }
-    )
-
-    it('should rethrow a backend failure, so that access is never granted by default', async () => {
-      const error = Boom.badGateway()
-      vi.mocked(Wreck.post).mockRejectedValue(error)
-
-      await expect(
-        isInvitedToPrivateBeta({ email: invitedEmail })
       ).rejects.toBe(error)
     })
   })

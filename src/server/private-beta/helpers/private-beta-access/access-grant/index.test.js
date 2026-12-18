@@ -1,10 +1,9 @@
-import { invitedEmail } from '../../../../../test-utils/fixtures/private-beta.js'
-import { createMockGateRequest } from '../../../../../test-utils/create-mock-request.js'
 import {
-  MINUTE_MS,
   accessTtlMs,
-  fakeDate
-} from '../../../../../test-utils/fake-date.js'
+  invitedEmail
+} from '../../../../../test-utils/fixtures/private-beta.js'
+import { createMockGateRequest } from '../../../../../test-utils/create-mock-request.js'
+import { MINUTE_MS, fakeDate } from '../../../../../test-utils/fake-date.js'
 import { setupTestServer } from '../../../../../test-utils/setup-test-server.js'
 import { extendAccess, getAccess, grantAccess, revokeAccess } from './index.js'
 
@@ -65,7 +64,7 @@ describe('private beta access grant', () => {
       const request = createMockGateRequest({ cache: cache() })
       const cookie = await grantAccess({ request, email: invitedEmail })
 
-      vi.setSystemTime(Date.now() + accessTtlMs + MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() + MINUTE_MS)
 
       expect(
         await getAccess(createMockGateRequest({ cookie, cache: cache() }))
@@ -76,7 +75,7 @@ describe('private beta access grant', () => {
       const request = createMockGateRequest({ cache: cache() })
       const cookie = await grantAccess({ request, email: invitedEmail })
 
-      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
 
       expect(
         await getAccess(createMockGateRequest({ cookie, cache: cache() }))
@@ -86,14 +85,14 @@ describe('private beta access grant', () => {
     it('starts again when the access is extended', async () => {
       const request = createMockGateRequest({ cache: cache() })
       const cookie = await grantAccess({ request, email: invitedEmail })
-      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
 
       await extendAccess({
         request,
         access: { id: cookie, email: invitedEmail }
       })
 
-      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
       expect(
         await getAccess(createMockGateRequest({ cookie, cache: cache() }))
       ).toEqual({ id: cookie, email: invitedEmail })

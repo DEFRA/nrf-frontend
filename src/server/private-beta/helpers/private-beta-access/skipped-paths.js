@@ -6,6 +6,9 @@ import {
   RETURN_PATH,
   SIGNED_OUT_PATH
 } from '../../../auth/auth-urls.js'
+import { routePath as impactAssessorMapPath } from '../../../impact-assessor-map/route-path.js'
+import { routePath as osBaseMapPath } from '../../../os-base-map/route-path.js'
+import { routePath as osNamesSearchPath } from '../../../os-names-search/route-path.js'
 import { routePath as accessPagePath } from '../../signup/route-path.js'
 
 // Never gated: the access page itself, what the platform probes, and the
@@ -28,9 +31,9 @@ const SKIPPED_PATHS = new Set([
 // must not replace the page they asked for.
 const DATA_PATHS = [
   '/api/browser-logs',
-  '/impact-assessor-map',
-  '/os-base-map',
-  '/os-names-search'
+  impactAssessorMapPath,
+  osBaseMapPath,
+  osNamesSearchPath
 ]
 
 /**

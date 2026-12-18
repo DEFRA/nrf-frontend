@@ -6,13 +6,12 @@ import {
   errorPageHeading,
   privateBetaAccessPageHeading
 } from '../../../../test-utils/fixtures/page-titles.js'
-import { invitedEmail } from '../../../../test-utils/fixtures/private-beta.js'
-import { savedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
 import {
-  MINUTE_MS,
   accessTtlMs,
-  fakeDate
-} from '../../../../test-utils/fake-date.js'
+  invitedEmail
+} from '../../../../test-utils/fixtures/private-beta.js'
+import { savedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
+import { MINUTE_MS, fakeDate } from '../../../../test-utils/fake-date.js'
 import { getResponse } from '../../../../test-utils/get-response.js'
 import { getResponseAndCookie } from '../../../../test-utils/get-response-and-cookie.js'
 import { loadPage } from '../../../../test-utils/load-page.js'
@@ -20,6 +19,7 @@ import { mockPrivateBetaUsersCheck } from '../../../../test-utils/mock-private-b
 import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { submitForm } from '../../../../test-utils/submit-form.js'
+import { withValidQuoteSession } from '../../../../test-utils/with-valid-quote-session.js'
 import { withPrivateBetaAccessRequired } from '../../../../test-utils/with-private-beta-access-required.js'
 
 const ACCESS_PAGE_PATH = '/private-beta-signup'
@@ -28,6 +28,7 @@ const WHAT_WOULD_YOU_LIKE_TO_DO_PATH = '/manage/what-would-you-like-to-do'
 const COOKIES_PATH = '/cookies'
 const PLANNING_TYPE_PATH = '/quote/planning-type'
 const PLANNING_TYPE = savedQuote.planningType
+const QUOTE_JOURNEY = 'quote'
 
 describe('Private beta access gate', () => {
   const getServer = setupTestServer()
@@ -104,7 +105,7 @@ describe('Private beta access gate', () => {
       submitForm({
         requestUrl: WHAT_WOULD_YOU_LIKE_TO_DO_PATH,
         server: getServer(),
-        formData: { whatWouldYouLikeToDo: 'quote' }
+        formData: { whatWouldYouLikeToDo: QUOTE_JOURNEY }
       })
     )
 
@@ -168,7 +169,7 @@ describe('Private beta access gate', () => {
       const refused = await submitForm({
         requestUrl: WHAT_WOULD_YOU_LIKE_TO_DO_PATH,
         server: getServer(),
-        formData: { whatWouldYouLikeToDo: 'quote' }
+        formData: { whatWouldYouLikeToDo: QUOTE_JOURNEY }
       })
       const entry = await enterTheEmail(refused.cookie)
 
@@ -229,10 +230,10 @@ describe('Private beta access gate', () => {
       await withPrivateBetaAccessRequired(async () => {
         const { cookie } = await enterTheEmail(undefined)
 
-        vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
         expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
 
-        vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
         expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
       })
     })
@@ -242,7 +243,7 @@ describe('Private beta access gate', () => {
 
       await withPrivateBetaAccessRequired(async () => {
         const { cookie } = await enterTheEmail(undefined)
-        vi.setSystemTime(Date.now() + accessTtlMs + MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() + MINUTE_MS)
 
         const { response } = await getPage({ requestUrl: COOKIES_PATH, cookie })
 
@@ -257,25 +258,18 @@ describe('Private beta access gate', () => {
       await withPrivateBetaAccessRequired(async () => {
         const server = getServer()
         const { cookie: withAccess } = await enterTheEmail(undefined)
-        const started = await submitForm({
-          requestUrl: START_PAGE_PATH,
+        const withAJourney = await withValidQuoteSession(
           server,
-          formData: {},
-          cookie: withAccess
-        })
-        const journey = await submitForm({
-          requestUrl: WHAT_WOULD_YOU_LIKE_TO_DO_PATH,
-          server,
-          formData: { whatWouldYouLikeToDo: 'quote' },
-          cookie: started.cookie
-        })
+          null,
+          withAccess
+        )
         const { cookie: withAnswer } = await submitForm({
           requestUrl: PLANNING_TYPE_PATH,
           server,
           formData: { planningType: PLANNING_TYPE },
-          cookie: journey.cookie
+          cookie: withAJourney
         })
-        vi.setSystemTime(Date.now() + accessTtlMs + MINUTE_MS)
+        vi.setSystemTime(Date.now() + accessTtlMs() + MINUTE_MS)
 
         const refused = await getPage({
           requestUrl: PLANNING_TYPE_PATH,

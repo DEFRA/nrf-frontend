@@ -1,4 +1,5 @@
 import {
+  accessTtlMs,
   accessCookieName,
   invitedEmail,
   maskedInvitedEmail,
@@ -6,11 +7,7 @@ import {
 } from '../../../../test-utils/fixtures/private-beta.js'
 import { createMockGateRequest } from '../../../../test-utils/create-mock-request.js'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
-import {
-  MINUTE_MS,
-  accessTtlMs,
-  fakeDate
-} from '../../../../test-utils/fake-date.js'
+import { MINUTE_MS, fakeDate } from '../../../../test-utils/fake-date.js'
 import { mockLogger } from '../../../../test-utils/mock-logger.js'
 import { mockPrivateBetaUsersCheck } from '../../../../test-utils/mock-private-beta-users-check.js'
 import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
@@ -82,7 +79,7 @@ describe('checkPrivateBetaAccess', () => {
         request: createMockGateRequest({ cache: cache() }),
         email: invitedEmail
       })
-      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
 
       const continued = await checkPrivateBetaAccess(
         createMockGateRequest({ cookie, cache: cache() }),
@@ -92,7 +89,7 @@ describe('checkPrivateBetaAccess', () => {
 
       // Nearly two periods after the grant, but one period less a minute
       // since the request that restarted the access
-      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+      vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
       expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
     })
 
