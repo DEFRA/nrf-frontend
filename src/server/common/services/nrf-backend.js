@@ -135,6 +135,48 @@ export const postRequestToBackend = async ({ endpointPath, payload }) => {
   }
 }
 
+/**
+ * Asks whether an email is on an internal staff allow-list. The email goes in
+ * the body so it is not recorded in access logs. A 400 means the backend
+ * rejected the email as invalid, so it cannot be on the allow-list; other
+ * failures are rethrown.
+ * @param {{ accessType: string, email: string }} params
+ * @returns {Promise<boolean>}
+ */
+export const hasInternalStaffAccessInBackend = async ({
+  accessType,
+  email
+}) => {
+  try {
+    const { payload } = await postRequestToBackend({
+      endpointPath: '/internal-staff-access/check',
+      payload: { accessType, email }
+    })
+    return payload.hasAccess === true
+  } catch (error) {
+    if (error.output?.statusCode === statusCodes.badRequest) {
+      return false
+    }
+    throw error
+  }
+}
+
+/**
+ * Asks whether an email address is on the private beta invite list, whatever
+ * its case. The email goes in the body so it is not recorded in access logs.
+ * A failure is thrown rather than answered with false: the caller shows the
+ * error page, so access is never granted because the backend could not be asked.
+ * @param {{ email: string }} params
+ * @returns {Promise<boolean>}
+ */
+export const isInvitedToPrivateBeta = async ({ email }) => {
+  const { payload } = await postRequestToBackend({
+    endpointPath: '/private-beta-users/check',
+    payload: { email }
+  })
+  return payload.hasAccess === true
+}
+
 export const patchRequestToBackend = async ({ endpointPath, payload }) => {
   try {
     const url = `${config.get('backend').apiUrl}${endpointPath}`

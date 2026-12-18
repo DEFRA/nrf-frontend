@@ -25,6 +25,11 @@ import {
 } from '../../../test-utils/fixtures/review-details-personas.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
+import {
+  getHeaderSignOutForm,
+  readHeaderSignOutForm
+} from '../../../test-utils/get-sign-out-form-data.js'
+import { signOutThroughDefraId } from '../../../test-utils/sign-out-through-defra-id.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
 import { seedRequestToUseSessionWith } from '../../../test-utils/setup-seeded-request-to-use-server.js'
 
@@ -91,12 +96,19 @@ describe('Enter address page', () => {
   })
 
   describe('when the session ends', () => {
-    const signOut = (cookie) =>
-      getServer().inject({
-        method: 'GET',
-        url: '/auth/sign-out',
-        headers: { cookie }
+    const signOut = async (cookie) => {
+      const { formData } = await readHeaderSignOutForm({
+        server: getServer(),
+        cookie,
+        requestUrl: ROUTE_PATH
       })
+      const { signingOut } = await signOutThroughDefraId({
+        server: getServer(),
+        cookie,
+        formData
+      })
+      return signingOut
+    }
 
     it('does not save the address of a signed-out visitor, and returns to the page after signing in', async () => {
       const challenge = await getServer().inject({
@@ -131,7 +143,7 @@ describe('Enter address page', () => {
       })
 
       const signedOut = await signOut(cookie)
-      expect(signedOut.statusCode).toBe(302)
+      expect(signedOut.statusCode).toBe(307)
 
       const { cookie: signedBackInCookie } = await signIn({
         claims: singleOrgEmployeeClaims,
@@ -149,11 +161,11 @@ describe('Enter address page', () => {
     })
   })
 
-  it('shows the sign out link for a signed-in user', async () => {
+  it('shows the sign out button for a signed-in user', async () => {
     const document = await loadSignedInPage()
 
-    expect(getByRole(document, 'link', { name: 'Sign out' })).toHaveAttribute(
-      'href',
+    expect(getHeaderSignOutForm(document)).toHaveAttribute(
+      'action',
       '/auth/sign-out'
     )
   })

@@ -82,20 +82,34 @@ import {
  *       303:
  *         description: Redirect to home or original URL on success
  * /auth/sign-out:
- *   get:
+ *   post:
  *     tags:
  *       - Auth
  *     summary: Sign out
- *     description: Clears the local session and redirects to the Defra ID end_session_endpoint. Defra ID then returns the user to /login/signed-out, which sends them on to the page given in redirectTo.
+ *     description: Clears the local session, then redirects the posted sign-out form to the Defra ID end_session_endpoint with a 307, so the browser posts the fields on to Defra ID. Defra ID then returns the user to /login/signed-out, which sends them on to the page given in redirectTo.
  *     parameters:
  *       - in: query
  *         name: redirectTo
  *         schema:
  *           type: string
  *         description: Relative path to return to once the user is signed out of Defra ID. Anything else returns the user to the start page.
+ *     requestBody:
+ *       content:
+ *         application/x-www-form-urlencoded:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               id_token_hint:
+ *                 type: string
+ *               post_logout_redirect_uri:
+ *                 type: string
+ *               state:
+ *                 type: string
  *     responses:
  *       303:
- *         description: Redirect to Defra ID sign-out, or home if the OIDC config is unavailable
+ *         description: Redirect home when signed out or the OIDC config is unavailable
+ *       307:
+ *         description: Redirect to the Defra ID end_session_endpoint, for the browser to post the form there
  * /login/signed-out:
  *   get:
  *     tags:
@@ -133,7 +147,7 @@ export const auth = {
           ...signInOidcController
         },
         {
-          method: 'GET',
+          method: 'POST',
           path: AUTH_SIGN_OUT_PATH,
           ...signOutController
         },

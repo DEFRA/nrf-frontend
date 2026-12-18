@@ -6,11 +6,18 @@ import convictFormatWithValidator from 'convict-format-with-validator'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-const twoHoursMs = 7200000
+const oneHourMs = 3600000
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
 const oneDaySeconds = 86400
 const fiveSecondsMs = 5000
+
+const threeHoursMs = 10800000
+
+// An hour longer than the private beta access period (a constant in the
+// private beta gate), so a user who comes back after access has run out still
+// has the answers they entered
+const sessionTtlMs = threeHoursMs + oneHourMs
 
 const SESSION_RATE_LIMIT_MAX = 60
 const SESSION_RATE_LIMIT_MAX_TEST = 35
@@ -177,7 +184,7 @@ export const config = convict({
       ttl: {
         doc: 'server side session cache ttl',
         format: Number,
-        default: twoHoursMs,
+        default: sessionTtlMs,
         env: 'SESSION_CACHE_TTL'
       }
     },
@@ -185,7 +192,7 @@ export const config = convict({
       ttl: {
         doc: 'Session cookie ttl',
         format: Number,
-        default: twoHoursMs,
+        default: sessionTtlMs,
         env: 'SESSION_COOKIE_TTL'
       },
       password: {
@@ -209,6 +216,21 @@ export const config = convict({
       format: Number,
       default: isTest ? SESSION_RATE_LIMIT_MAX_TEST : SESSION_RATE_LIMIT_MAX,
       env: 'SESSION_RATE_LIMIT_MAX_REQUESTS'
+    }
+  },
+  // Neither is set by an environment variable. There is no environment switch,
+  // and no environment changes how long access lasts, so the session above
+  // always outlasts access by an hour.
+  privateBeta: {
+    accessRequired: {
+      doc: 'Whether a page is shown only to someone who has entered an invited email address on the private beta access page. Off in tests, which switch it on for the tests of the gate',
+      format: Boolean,
+      default: !isTest
+    },
+    accessTtl: {
+      doc: 'How long, in milliseconds, an invited email address gives access to the private beta. Every request starts the time again',
+      format: Number,
+      default: threeHoursMs
     }
   },
   redis: {

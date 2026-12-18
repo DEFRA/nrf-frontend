@@ -1,6 +1,7 @@
 import crumb from '@hapi/crumb'
 
 import { config } from '../../../config/config.js'
+import { AUTH_SIGN_OUT_PATH } from '../../auth/auth-urls.js'
 
 // @hapi/crumb still runs generate() on routes that opt out via
 // plugins.crumb: false (autoGenerate applies regardless), and since those
@@ -8,12 +9,17 @@ import { config } from '../../../config/config.js'
 // looks unset and a brand new crumb is minted — silently invalidating the
 // real cookie the client is still holding. Using skip() bypasses crumb's
 // cookie read/generate logic entirely for that route, avoiding the clobber.
-const NO_CRUMB_PATHS = ['/api/browser-logs']
+// The sign-out form is posted on to Defra ID, so it carries no CSRF token to
+// leak there. The SameSite=Lax session cookie already keeps a cross-site post
+// from signing anyone out.
+const NO_CRUMB_PATHS = new Set(['/api/browser-logs', AUTH_SIGN_OUT_PATH])
+
+export const CSRF_COOKIE_NAME = 'csrfToken'
 
 export const csrf = {
   plugin: crumb,
   options: {
-    key: 'csrfToken',
+    key: CSRF_COOKIE_NAME,
     size: 43,
     cookieOptions: {
       isSecure: config.get('isProduction'),
@@ -22,7 +28,6 @@ export const csrf = {
       // in any earlier tab. Lax still withholds it from cross-site POSTs.
       isSameSite: 'Lax'
     },
-    skip: (request) =>
-      config.get('isTest') || NO_CRUMB_PATHS.includes(request.path)
+    skip: (request) => config.get('isTest') || NO_CRUMB_PATHS.has(request.path)
   }
 }

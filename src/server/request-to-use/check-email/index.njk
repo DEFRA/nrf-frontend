@@ -8,6 +8,7 @@
 
       <form method="post" novalidate data-disable-on-submit>
         {% include "partials/csrf-token.njk" %}
+        {% include "partials/sign-out-fields.njk" %}
 
         {% if validationErrors %}
         {{ govukErrorSummary({

@@ -11,13 +11,23 @@ import {
   mockUser,
   otherDefraIdUserSub
 } from '../../../test-utils/fixtures/mock-user.js'
+import {
+  allowListedStaffEmail,
+  staffEmail
+} from '../../../test-utils/fixtures/internal-staff-access.js'
 import { config } from '../../../config/config.js'
+import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
+import {
+  noAccessHeading,
+  noAccessTitle
+} from '../../../test-utils/fixtures/page-titles.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import {
   mockGetQuoteError,
   mockReadQuote
 } from '../../../test-utils/mock-get-quote.js'
+import { mockInternalStaffAccessCheck } from '../../../test-utils/mock-internal-staff-access-check.js'
 import {
   boundaryGeojson,
   unitSquareMapBounds
@@ -37,6 +47,7 @@ vi.mock(import('aws-embedded-metrics'), async (importOriginal) =>
 
 const attemptMetric = 'commitmentCertificateAccessAttempt'
 const deniedMetric = 'commitmentCertificateAccessDenied'
+const allowListMetric = 'commitmentCertificateAccessAllowList'
 const metricNames = () => mockPutMetric.mock.calls.map(([name]) => name)
 
 const { reference } = certificateQuote
@@ -67,6 +78,7 @@ describe('Commitment certificate page', () => {
   describe('access', () => {
     beforeEach(() => {
       config.set('isMetricsEnabled', true)
+      mockInternalStaffAccessCheck(mswServer)
     })
 
     afterEach(() => {
@@ -157,6 +169,97 @@ describe('Commitment certificate page', () => {
       expect(response.statusCode).toBe(403)
       expect(response.payload).not.toContain(agent.developerFullName)
       expect(response.payload).not.toContain(pageHeading)
+    })
+
+    describe('allow-list', () => {
+      it.each([
+        ['another user', agent],
+        ['a quote with no committed user', { ...agent, user: null }]
+      ])(
+        'should show a user on the allow-list the certificate for %s',
+        async (_, quote) => {
+          const { cookie: staffCookie } = await signIn({
+            claims: {
+              sub: otherDefraIdUserSub,
+              email: staffEmail
+            }
+          })
+          const requests = mockInternalStaffAccessCheck(mswServer, {
+            allowedEmails: [allowListedStaffEmail]
+          })
+          mockReadQuote(mswServer, quote)
+
+          const response = await getResponse({
+            server: getServer(),
+            requestUrl: pagePath,
+            cookie: staffCookie
+          })
+
+          expect(response.statusCode).toBe(200)
+          expect(response.payload).toContain(pageHeading)
+          expect(requests).toEqual([
+            {
+              accessType: 'commitment_certificate',
+              email: staffEmail
+            }
+          ])
+          expect(metricNames()).toEqual([attemptMetric, allowListMetric])
+        }
+      )
+
+      it.each([
+        ['is not on the allow-list', 200, 403],
+        ['has an email the allow-list check rejects as invalid', 400, 403],
+        ['cannot be checked because the allow-list check fails', 500, 500]
+      ])(
+        'should not show the certificate to a user who %s',
+        async (_, checkStatus, expectedStatus) => {
+          const { cookie: otherCookie } = await signIn({
+            claims: {
+              sub: otherDefraIdUserSub
+            }
+          })
+          mockInternalStaffAccessCheck(mswServer, { status: checkStatus })
+          mockReadQuote(mswServer, agent)
+
+          const response = await getResponse({
+            server: getServer(),
+            requestUrl: pagePath,
+            cookie: otherCookie
+          })
+
+          expect(response.statusCode).toBe(expectedStatus)
+          expect(response.payload).not.toContain(pageHeading)
+        }
+      )
+
+      it('should not ask the backend for the owner', async () => {
+        const requests = mockInternalStaffAccessCheck(mswServer)
+
+        await load(agent)
+
+        expect(requests).toEqual([])
+      })
+    })
+
+    it('should show the you do not have access page with Natural England contact details', async () => {
+      const { cookie: otherCookie } = await signIn({
+        claims: { sub: otherDefraIdUserSub }
+      })
+      mockReadQuote(mswServer, agent)
+
+      const document = await loadPage({
+        requestUrl: pagePath,
+        server: getServer(),
+        cookie: otherCookie
+      })
+
+      expect(document.title).toBe(noAccessTitle)
+      expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+        noAccessHeading
+      )
+      expect(queryByRole(document, 'link', { name: 'Back' })).toBeNull()
+      assertContactDetails(document)
     })
 
     it('should deny a quote with no committed user', async () => {

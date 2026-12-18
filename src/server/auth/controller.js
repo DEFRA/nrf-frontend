@@ -1,5 +1,6 @@
 import crypto from 'node:crypto'
 import Jwt from '@hapi/jwt'
+import joi from 'joi'
 import { createLogger } from '../common/helpers/logging/logger.js'
 import { getSafeRedirect } from '../common/helpers/safe-redirect.js'
 import { createUserSession } from '../plugins/defra-identity.js'
@@ -9,24 +10,23 @@ import {
   AUTH_SIGN_IN_PATH,
   CHANGE_ORGANISATION_QUERY_PARAM,
   REDIRECT_TO_QUERY_PARAM,
-  RETURN_PATH,
-  SIGNED_OUT_PATH
+  RETURN_PATH
 } from './auth-urls.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { buildFrontendUrl } from '../common/helpers/build-frontend-url.js'
 import { routePath as startPath } from '../manage/start-page/route-path.js'
 import { getOrganisationFromToken } from './get-organisation-from-auth-token.js'
+import { requestToUseSession } from '../request-to-use/helpers/request-to-use-session/index.js'
+import { clearAllSessionData } from '../common/helpers/journey-session/index.js'
+import { signOutFormFieldKeys } from './sign-out-form.js'
 import {
-  clearAccountAnswers,
-  requestToUseSession
-} from '../request-to-use/helpers/request-to-use-session/index.js'
-import { clearValidationFlashFromCache } from '../common/helpers/form-validation-session/index.js'
+  SIGNED_OUT_REDIRECT_KEY,
+  SIGN_OUT_STATE_KEY,
+  clearSignedInUserAnswers,
+  signOutThroughDefraId
+} from './sign-out.js'
 
 const logger = createLogger()
-
-// Kept apart from the sign-in's redirectTo so a sign-out the user abandons at
-// Defra ID cannot send their next sign-in to that page
-const SIGNED_OUT_REDIRECT_KEY = 'signedOutRedirectTo'
 
 /**
  * @param {import('@hapi/hapi').ResponseToolkit} h
@@ -78,21 +78,8 @@ async function discardPreviousSession(request, newRelationshipId) {
         relationshipId !== null && relationshipId !== newRelationshipId
     )
   ) {
-    clearAccountAnswers(request)
-    clearValidationFlashFromCache(request)
+    clearSignedInUserAnswers(request)
   }
-}
-
-/**
- * Clears what the signed-in user entered (their address and the account answers,
- * and any form values flashed after a failed post), so whoever signs in next on
- * this browser starts clean.
- * @param {import('@hapi/hapi').Request} request
- * @returns {void}
- */
-function clearSignedInUserAnswers(request) {
-  clearAccountAnswers(request)
-  clearValidationFlashFromCache(request)
 }
 
 /**
@@ -258,61 +245,30 @@ export const signInOidcController = {
 }
 
 /**
- * Sign out handler - clears the local session then redirects the browser to the
- * Defra ID end_session_endpoint to sign out of B2C and any upstream IdPs.
- *
- * This is a top-level GET redirect rather than a form POST: the app's CSP
- * `form-action` directive does not allow the B2C origin, so a form submission
- * from this page to the end_session_endpoint would be blocked by the browser.
- * A redirect is not a form submission, so `form-action` does not apply. The
- * id_token_hint therefore rides in the query string (B2C supports GET sign-out).
+ * Sign out handler, for a posted sign-out form. Defra ID recommends a form POST
+ * for its end session endpoint: the id token it needs can make a URL too long.
+ * A user whose session has already ended has nothing to sign out of at Defra
+ * ID, but what they entered is still cleared.
  */
 export const signOutController = {
-  async handler(request, h) {
+  handler(request, h) {
     if (!request.auth.isAuthenticated || !request.auth.credentials) {
-      return h.redirect(startPath)
+      clearAllSessionData(request)
+      return h.redirect(startPath).code(statusCodes.redirectAfterPost)
     }
 
-    const { sessionId, idToken } = request.auth.credentials
-
-    // Clear the local session before handing off to Defra ID
-    const sessionCache = request.server.app.sessionCache
-    await sessionCache.drop(sessionId)
-    request.yar.clear('sessionId')
-    clearSignedInUserAnswers(request)
-    request.yar.set(
-      SIGNED_OUT_REDIRECT_KEY,
-      getSafeRedirect(request.query[REDIRECT_TO_QUERY_PARAM])
-    )
-
-    logger.info(`User session ${sessionId} signed out`)
-
-    try {
-      const oidcConfig = await getOidcConfig(logger)
-      const endSessionUrl = new URL(oidcConfig.end_session_endpoint)
-      const postLogoutRedirectUri = buildFrontendUrl(SIGNED_OUT_PATH)
-      const state = crypto.randomBytes(16).toString('base64url')
-      request.yar.set('signout_state', state)
-      endSessionUrl.searchParams.set('id_token_hint', idToken)
-      endSessionUrl.searchParams.set(
-        'post_logout_redirect_uri',
-        postLogoutRedirectUri
-      )
-      endSessionUrl.searchParams.set('state', state)
-
-      return h.redirect(endSessionUrl.toString())
-    } catch (error) {
-      // The local session is already cleared; fall back to home rather than 500
-      logger.error(
-        error,
-        'Failed to build Defra ID sign-out URL; signed out locally only'
-      )
-      request.yar.clear(SIGNED_OUT_REDIRECT_KEY)
-      return h.redirect(startPath)
-    }
+    return signOutThroughDefraId({
+      request,
+      h,
+      redirectTo: request.query[REDIRECT_TO_QUERY_PARAM]
+    })
   },
   options: {
-    auth: 'defra-session' // Requires active session
+    // In try mode, so a POST whose session has ended still reaches the handler
+    auth: { strategy: 'defra-session', mode: 'try' },
+    validate: {
+      payload: joi.object(signOutFormFieldKeys())
+    }
   }
 }
 
@@ -323,8 +279,8 @@ export const signOutController = {
  */
 export const signOutOidcController = {
   async handler(request, h) {
-    const expectedState = request.yar.get('signout_state')
-    request.yar.clear('signout_state')
+    const expectedState = request.yar.get(SIGN_OUT_STATE_KEY)
+    request.yar.clear(SIGN_OUT_STATE_KEY)
     if (expectedState && request.query.state !== expectedState) {
       logger.warn(
         { expected: expectedState, received: request.query.state },

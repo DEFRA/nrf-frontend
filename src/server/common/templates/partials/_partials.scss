@@ -1,3 +1,5 @@
+@use 'govuk-frontend' as *;
+
 .analytics-disabled-banner {
   background: #d2e2f1;
   padding: 8px 15px;
@@ -16,4 +18,20 @@ body:has(.no-service-header) {
   .govuk-service-navigation {
     display: none;
   }
+}
+
+.app-sign-out-form {
+  margin: 0;
+}
+
+// A button for the posted sign-out form, looking like the navigation's links,
+// whose colours are set for :link and :visited, which a button never is
+.app-sign-out-form__button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: govuk-functional-colour(link);
+  font: inherit;
+  cursor: pointer;
 }
