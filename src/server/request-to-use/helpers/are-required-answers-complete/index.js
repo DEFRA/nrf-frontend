@@ -5,13 +5,18 @@ import { variationOptions } from '../../variation/options.js'
 /**
  * Whether the planning amendment answers that apply have been given: the
  * original permission answer only applies to an amendment, and its reference
- * only when the original permission was committed to the levy.
+ * only when the original permission was committed to the levy. That
+ * reference only counts once the current boundary has matched its boundary.
  * @param {import('../../../common/types/session.js').RequestToUseSessionData | null} requestToUse - the request to use session data
  * @returns {boolean}
  */
 const hasPlanningAmendmentAnswers = (requestToUse) => {
-  const { variation, originalCommitted, originalNrlReference } =
-    requestToUse ?? {}
+  const {
+    variation,
+    originalCommitted,
+    originalNrlReference,
+    originalBoundaryMatched
+  } = requestToUse ?? {}
   const isAmendmentAnswered = variationOptions.some(
     ({ value }) => value === variation
   )
@@ -24,7 +29,8 @@ const hasPlanningAmendmentAnswers = (requestToUse) => {
     (variation !== 'yes' ||
       (isOriginalPermissionAnswered &&
         (originalCommitted !== 'yes' ||
-          referenceParam.validate(originalNrlReference).error === undefined)))
+          (referenceParam.validate(originalNrlReference).error === undefined &&
+            originalBoundaryMatched === true))))
   )
 }
 

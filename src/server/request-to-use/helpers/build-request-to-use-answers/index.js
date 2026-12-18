@@ -16,6 +16,7 @@ import { getDisplayName } from '../../../common/helpers/get-organisation-heading
  * @property {string} [variation]
  * @property {string} [originalCommitted]
  * @property {string} [originalNrlReference]
+ * @property {boolean} [originalBoundaryMatched]
  */
 
 /**

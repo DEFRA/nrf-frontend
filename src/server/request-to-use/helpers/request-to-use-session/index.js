@@ -27,6 +27,11 @@ const originalNrlReference = originalReferenceValidation()
   .extract('originalReference')
   .optional()
 
+// Whether the current boundary matched the original reference's. The
+// reference is kept even when it did not, for the not matched pages to show,
+// so this says whether it can be used.
+const originalBoundaryMatched = joi.boolean().optional()
+
 const acceptLevy = acceptLevyValidation().extract('acceptLevy').optional()
 
 const intendedUserType = defraAccountUserTypeValidation().extract(
@@ -112,6 +117,7 @@ export const requestToUseSession = createSessionNamespace({
   schema: joi.object({
     nrlReference,
     originalNrlReference,
+    originalBoundaryMatched,
     levy,
     acceptLevy,
     variation,
@@ -122,15 +128,17 @@ export const requestToUseSession = createSessionNamespace({
 })
 
 /**
- * Saves the NRL reference for the original planning permission, leaving the
- * rest of the request to use session untouched.
+ * Saves the NRL reference for the original planning permission and whether
+ * the current boundary matched its boundary, leaving the rest of the request
+ * to use session untouched.
  * @param {import('@hapi/hapi').Request} request
- * @param {{ originalReference: string }} payload
+ * @param {{ originalReference: string, boundaryMatched: boolean }} answer
  * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
-export const saveOriginalReference = (request, payload) =>
+export const saveOriginalReference = (request, answer) =>
   requestToUseSession.save(request, {
-    originalNrlReference: payload.originalReference
+    originalNrlReference: answer.originalReference,
+    originalBoundaryMatched: answer.boundaryMatched
   })
 
 /**

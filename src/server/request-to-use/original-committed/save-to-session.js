@@ -11,6 +11,7 @@ export const saveOriginalCommitted = (request, payload) =>
   requestToUseSession.save(request, {
     ...payload,
     ...(payload.originalCommitted === 'no' && {
-      originalNrlReference: undefined
+      originalNrlReference: undefined,
+      originalBoundaryMatched: undefined
     })
   })
