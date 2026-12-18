@@ -1,5 +1,4 @@
-import { isDeepStrictEqual } from 'node:util'
-import { toAmendment } from '../build-request-to-use-answers/index.js'
+import { getCapacityOriginalReference } from '../build-request-to-use-answers/index.js'
 import {
   clearLevy,
   requestToUseSession
@@ -7,23 +6,20 @@ import {
 
 /**
  * @param {import('@hapi/hapi').Request} request
- * @returns {ReturnType<typeof toAmendment> & { originalBoundaryMatched?: boolean }} the amendment answers that apply, and whether the original's boundary matched
+ * @returns {string | undefined} the original NRL reference the capacity check sends
  */
-const getAmendment = (request) => {
-  const requestToUse = requestToUseSession.get(request) ?? {}
-  return {
-    ...toAmendment(requestToUse),
-    originalBoundaryMatched: requestToUse.originalBoundaryMatched
-  }
-}
+const getCapacityReference = (request) =>
+  getCapacityOriginalReference(requestToUseSession.get(request) ?? {})
 
 /**
  * Wraps an amendment change page's save so the levy is cleared when the save
- * changes the amendment answers that apply. The capacity check behind the levy
- * depends on them (an amendment of a committed original only checks the units
- * it adds), so without this a user could change them on check your answers
- * and submit without going back through the review page. The save must be
- * synchronous, because the answers are compared as soon as it returns.
+ * changes the original NRL reference the capacity check behind the levy sends
+ * (an amendment of a committed original whose boundary matched only checks
+ * the units it adds). Without this a user could change it on check your
+ * answers and submit without going back through the review page. Other
+ * amendment changes leave the capacity check the same, so keep the levy. The
+ * save must be synchronous, because the reference is compared as soon as it
+ * returns.
  * @template {any[]} Args
  * @template Result
  * @param {(request: import('@hapi/hapi').Request, ...args: Args) => Result} save - the save to run
@@ -31,9 +27,9 @@ const getAmendment = (request) => {
  */
 export const clearLevyWhenAmendmentChanges = (save) =>
   function saveAndClearLevyOnChange(request, ...args) {
-    const previous = getAmendment(request)
+    const previous = getCapacityReference(request)
     const result = save(request, ...args)
-    if (!isDeepStrictEqual(getAmendment(request), previous)) {
+    if (getCapacityReference(request) !== previous) {
       clearLevy(request)
     }
     return result

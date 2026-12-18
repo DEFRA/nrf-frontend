@@ -95,6 +95,18 @@ export const toAmendment = ({
 }
 
 /**
+ * The original NRL reference the capacity check sends, so only the units the
+ * amendment adds are checked: only for an amendment of a committed original
+ * whose boundary matched the current one.
+ * @param {AmendmentSessionAnswers} requestToUse - the request to use session data
+ * @returns {string | undefined}
+ */
+export const getCapacityOriginalReference = (requestToUse) =>
+  requestToUse.originalBoundaryMatched
+    ? toAmendment(requestToUse).originalNrlReference
+    : undefined
+
+/**
  * Builds the request to use answers from the session and the signed-in Defra
  * ID profile. An agent types the developer's name; everyone else's comes from
  * their Defra ID account.

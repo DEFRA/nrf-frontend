@@ -6,7 +6,7 @@ import { getBoundaryDropoutPath } from '../../quote/helpers/boundary-dropout/ind
 import { getQuoteDataFromCache } from '../../quote/helpers/quote-session-cache/index.js'
 import { routePath as acceptLevyPath } from '../accept-levy/route-path.js'
 import { routePath as notEnoughCapacityPath } from '../not-enough-capacity/route-path.js'
-import { toAmendment } from '../helpers/build-request-to-use-answers/index.js'
+import { getCapacityOriginalReference } from '../helpers/build-request-to-use-answers/index.js'
 import { dropoutPageAliases } from '../helpers/change-answer/index.js'
 import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
 
@@ -22,13 +22,11 @@ import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
  * @returns {Promise<boolean>}
  */
 const hasEnoughCapacity = async ({ request, housingUnits, edpId }) => {
-  const requestToUse = requestToUseSession.get(request) ?? {}
-  const { originalNrlReference } = toAmendment(requestToUse)
   const outcome = await checkCapacityInBackend({
     housingUnits,
-    originalNrlReference: requestToUse.originalBoundaryMatched
-      ? originalNrlReference
-      : undefined,
+    originalNrlReference: getCapacityOriginalReference(
+      requestToUseSession.get(request) ?? {}
+    ),
     edpId
   })
   return outcome !== CAPACITY_OUTCOMES.notEnoughCapacity

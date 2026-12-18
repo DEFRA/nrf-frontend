@@ -25,11 +25,6 @@ describe('clearLevyWhenAmendmentChanges', () => {
       save: (request) => saveVariation(request, { variation: 'no' })
     },
     {
-      scenario: 'the amendment answer changes to yes',
-      requestToUse: acceptedRequest,
-      save: (request) => saveVariation(request, { variation: 'yes' })
-    },
-    {
       scenario: 'the original permission answer changes',
       save: (request) =>
         saveOriginalCommitted(request, { originalCommitted: 'no' })
@@ -83,6 +78,34 @@ describe('clearLevyWhenAmendmentChanges', () => {
     clearLevyWhenAmendmentChanges(save)(request)
 
     expect(requestToUseSession.get(request)).toEqual(committedAmendment)
+  })
+
+  // Without a matched original NRL reference every unit is checked either way
+  it.each([
+    {
+      scenario: 'the amendment answer changes to yes',
+      requestToUse: acceptedRequest,
+      save: (request) => saveVariation(request, { variation: 'yes' })
+    },
+    {
+      scenario:
+        'an amendment of an uncommitted original changes to not an amendment',
+      requestToUse: {
+        ...acceptedRequest,
+        variation: 'yes',
+        originalCommitted: 'no'
+      },
+      save: (request) => saveVariation(request, { variation: 'no' })
+    }
+  ])('should keep the levy when $scenario', ({ requestToUse, save }) => {
+    const request = createRequest(requestToUse)
+
+    clearLevyWhenAmendmentChanges(save)(request)
+
+    expect(requestToUseSession.get(request)).toMatchObject({
+      levy: acceptedRequest.levy,
+      acceptLevy: 'yes'
+    })
   })
 
   it('should pass the arguments to the save and return its result', () => {
