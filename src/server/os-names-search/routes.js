@@ -1,12 +1,13 @@
 import { config } from '../../config/config.js'
 import { createLogger } from '../common/helpers/logging/logger.js'
 import { statusCodes } from '../common/constants/status-codes.js'
+import { routePath } from './route-path.js'
 
 const logger = createLogger()
 
 const osNamesApiUrl = 'https://api.os.uk/search/names/v1/find'
 
-export const routePath = '/os-names-search'
+export { routePath }
 
 function buildOsNamesUrl(query) {
   const params = new URLSearchParams({
