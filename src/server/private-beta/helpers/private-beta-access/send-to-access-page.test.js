@@ -1,6 +1,7 @@
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
 import { createMockYar } from '../../../../test-utils/create-mock-yar.js'
 import { accessCookieName } from '../../../../test-utils/fixtures/private-beta.js'
+import { createMockGateRequest } from '../../../../test-utils/create-mock-request.js'
 import { sendToAccessPage } from './send-to-access-page.js'
 
 const ACCESS_PAGE_PATH = '/private-beta-signup'
@@ -9,33 +10,11 @@ const CHANGE_UNIT_NUMBER_PATH = '/quote/unit-number'
 const CHANGE_MODE_SEARCH = '?change=true'
 const PRIVATE_BETA_KEY = 'privateBeta'
 
-/**
- * @param {object} [options]
- * @param {string} [options.method]
- * @param {string} [options.path]
- * @param {string} [options.search] the query string, with its leading ?
- * @param {boolean} [options.hasPage] whether a GET route is registered at the path
- * @param {ReturnType<typeof createMockYar>} [options.yar]
- */
-const createRequest = ({
-  method = 'get',
-  path = COOKIES_PATH,
-  search = '',
-  hasPage = true,
-  yar = createMockYar()
-} = {}) => ({
-  method,
-  path,
-  url: { search },
-  yar,
-  server: { match: () => (hasPage ? {} : null) }
-})
-
 describe('sendToAccessPage', () => {
   it('redirects a GET to the access page with the status code unchanged', () => {
     const h = createMockRedirectToolkit()
 
-    sendToAccessPage({ request: createRequest(), h })
+    sendToAccessPage({ request: createMockGateRequest(), h })
 
     expect(h.redirect).toHaveBeenCalledWith(ACCESS_PAGE_PATH)
     expect(h.response.code).not.toHaveBeenCalled()
@@ -45,7 +24,7 @@ describe('sendToAccessPage', () => {
   it('redirects a submit with a 303, so the form is not sent again', () => {
     const h = createMockRedirectToolkit()
 
-    sendToAccessPage({ request: createRequest({ method: 'post' }), h })
+    sendToAccessPage({ request: createMockGateRequest({ method: 'post' }), h })
 
     expect(h.response.code).toHaveBeenCalledWith(303)
   })
@@ -55,7 +34,7 @@ describe('sendToAccessPage', () => {
     const yar = createMockYar()
 
     sendToAccessPage({
-      request: createRequest({
+      request: createMockGateRequest({
         path: CHANGE_UNIT_NUMBER_PATH,
         search: CHANGE_MODE_SEARCH,
         yar
@@ -72,7 +51,10 @@ describe('sendToAccessPage', () => {
     const h = createMockRedirectToolkit()
     const yar = createMockYar()
 
-    sendToAccessPage({ request: createRequest({ method: 'post', yar }), h })
+    sendToAccessPage({
+      request: createMockGateRequest({ method: 'post', yar }),
+      h
+    })
 
     expect(yar.get(PRIVATE_BETA_KEY)).toEqual({ redirectTo: COOKIES_PATH })
   })
@@ -82,7 +64,7 @@ describe('sendToAccessPage', () => {
     const yar = createMockYar()
 
     sendToAccessPage({
-      request: createRequest({
+      request: createMockGateRequest({
         method: 'post',
         path: '/quote/draw-boundary/save',
         hasPage: false,
@@ -105,7 +87,10 @@ describe('sendToAccessPage', () => {
       const h = createMockRedirectToolkit()
       const yar = createMockYar()
 
-      sendToAccessPage({ request: createRequest({ path, method, yar }), h })
+      sendToAccessPage({
+        request: createMockGateRequest({ path, method, yar }),
+        h
+      })
 
       expect(yar.get(PRIVATE_BETA_KEY)).toBeNull()
     }
@@ -113,11 +98,15 @@ describe('sendToAccessPage', () => {
 
   it('ends the access cookie only when asked', () => {
     const withoutEnding = createMockRedirectToolkit()
-    sendToAccessPage({ request: createRequest(), h: withoutEnding })
+    sendToAccessPage({ request: createMockGateRequest(), h: withoutEnding })
     expect(withoutEnding.response.unstate).not.toHaveBeenCalled()
 
     const ending = createMockRedirectToolkit()
-    sendToAccessPage({ request: createRequest(), h: ending, clearCookie: true })
+    sendToAccessPage({
+      request: createMockGateRequest(),
+      h: ending,
+      clearCookie: true
+    })
     expect(ending.response.unstate).toHaveBeenCalledWith(accessCookieName)
   })
 })

@@ -1,3 +1,4 @@
+import { malformedEmail } from '../../../../test-utils/fixtures/emails.js'
 import {
   invitedEmail,
   maskedInvitedEmail,
@@ -28,6 +29,6 @@ describe('maskEmail', () => {
   )
 
   it('masks a value that has no @ sign', () => {
-    expect(maskEmail('not-an-email')).toBe('n***')
+    expect(maskEmail(malformedEmail)).toBe('n***')
   })
 })

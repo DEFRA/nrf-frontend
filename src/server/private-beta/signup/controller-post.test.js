@@ -1,13 +1,12 @@
-import { getByRole, within } from '@testing-library/dom'
-import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
+import { getByRole } from '@testing-library/dom'
+import { accessCookieHeadersIn } from '../../../test-utils/access-cookie.js'
+import { errorPageHeading } from '../../../test-utils/fixtures/page-titles.js'
 import {
-  accessCookieName,
   invitedEmail,
   maskedUninvitedEmail,
   uninvitedEmail
 } from '../../../test-utils/fixtures/private-beta.js'
 import { getResponseAndCookie } from '../../../test-utils/get-response-and-cookie.js'
-import { loadPage } from '../../../test-utils/load-page.js'
 import { mockLogger } from '../../../test-utils/mock-logger.js'
 import { mockPrivateBetaUsersCheck } from '../../../test-utils/mock-private-beta-users-check.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
@@ -22,7 +21,6 @@ vi.mock(import('../../common/helpers/logging/logger.js'), async () =>
 const ACCESS_PAGE_PATH = '/private-beta-signup'
 const START_PAGE_PATH = '/manage/start-page'
 const COOKIES_PATH = '/cookies'
-const accessCookieHeader = new RegExp(`^${accessCookieName}=[0-9a-f-]{36};`)
 
 describe('Private beta access page submit', () => {
   const getServer = setupTestServer()
@@ -34,15 +32,6 @@ describe('Private beta access page submit', () => {
       server: getServer(),
       formData: { email }
     })
-
-  /**
-   * @param {import('@hapi/hapi').ServerInjectResponse} response
-   * @returns {string[]} the Set-Cookie headers of the response that set the access cookie
-   */
-  const accessCookiesIn = (response) =>
-    (response.headers['set-cookie'] ?? []).filter((header) =>
-      accessCookieHeader.test(header)
-    )
 
   it('asks the backend whether the address is invited, with the address in the request body', async () => {
     const requests = mockPrivateBetaUsersCheck(mswServer, {
@@ -61,28 +50,7 @@ describe('Private beta access page submit', () => {
 
     const { response } = await submitEmail(invitedEmail)
 
-    expect(accessCookiesIn(response)).toHaveLength(1)
-  })
-
-  it('sends the user back to the form with the error and the address when the address is not invited', async () => {
-    mockPrivateBetaUsersCheck(mswServer)
-
-    const { response, cookie } = await submitEmail(uninvitedEmail)
-
-    expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${ACCESS_PAGE_PATH}#`)
-
-    const document = await loadPage({
-      requestUrl: ACCESS_PAGE_PATH,
-      server: getServer(),
-      cookie
-    })
-    const errorLink = within(getByRole(document, 'alert')).getByRole('link', {
-      name: emailErrorMessages.notInvited
-    })
-    expect(document.querySelector(errorLink.getAttribute('href'))).toHaveValue(
-      uninvitedEmail
-    )
+    expect(accessCookieHeadersIn(response)).toHaveLength(1)
   })
 
   it('gives no access when the address is not invited', async () => {
@@ -90,7 +58,7 @@ describe('Private beta access page submit', () => {
 
     const { response } = await submitEmail(uninvitedEmail)
 
-    expect(accessCookiesIn(response)).toHaveLength(0)
+    expect(accessCookieHeadersIn(response)).toHaveLength(0)
   })
 
   it('logs the refused address masked', async () => {
@@ -110,10 +78,12 @@ describe('Private beta access page submit', () => {
   it('shows the error page, and gives no access, when the backend cannot be asked', async () => {
     mockPrivateBetaUsersCheck(mswServer, { status: 500 })
 
-    const { response } = await submitEmail(invitedEmail)
+    const { response, document } = await submitEmail(invitedEmail)
 
-    expect(response.statusCode).toBe(500)
-    expect(accessCookiesIn(response)).toHaveLength(0)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      errorPageHeading
+    )
+    expect(accessCookieHeadersIn(response)).toHaveLength(0)
   })
 
   it('sends the user to the page that was remembered for them', async () => {

@@ -33,7 +33,11 @@ const DATA_PATHS = [
   '/os-names-search'
 ]
 
-const isUnder = (path, parent) =>
+/**
+ * @param {{ path: string, parent: string }} params
+ * @returns {boolean} whether the path is the parent or lies under it
+ */
+const isUnder = ({ path, parent }) =>
   path === parent || path.startsWith(`${parent}/`)
 
 /**
@@ -53,6 +57,6 @@ export const isSkipped = (request) =>
  * @returns {boolean}
  */
 export const isPageRequest = (request) =>
-  !DATA_PATHS.some((path) => isUnder(request.path, path)) &&
+  !DATA_PATHS.some((parent) => isUnder({ path: request.path, parent })) &&
   (request.method === 'get' ||
     Boolean(request.server.match('get', request.path)))

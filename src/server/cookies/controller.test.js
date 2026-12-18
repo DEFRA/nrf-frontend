@@ -10,6 +10,7 @@ import {
   saveValidationFlashToCache
 } from '../common/helpers/form-validation-session/index.js'
 import { unsafeRedirectUrls } from '../../test-utils/fixtures/unsafe-redirect-urls.js'
+import { cookiesPageHeading } from '../../test-utils/fixtures/page-titles.js'
 
 vi.mock('./helpers/cookie-preferences.js')
 vi.mock('./helpers/cookie-service.js')
@@ -64,7 +65,7 @@ describe('cookiesController (GET)', () => {
     cookiesController.handler(mockRequest, mockH)
 
     expect(mockH.view).toHaveBeenCalledWith('cookies/index', {
-      pageTitle: 'Cookies on Nature restoration levy',
+      pageTitle: cookiesPageHeading,
       payload: { analytics: undefined },
       showSuccessBanner: false,
       backUrl: startPagePath,

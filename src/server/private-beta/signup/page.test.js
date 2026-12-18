@@ -11,6 +11,7 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
+import { privateBetaAccessPageHeading } from '../../../test-utils/fixtures/page-titles.js'
 import {
   invitedEmail as validEmail,
   uninvitedEmail
@@ -18,10 +19,8 @@ import {
 
 const pagePath = '/private-beta-signup'
 const startPagePath = '/manage/start-page'
-const pageTitle =
-  'Enter your email address to access the Manage the nature restoration levy service - Nature restoration levy - GOV.UK'
-const pageHeading =
-  'Enter your email address to access the Manage the nature restoration levy service'
+const pageTitle = `${privateBetaAccessPageHeading} - Nature restoration levy - GOV.UK`
+const pageHeading = privateBetaAccessPageHeading
 const sectionHeadings = [
   'Understanding how you will help shape our service in private beta',
   'Nature restoration levy'

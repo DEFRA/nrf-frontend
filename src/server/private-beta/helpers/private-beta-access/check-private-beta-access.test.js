@@ -1,12 +1,16 @@
-import { config } from '../../../../config/config.js'
 import {
   accessCookieName,
   invitedEmail,
   maskedInvitedEmail,
   uninvitedEmail
 } from '../../../../test-utils/fixtures/private-beta.js'
+import { createMockGateRequest } from '../../../../test-utils/create-mock-request.js'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
-import { createMockYar } from '../../../../test-utils/create-mock-yar.js'
+import {
+  MINUTE_MS,
+  accessTtlMs,
+  fakeDate
+} from '../../../../test-utils/fake-date.js'
 import { mockLogger } from '../../../../test-utils/mock-logger.js'
 import { mockPrivateBetaUsersCheck } from '../../../../test-utils/mock-private-beta-users-check.js'
 import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
@@ -20,34 +24,24 @@ vi.mock(import('../../../common/helpers/logging/logger.js'), async () =>
 )
 
 const ACCESS_PAGE_PATH = '/private-beta-signup'
-const COOKIES_PATH = '/cookies'
-const MINUTE_MS = 60 * 1000
-const accessTtlMs = config.get('privateBeta.accessTtl')
 
 describe('checkPrivateBetaAccess', () => {
   const getServer = setupTestServer()
   const mswServer = setupMswServer()
+  const cache = () => getServer().app.privateBetaAccessCache
 
-  /**
-   * @param {{ path?: string, cookie?: string }} [options] cookie: the access cookie the browser holds
-   */
-  const createRequest = ({ path = COOKIES_PATH, cookie } = {}) => ({
-    method: 'get',
-    path,
-    url: { search: '' },
-    yar: createMockYar(),
-    state: cookie ? { [accessCookieName]: cookie } : {},
-    server: {
-      match: () => ({}),
-      app: { privateBetaAccessCache: getServer().app.privateBetaAccessCache }
-    }
-  })
+  fakeDate()
 
   it('lets every request through while access is not required', async () => {
     const requests = mockPrivateBetaUsersCheck(mswServer)
     const h = createMockRedirectToolkit()
 
-    expect(await checkPrivateBetaAccess(createRequest(), h)).toBe(h.continue)
+    const continued = await checkPrivateBetaAccess(
+      createMockGateRequest({ cache: cache() }),
+      h
+    )
+
+    expect(continued).toBe(h.continue)
     expect(requests).toHaveLength(0)
   })
 
@@ -55,9 +49,12 @@ describe('checkPrivateBetaAccess', () => {
     const h = createMockRedirectToolkit()
 
     await withPrivateBetaAccessRequired(async () => {
-      expect(
-        await checkPrivateBetaAccess(createRequest({ path: '/health' }), h)
-      ).toBe(h.continue)
+      const continued = await checkPrivateBetaAccess(
+        createMockGateRequest({ path: '/health', cache: cache() }),
+        h
+      )
+
+      expect(continued).toBe(h.continue)
     })
   })
 
@@ -66,7 +63,7 @@ describe('checkPrivateBetaAccess', () => {
     const h = createMockRedirectToolkit()
 
     await withPrivateBetaAccessRequired(async () => {
-      await checkPrivateBetaAccess(createRequest(), h)
+      await checkPrivateBetaAccess(createMockGateRequest({ cache: cache() }), h)
     })
 
     expect(h.redirect).toHaveBeenCalledWith(ACCESS_PAGE_PATH)
@@ -79,29 +76,25 @@ describe('checkPrivateBetaAccess', () => {
       invitedEmails: [invitedEmail]
     })
     const h = createMockRedirectToolkit()
-    vi.useFakeTimers({ toFake: ['Date'] })
 
-    try {
-      await withPrivateBetaAccessRequired(async () => {
-        const request = createRequest()
-        const cookie = await grantAccess({ request, email: invitedEmail })
-        vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
-
-        expect(
-          await checkPrivateBetaAccess(
-            { ...request, state: { [accessCookieName]: cookie } },
-            h
-          )
-        ).toBe(h.continue)
-
-        vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
-        expect(
-          await getServer().app.privateBetaAccessCache.get(cookie)
-        ).toEqual({ email: invitedEmail })
+    await withPrivateBetaAccessRequired(async () => {
+      const cookie = await grantAccess({
+        request: createMockGateRequest({ cache: cache() }),
+        email: invitedEmail
       })
-    } finally {
-      vi.useRealTimers()
-    }
+      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+
+      const continued = await checkPrivateBetaAccess(
+        createMockGateRequest({ cookie, cache: cache() }),
+        h
+      )
+      expect(continued).toBe(h.continue)
+
+      // Nearly two periods after the grant, but one period less a minute
+      // since the request that restarted the access
+      vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+      expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
+    })
 
     expect(requests).toEqual([{ email: invitedEmail }])
   })
@@ -113,17 +106,17 @@ describe('checkPrivateBetaAccess', () => {
     const h = createMockRedirectToolkit()
 
     await withPrivateBetaAccessRequired(async () => {
-      const request = createRequest()
-      const cookie = await grantAccess({ request, email: invitedEmail })
+      const cookie = await grantAccess({
+        request: createMockGateRequest({ cache: cache() }),
+        email: invitedEmail
+      })
 
       await checkPrivateBetaAccess(
-        { ...request, state: { [accessCookieName]: cookie } },
+        createMockGateRequest({ cookie, cache: cache() }),
         h
       )
 
-      expect(
-        await getServer().app.privateBetaAccessCache.get(cookie)
-      ).toBeNull()
+      expect(await cache().get(cookie)).toBeNull()
     })
 
     expect(requests).toEqual([{ email: invitedEmail }])
@@ -140,20 +133,20 @@ describe('checkPrivateBetaAccess', () => {
     const h = createMockRedirectToolkit()
 
     await withPrivateBetaAccessRequired(async () => {
-      const request = createRequest()
-      const cookie = await grantAccess({ request, email: invitedEmail })
+      const cookie = await grantAccess({
+        request: createMockGateRequest({ cache: cache() }),
+        email: invitedEmail
+      })
 
       await expect(
         checkPrivateBetaAccess(
-          { ...request, state: { [accessCookieName]: cookie } },
+          createMockGateRequest({ cookie, cache: cache() }),
           h
         )
       ).rejects.toThrow()
 
       expect(h.redirect).not.toHaveBeenCalled()
-      expect(await getServer().app.privateBetaAccessCache.get(cookie)).toEqual({
-        email: invitedEmail
-      })
+      expect(await cache().get(cookie)).toEqual({ email: invitedEmail })
     })
   })
 })

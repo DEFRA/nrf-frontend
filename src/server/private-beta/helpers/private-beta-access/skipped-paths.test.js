@@ -1,15 +1,5 @@
+import { createMockGateRequest } from '../../../../test-utils/create-mock-request.js'
 import { isPageRequest, isSkipped } from './skipped-paths.js'
-
-/**
- * @param {string} path
- * @param {{ method?: string, hasPage?: boolean }} [options] hasPage: whether
- *   a GET route is registered at the path
- */
-const createRequest = (path, { method = 'get', hasPage = true } = {}) => ({
-  method,
-  path,
-  server: { match: () => (hasPage ? {} : null) }
-})
 
 describe('isSkipped', () => {
   it.each([
@@ -25,7 +15,7 @@ describe('isSkipped', () => {
     '/admin/tile-cache',
     '/public/javascripts/application.js'
   ])('skips %s', (path) => {
-    expect(isSkipped(createRequest(path))).toBe(true)
+    expect(isSkipped(createMockGateRequest({ path }))).toBe(true)
   })
 
   it.each([
@@ -37,24 +27,30 @@ describe('isSkipped', () => {
     '/os-names-search',
     '/publicity'
   ])('does not skip %s', (path) => {
-    expect(isSkipped(createRequest(path))).toBe(false)
+    expect(isSkipped(createMockGateRequest({ path }))).toBe(false)
   })
 })
 
 describe('isPageRequest', () => {
   it('is true for a GET of a page', () => {
-    expect(isPageRequest(createRequest('/cookies'))).toBe(true)
-  })
-
-  it('is true for a submit to a path that also serves a page', () => {
-    expect(isPageRequest(createRequest('/cookies', { method: 'post' }))).toBe(
+    expect(isPageRequest(createMockGateRequest({ path: '/cookies' }))).toBe(
       true
     )
   })
 
+  it('is true for a submit to a path that also serves a page', () => {
+    expect(isPageRequest(createMockGateRequest({ method: 'post' }))).toBe(true)
+  })
+
   it('is false for a submit to a path that serves no page', () => {
     expect(
-      isPageRequest(createRequest('/api/browser-logs', { method: 'post' }))
+      isPageRequest(
+        createMockGateRequest({
+          method: 'post',
+          path: '/api/browser-logs',
+          hasPage: false
+        })
+      )
     ).toBe(false)
   })
 
@@ -64,6 +60,6 @@ describe('isPageRequest', () => {
     '/impact-assessor-map/tiles/edp/7/1/2.mvt',
     '/os-names-search'
   ])('is false for %s, which a page requests as data', (path) => {
-    expect(isPageRequest(createRequest(path))).toBe(false)
+    expect(isPageRequest(createMockGateRequest({ path }))).toBe(false)
   })
 })

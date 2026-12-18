@@ -12,7 +12,7 @@ import getNextPage from './get-next-page.js'
 
 const logger = createLogger()
 
-export const notInvitedMessage =
+const notInvitedMessage =
   'This email address has not been invited to take part in our private beta. Check you have entered the correct email address.'
 
 export const privateBetaSignupPostController = {

@@ -1,11 +1,19 @@
 import { getAllByRole, getByRole } from '@testing-library/dom'
-import { config } from '../../../../config/config.js'
-import {
-  accessCookieName,
-  invitedEmail
-} from '../../../../test-utils/fixtures/private-beta.js'
+import { accessCookieHeadersIn } from '../../../../test-utils/access-cookie.js'
 import { enterPrivateBetaEmail } from '../../../../test-utils/enter-private-beta-email.js'
+import {
+  cookiesPageHeading,
+  errorPageHeading,
+  privateBetaAccessPageHeading
+} from '../../../../test-utils/fixtures/page-titles.js'
+import { invitedEmail } from '../../../../test-utils/fixtures/private-beta.js'
 import { savedQuote } from '../../../../test-utils/fixtures/saved-quote.js'
+import {
+  MINUTE_MS,
+  accessTtlMs,
+  fakeDate
+} from '../../../../test-utils/fake-date.js'
+import { getResponse } from '../../../../test-utils/get-response.js'
 import { getResponseAndCookie } from '../../../../test-utils/get-response-and-cookie.js'
 import { loadPage } from '../../../../test-utils/load-page.js'
 import { mockPrivateBetaUsersCheck } from '../../../../test-utils/mock-private-beta-users-check.js'
@@ -18,11 +26,8 @@ const ACCESS_PAGE_PATH = '/private-beta-signup'
 const START_PAGE_PATH = '/manage/start-page'
 const WHAT_WOULD_YOU_LIKE_TO_DO_PATH = '/manage/what-would-you-like-to-do'
 const COOKIES_PATH = '/cookies'
-const COOKIES_HEADING = 'Cookies on Nature restoration levy'
 const PLANNING_TYPE_PATH = '/quote/planning-type'
 const PLANNING_TYPE = savedQuote.planningType
-const MINUTE_MS = 60 * 1000
-const accessTtlMs = config.get('privateBeta.accessTtl')
 
 describe('Private beta access gate', () => {
   const getServer = setupTestServer()
@@ -39,35 +44,60 @@ describe('Private beta access gate', () => {
   const inviteTheAddress = () =>
     mockPrivateBetaUsersCheck(mswServer, { invitedEmails: [invitedEmail] })
 
-  /**
-   * @param {import('@hapi/hapi').ServerInjectResponse} response
-   * @returns {string | undefined} the Set-Cookie header of the access cookie, when the response sets it
-   */
-  const accessCookieIn = (response) =>
-    response.headers['set-cookie']?.find((header) =>
-      header.startsWith(`${accessCookieName}=`)
-    )
-
   const enterTheEmail = (cookie) =>
     enterPrivateBetaEmail({ server: getServer(), email: invitedEmail, cookie })
 
-  it.each([
-    '/cookies',
-    '/accessibility',
-    '/about',
-    '/manage/start-page',
-    '/analytics-internal'
-  ])(
-    'sends a user without access who opens %s to the access page',
-    async (path) => {
-      const { response } = await withPrivateBetaAccessRequired(() =>
-        getPage({ requestUrl: path })
-      )
+  /**
+   * What the cookies page shows a browser that holds the given cookies.
+   * @param {string | null} [cookie]
+   * @returns {Promise<string>} the page's heading, or an empty string when it has none
+   */
+  const cookiesHeadingWith = async (cookie) => {
+    const document = await loadPage({
+      requestUrl: COOKIES_PATH,
+      server: getServer(),
+      cookie
+    })
+    return getByRole(document, 'heading', { level: 1 }).textContent.trim()
+  }
 
-      expect(response.statusCode).toBe(302)
-      expect(response.headers.location).toBe(ACCESS_PAGE_PATH)
-    }
-  )
+  it.each([
+    [
+      'sends a user without access who opens the cookies page to the access page',
+      COOKIES_PATH
+    ],
+    [
+      'sends a user without access who opens the accessibility page to the access page',
+      '/accessibility'
+    ],
+    [
+      'sends a user without access who opens the about page to the access page',
+      '/about'
+    ],
+    [
+      'sends a user without access who opens the start page to the access page',
+      START_PAGE_PATH
+    ],
+    [
+      'sends a user without access who opens the analytics page to the access page',
+      '/analytics-internal'
+    ],
+    [
+      'refuses a request a page makes for data',
+      '/os-names-search?query=Norwich'
+    ],
+    [
+      'asks for an invited email address before the Defra ID sign-in',
+      '/request-to-use/enter-address'
+    ]
+  ])('%s', async (_title, requestUrl) => {
+    const { response } = await withPrivateBetaAccessRequired(() =>
+      getPage({ requestUrl })
+    )
+
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe(ACCESS_PAGE_PATH)
+  })
 
   it('sends a form submitted without access to the access page with a 303', async () => {
     const { response } = await withPrivateBetaAccessRequired(() =>
@@ -82,25 +112,26 @@ describe('Private beta access gate', () => {
     expect(response.headers.location).toBe(ACCESS_PAGE_PATH)
   })
 
-  it('refuses a request a page makes for data', async () => {
-    const { response } = await withPrivateBetaAccessRequired(() =>
-      getPage({ requestUrl: '/os-names-search?query=Norwich' })
+  it('does not gate the access page', async () => {
+    const document = await withPrivateBetaAccessRequired(() =>
+      loadPage({ requestUrl: ACCESS_PAGE_PATH, server: getServer() })
     )
 
-    expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(ACCESS_PAGE_PATH)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      privateBetaAccessPageHeading
+    )
   })
 
-  it.each(['/private-beta-signup', '/health', '/version'])(
-    'does not gate %s',
-    async (path) => {
-      const { response } = await withPrivateBetaAccessRequired(() =>
-        getPage({ requestUrl: path })
-      )
+  it.each([
+    ['/health', '{"message":"success"}'],
+    ['/version', '{"version":"unknown"}']
+  ])('does not gate %s, which answers %s', async (requestUrl, payload) => {
+    const response = await withPrivateBetaAccessRequired(() =>
+      getResponse({ server: getServer(), requestUrl })
+    )
 
-      expect(response.statusCode).toBe(200)
-    }
-  )
+    expect(response.payload).toBe(payload)
+  })
 
   it('lets the sign-out endpoint answer without access', async () => {
     const { response } = await withPrivateBetaAccessRequired(() =>
@@ -115,38 +146,19 @@ describe('Private beta access gate', () => {
     expect(response.headers.location).toBe(START_PAGE_PATH)
   })
 
-  it('asks for an invited email address before the Defra ID sign-in', async () => {
-    const { response } = await withPrivateBetaAccessRequired(() =>
-      getPage({ requestUrl: '/request-to-use/enter-address' })
-    )
-
-    expect(response.statusCode).toBe(302)
-    expect(response.headers.location).toBe(ACCESS_PAGE_PATH)
-  })
-
   it('returns the user to the page they opened once they enter an invited email address', async () => {
     inviteTheAddress()
 
-    const { cookie, document } = await withPrivateBetaAccessRequired(
-      async () => {
-        const refused = await getPage({ requestUrl: COOKIES_PATH })
-        const entry = await enterTheEmail(refused.cookie)
-        expect(entry.response.statusCode).toBe(303)
-        expect(entry.response.headers.location).toBe(COOKIES_PATH)
+    const heading = await withPrivateBetaAccessRequired(async () => {
+      const refused = await getPage({ requestUrl: COOKIES_PATH })
+      const entry = await enterTheEmail(refused.cookie)
+      expect(entry.response.statusCode).toBe(303)
+      expect(entry.response.headers.location).toBe(COOKIES_PATH)
 
-        const document = await loadPage({
-          requestUrl: COOKIES_PATH,
-          server: getServer(),
-          cookie: entry.cookie
-        })
-        return { cookie: entry.cookie, document }
-      }
-    )
+      return cookiesHeadingWith(entry.cookie)
+    })
 
-    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
-      COOKIES_HEADING
-    )
-    expect(cookie).toContain(accessCookieName)
+    expect(heading).toBe(cookiesPageHeading)
   })
 
   it('returns the user to the form they submitted without access', async () => {
@@ -187,13 +199,12 @@ describe('Private beta access gate', () => {
   it('lets a browser with access through, asking the backend for its email address', async () => {
     const requests = inviteTheAddress()
 
-    await withPrivateBetaAccessRequired(async () => {
+    const heading = await withPrivateBetaAccessRequired(async () => {
       const { cookie } = await enterTheEmail(undefined)
-      const { response } = await getPage({ requestUrl: COOKIES_PATH, cookie })
-
-      expect(response.statusCode).toBe(200)
+      return cookiesHeadingWith(cookie)
     })
 
+    expect(heading).toBe(cookiesPageHeading)
     // Once when the address was entered, once for the page the gate let through
     expect(requests).toEqual([{ email: invitedEmail }, { email: invitedEmail }])
   })
@@ -202,35 +213,27 @@ describe('Private beta access gate', () => {
     inviteTheAddress()
 
     const { response } = await enterTheEmail(undefined)
+    const [accessCookie] = accessCookieHeadersIn(response)
 
-    expect(accessCookieIn(response)).toContain('HttpOnly')
-    expect(accessCookieIn(response)).toContain('SameSite=Lax')
-    expect(accessCookieIn(response)).toContain('Path=/')
+    expect(accessCookie).toContain('HttpOnly')
+    expect(accessCookie).toContain('SameSite=Lax')
+    expect(accessCookie).toContain('Path=/')
   })
 
   describe('how long access lasts', () => {
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ['Date'] })
-    })
-
-    afterEach(() => {
-      vi.useRealTimers()
-    })
+    fakeDate()
 
     it('restarts the period of access on every request', async () => {
       inviteTheAddress()
 
       await withPrivateBetaAccessRequired(async () => {
         const { cookie } = await enterTheEmail(undefined)
-        vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
-
-        const first = await getPage({ requestUrl: COOKIES_PATH, cookie })
-        expect(first.response.statusCode).toBe(200)
 
         vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+        expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
 
-        const second = await getPage({ requestUrl: COOKIES_PATH, cookie })
-        expect(second.response.statusCode).toBe(200)
+        vi.setSystemTime(Date.now() + accessTtlMs - MINUTE_MS)
+        expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
       })
     })
 
@@ -289,11 +292,11 @@ describe('Private beta access gate', () => {
           server,
           cookie: entry.cookie
         })
-        const [savedAnswer] = getAllByRole(document, 'radio').filter(
-          (radio) => radio.value === PLANNING_TYPE
+        const radios = getAllByRole(document, 'radio')
+        expect(radios.filter((radio) => radio.value === PLANNING_TYPE)).toEqual(
+          [expect.toBeChecked()]
         )
-        expect(savedAnswer).toBeChecked()
-        getAllByRole(document, 'radio')
+        radios
           .filter((radio) => radio.value !== PLANNING_TYPE)
           .forEach((radio) => expect(radio).not.toBeChecked())
       })
@@ -311,7 +314,9 @@ describe('Private beta access gate', () => {
 
       expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe(ACCESS_PAGE_PATH)
-      expect(accessCookieIn(response)).toContain('Max-Age=0')
+      expect(accessCookieHeadersIn(response)).toEqual([
+        expect.stringContaining('Max-Age=0')
+      ])
     })
   })
 
@@ -320,10 +325,12 @@ describe('Private beta access gate', () => {
     const { cookie } = await enterTheEmail(undefined)
 
     mockPrivateBetaUsersCheck(mswServer, { status: 500 })
-    const { response } = await withPrivateBetaAccessRequired(() =>
-      getPage({ requestUrl: COOKIES_PATH, cookie })
+    const document = await withPrivateBetaAccessRequired(() =>
+      loadPage({ requestUrl: COOKIES_PATH, server: getServer(), cookie })
     )
 
-    expect(response.statusCode).toBe(500)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      errorPageHeading
+    )
   })
 })
