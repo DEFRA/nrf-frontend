@@ -1,4 +1,5 @@
 import { getByRole } from '@testing-library/dom'
+import { config } from '../../../config/config.js'
 import { accessCookieHeadersIn } from '../../../test-utils/access-cookie.js'
 import { enterPrivateBetaEmail } from '../../../test-utils/enter-private-beta-email.js'
 import { errorPageHeading } from '../../../test-utils/fixtures/page-titles.js'
@@ -20,6 +21,11 @@ vi.mock(import('../../common/helpers/logging/logger.js'), async () =>
 
 const START_PAGE_PATH = '/manage/start-page'
 const COOKIES_PATH = '/cookies'
+
+// Several tests here have an address refused, one after another and from one
+// client address. The server is built once for the file, so the allowance is
+// raised before it is built, or the limit would hold a later attempt.
+config.set('privateBeta.rateLimit.points', 100)
 
 describe('Private beta access page submit', () => {
   const getServer = setupTestServer()

@@ -5,21 +5,16 @@ import { getClientIp } from '../../../common/helpers/get-client-ip.js'
 import { createLogger } from '../../../common/helpers/logging/logger.js'
 
 const logger = createLogger()
-const KEY_PREFIX = 'private-beta-access'
+// Named for the limit alone, so that its keys are told apart from the access
+// grant's, which live in the same Redis
+const KEY_PREFIX = 'private-beta-rate-limit'
+const WINDOW_SECONDS = 1
 const oneSecondMs = 1000
-
-/**
- * The address an attempt is counted against: the one the platform's proxy
- * recorded, which a caller cannot choose.
- * @param {import('@hapi/hapi').Request} request
- * @returns {string}
- */
-const clientAddress = (request) => getClientIp(request, { trustProxy: true })
 
 /**
  * The limiter that counts attempts to enter the private beta, by client IP
  * address. It keeps its counts in Redis, so every instance of the service
- * shares one limit.
+ * shares one limit. The window is a second; the allowance is the only setting.
  * @param {import('../../../common/types/redis.js').RedisClient} redisClient
  * @returns {import('rate-limiter-flexible').RateLimiterRedis}
  */
@@ -28,7 +23,7 @@ export const createPrivateBetaRateLimiter = (redisClient) =>
     storeClient: redisClient,
     keyPrefix: KEY_PREFIX,
     points: config.get('privateBeta.rateLimit.points'),
-    duration: config.get('privateBeta.rateLimit.durationSeconds')
+    duration: WINDOW_SECONDS
   })
 
 /**
@@ -46,10 +41,18 @@ const tooManyAttempts = (result) => {
 }
 
 /**
+ * The address an attempt is counted against: the one the platform's proxy
+ * recorded, which a caller cannot choose.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {string}
+ */
+const clientAddress = (request) => getClientIp({ request, trustProxy: true })
+
+/**
  * Counts an attempt to enter the private beta against its client IP address,
  * before the invite list is read, and turns it away once the address is over
- * the limit. An invited address is given its point back by
- * giveBackPrivateBetaAttempt, so only refused attempts add up.
+ * the limit. An invited address gets its point back from refundInvitedAttempt,
+ * so only refused attempts add up.
  * @param {import('@hapi/hapi').Request} request
  * @param {import('@hapi/hapi').ResponseToolkit} h
  * @returns {Promise<import('@hapi/hapi').Lifecycle.ReturnValue>}
@@ -75,10 +78,11 @@ async function limitPrivateBetaAttempts(request, h) {
 export const privateBetaRateLimitPre = { method: limitPrivateBetaAttempts }
 
 /**
- * Gives an invited address back the point its attempt took.
+ * Gives back the point an invited attempt took when the limiter counted it,
+ * so that only refused attempts add up.
  * @param {import('@hapi/hapi').Request} request
  * @returns {Promise<void>}
  */
-export const giveBackPrivateBetaAttempt = async (request) => {
+export const refundInvitedAttempt = async (request) => {
   await request.server.app.privateBetaRateLimiter.reward(clientAddress(request))
 }
