@@ -67,10 +67,7 @@ export async function createServer() {
   // The private beta gate is registered first so that its onPreHandler runs
   // ahead of every other one, including the redirect to sign-in
   await server.register([
-    {
-      plugin: privateBetaAccess,
-      options: { redisClient }
-    },
+    { plugin: privateBetaAccess, options: { redisClient } },
     requestLogger,
     requestTracing,
     secureContext,

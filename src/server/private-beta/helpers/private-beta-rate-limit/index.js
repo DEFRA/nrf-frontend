@@ -59,15 +59,15 @@ async function limitPrivateBetaAttempts(request, h) {
     await request.server.app.privateBetaRateLimiter.consume(
       clientAddress(request)
     )
-  } catch (rejection) {
-    if (rejection instanceof RateLimiterRes) {
+  } catch (error) {
+    if (error instanceof RateLimiterRes) {
       logger.warn(
         { event: { action: 'private-beta-access-rate-limited' } },
         'Private beta access attempt turned away by the rate limit'
       )
-      throw tooManyAttempts(rejection)
+      throw tooManyAttempts(error)
     }
-    throw rejection
+    throw error
   }
   return h.continue
 }
