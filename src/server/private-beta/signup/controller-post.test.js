@@ -1,6 +1,9 @@
 import { getByRole } from '@testing-library/dom'
+import { beforeEach } from 'vitest'
 import { accessCookieHeadersIn } from '../../../test-utils/access-cookie.js'
+import { clearPrivateBetaRateLimit } from '../../../test-utils/clear-private-beta-rate-limit.js'
 import { enterPrivateBetaEmail } from '../../../test-utils/enter-private-beta-email.js'
+import { accessPageSubmitTestsAddress } from '../../../test-utils/fixtures/ip-addresses.js'
 import { errorPageHeading } from '../../../test-utils/fixtures/page-titles.js'
 import {
   invitedEmail,
@@ -25,6 +28,15 @@ describe('Private beta access page submit', () => {
   const getServer = setupTestServer()
   const mswServer = setupMswServer()
 
+  // Three of these tests have an attempt counted against the address, so each
+  // starts with nothing counted
+  beforeEach(async () => {
+    await clearPrivateBetaRateLimit({
+      server: getServer(),
+      addresses: [accessPageSubmitTestsAddress]
+    })
+  })
+
   it('asks the backend whether the address is invited, with the address in the request body', async () => {
     const requests = mockPrivateBetaUsersCheck(mswServer, {
       invitedEmails: [invitedEmail]
@@ -32,7 +44,8 @@ describe('Private beta access page submit', () => {
 
     const { response } = await enterPrivateBetaEmail({
       server: getServer(),
-      email: invitedEmail
+      email: invitedEmail,
+      clientIp: accessPageSubmitTestsAddress
     })
 
     expect(requests).toEqual([{ email: invitedEmail }])
@@ -45,7 +58,8 @@ describe('Private beta access page submit', () => {
 
     const { response } = await enterPrivateBetaEmail({
       server: getServer(),
-      email: invitedEmail
+      email: invitedEmail,
+      clientIp: accessPageSubmitTestsAddress
     })
 
     expect(accessCookieHeadersIn(response)).toHaveLength(1)
@@ -56,7 +70,8 @@ describe('Private beta access page submit', () => {
 
     const { response } = await enterPrivateBetaEmail({
       server: getServer(),
-      email: uninvitedEmail
+      email: uninvitedEmail,
+      clientIp: accessPageSubmitTestsAddress
     })
 
     expect(accessCookieHeadersIn(response)).toHaveLength(0)
@@ -65,7 +80,11 @@ describe('Private beta access page submit', () => {
   it('logs the refused address masked', async () => {
     mockPrivateBetaUsersCheck(mswServer)
 
-    await enterPrivateBetaEmail({ server: getServer(), email: uninvitedEmail })
+    await enterPrivateBetaEmail({
+      server: getServer(),
+      email: uninvitedEmail,
+      clientIp: accessPageSubmitTestsAddress
+    })
 
     expect(mockLogger.warn).toHaveBeenCalledExactlyOnceWith(
       { event: { action: 'private-beta-access-refused' } },
@@ -81,7 +100,8 @@ describe('Private beta access page submit', () => {
 
     const { response, document } = await enterPrivateBetaEmail({
       server: getServer(),
-      email: invitedEmail
+      email: invitedEmail,
+      clientIp: accessPageSubmitTestsAddress
     })
 
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
@@ -101,7 +121,8 @@ describe('Private beta access page submit', () => {
       const { response } = await enterPrivateBetaEmail({
         server: getServer(),
         email: invitedEmail,
-        cookie: refused.cookie
+        cookie: refused.cookie,
+        clientIp: accessPageSubmitTestsAddress
       })
 
       expect(response.statusCode).toBe(303)

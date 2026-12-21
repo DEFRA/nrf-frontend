@@ -22,6 +22,8 @@ const sessionTtlMs = threeHoursMs + oneHourMs
 const SESSION_RATE_LIMIT_MAX = 60
 const SESSION_RATE_LIMIT_MAX_TEST = 35
 
+const PRIVATE_BETA_RATE_LIMIT_POINTS = 3
+
 const isProduction = process.env.NODE_ENV === 'production'
 const isTest = process.env.NODE_ENV === 'test'
 
@@ -218,9 +220,10 @@ export const config = convict({
       env: 'SESSION_RATE_LIMIT_MAX_REQUESTS'
     }
   },
-  // Neither is set by an environment variable. There is no environment switch,
-  // and no environment changes how long access lasts, so the session above
-  // always outlasts access by an hour.
+  // None of them is set by an environment variable. There is no environment
+  // switch, and no environment changes how long access lasts or how many
+  // attempts an address gets, so the session above always outlasts access by
+  // an hour.
   privateBeta: {
     accessRequired: {
       doc: 'Whether a page is shown only to someone who has entered an invited email address on the private beta access page. Off in tests, which switch it on for the tests of the gate',
@@ -231,6 +234,13 @@ export const config = convict({
       doc: 'How long, in milliseconds, an invited email address gives access to the private beta. Every request starts the time again',
       format: Number,
       default: threeHoursMs
+    },
+    rateLimit: {
+      points: {
+        doc: 'Refused attempts to enter the private beta per IP address within one second, before the service answers with an error',
+        format: Number,
+        default: PRIVATE_BETA_RATE_LIMIT_POINTS
+      }
     }
   },
   redis: {

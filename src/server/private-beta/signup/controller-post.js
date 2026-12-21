@@ -7,6 +7,7 @@ import {
   grantAccess
 } from '../helpers/private-beta-access/access-grant/index.js'
 import { maskEmail } from '../helpers/mask-email/index.js'
+import { refundInvitedAttempt } from '../helpers/private-beta-rate-limit/index.js'
 import { takeRedirectTo } from '../helpers/private-beta-session/index.js'
 import getNextPage from './get-next-page.js'
 
@@ -23,6 +24,7 @@ export const privateBetaSignupPostController = {
       return refuseAccess({ request, h })
     }
 
+    await refundInvitedAttempt(request)
     const { redirectTo } = takeRedirectTo(request)
     const accessId = await grantAccess({ request, email })
     return h
