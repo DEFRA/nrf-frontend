@@ -2,7 +2,10 @@ import { RateLimiterMemory } from 'rate-limiter-flexible'
 import { describe, it } from 'vitest'
 import { createMockRateLimitRequest } from '../../../../test-utils/create-mock-rate-limit-request.js'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
-import { clientIpAddress } from '../../../../test-utils/fixtures/ip-addresses.js'
+import {
+  clientIpAddress,
+  spoofedIpAddresses
+} from '../../../../test-utils/fixtures/ip-addresses.js'
 import { mockLogger } from '../../../../test-utils/mock-logger.js'
 import { unreachableRedis } from '../../../../test-utils/unreachable-redis.js'
 import {
@@ -75,11 +78,11 @@ describe('Private beta rate limiter', () => {
     const h = createMockRedirectToolkit()
 
     const answers = []
-    for (let claim = 1; claim <= LIMIT + 1; claim++) {
+    for (const claimedIp of spoofedIpAddresses) {
       const request = createMockRateLimitRequest({
         limiter,
         clientIp: clientIpAddress,
-        claimedIp: `192.0.2.${claim}`
+        claimedIp
       })
       answers.push(
         await privateBetaRateLimitPre.method(request, h).then(

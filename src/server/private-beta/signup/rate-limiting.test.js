@@ -2,6 +2,7 @@ import { getByRole, getByText } from '@testing-library/dom'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 import { accessCookieHeadersIn } from '../../../test-utils/access-cookie.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
+import { clearPrivateBetaRateLimit } from '../../../test-utils/clear-private-beta-rate-limit.js'
 import { enterPrivateBetaEmail } from '../../../test-utils/enter-private-beta-email.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 import { malformedEmail } from '../../../test-utils/fixtures/emails.js'
@@ -9,7 +10,10 @@ import {
   clientIpAddress,
   otherClientIpAddress
 } from '../../../test-utils/fixtures/ip-addresses.js'
-import { errorPageHeading } from '../../../test-utils/fixtures/page-titles.js'
+import {
+  errorPageHeading,
+  privateBetaAccessEmailLabel
+} from '../../../test-utils/fixtures/page-titles.js'
 import {
   invitedEmail,
   uninvitedEmail
@@ -25,7 +29,7 @@ import { createPrivateBetaRateLimiter } from '../helpers/private-beta-rate-limit
 const ACCESS_PAGE_PATH = '/private-beta-signup'
 const START_PAGE_PATH = '/manage/start-page'
 const REFUSED_LOCATION = `${ACCESS_PAGE_PATH}#`
-const inputLabel = 'Enter your email address'
+const inputLabel = privateBetaAccessEmailLabel
 // The allowance the config sets
 const LIMIT = 3
 // The status of each submit once an address has used up the limit
@@ -43,14 +47,16 @@ describe('Private beta access page rate limiting', () => {
   const getServer = setupTestServer()
   const mswServer = setupMswServer()
   const limiter = () => getServer().app.privateBetaRateLimiter
-  const addresses = [clientIpAddress, otherClientIpAddress]
 
   beforeAll(() => {
     limiter().duration = COUNTING_WINDOW_SECONDS
   })
 
   beforeEach(async () => {
-    await Promise.all(addresses.map((clientIp) => limiter().delete(clientIp)))
+    await clearPrivateBetaRateLimit({
+      server: getServer(),
+      addresses: [clientIpAddress, otherClientIpAddress]
+    })
   })
 
   afterAll(() => {
