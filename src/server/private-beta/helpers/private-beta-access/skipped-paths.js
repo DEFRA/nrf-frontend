@@ -6,6 +6,7 @@ import {
   RETURN_PATH,
   SIGNED_OUT_PATH
 } from '../../../auth/auth-urls.js'
+import { COOKIE_ROUTE } from '../../../cookies/helpers/constants.js'
 import { routePath as impactAssessorMapPath } from '../../../impact-assessor-map/route-path.js'
 import { routePath as osBaseMapPath } from '../../../os-base-map/route-path.js'
 import { routePath as osNamesSearchPath } from '../../../os-names-search/route-path.js'
@@ -43,6 +44,16 @@ const DATA_PATHS = [
 const isUnder = ({ path, parent }) =>
   path === parent || path.startsWith(`${parent}/`)
 
+// The cookie banner is on the access page, so its submit must pass before an
+// email address is entered. It sets only the browser's own cookie; the page it
+// sends the browser back to is gated like any other request.
+/**
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {boolean}
+ */
+const isCookieChoiceSubmit = (request) =>
+  request.method === 'post' && request.path === COOKIE_ROUTE
+
 /**
  * Whether a request needs no invited email address.
  * @param {import('@hapi/hapi').Request} request
@@ -50,6 +61,7 @@ const isUnder = ({ path, parent }) =>
  */
 export const isSkipped = (request) =>
   SKIPPED_PATHS.has(request.path) ||
+  isCookieChoiceSubmit(request) ||
   request.path.startsWith(`${config.get('assetPath')}/`)
 
 /**

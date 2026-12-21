@@ -1,4 +1,4 @@
-import { getAllByRole, getByRole } from '@testing-library/dom'
+import { getAllByRole, getByRole, queryByRole } from '@testing-library/dom'
 import { accessCookieHeadersIn } from '../../../../test-utils/access-cookie.js'
 import { enterPrivateBetaEmail } from '../../../../test-utils/enter-private-beta-email.js'
 import {
@@ -146,6 +146,52 @@ describe('Private beta access gate', () => {
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(START_PAGE_PATH)
   })
+
+  it.each([
+    ['accepts', 'yes'],
+    ['rejects', 'no']
+  ])(
+    'lets a visitor without access who %s analytics cookies from the banner on the access page do so, and keeps the page they asked for',
+    async (_, analytics) => {
+      inviteTheAddress()
+
+      await withPrivateBetaAccessRequired(async () => {
+        const refused = await getPage({ requestUrl: START_PAGE_PATH })
+        const choice = await submitForm({
+          requestUrl: COOKIES_PATH,
+          server: getServer(),
+          formData: {
+            analytics,
+            source: 'banner',
+            redirectUrl: ACCESS_PAGE_PATH
+          },
+          cookie: refused.cookie
+        })
+
+        expect(choice.response.statusCode).toBe(303)
+        expect(choice.response.headers.location).toBe(
+          `${ACCESS_PAGE_PATH}?cookies_updated=1`
+        )
+
+        const document = await loadPage({
+          requestUrl: choice.response.headers.location,
+          server: getServer(),
+          cookie: choice.cookie
+        })
+        expect(
+          getByRole(document, 'link', { name: 'change your cookie settings' })
+        ).toBeInTheDocument()
+        expect(
+          queryByRole(document, 'button', { name: 'Accept analytics cookies' })
+        ).toBeNull()
+
+        const entry = await enterTheEmail(choice.cookie)
+
+        expect(entry.response.statusCode).toBe(303)
+        expect(entry.response.headers.location).toBe(START_PAGE_PATH)
+      })
+    }
+  )
 
   it('returns the user to the page they opened once they enter an invited email address', async () => {
     inviteTheAddress()

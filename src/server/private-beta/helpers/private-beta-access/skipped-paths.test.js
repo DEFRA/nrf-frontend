@@ -18,6 +18,12 @@ describe('isSkipped', () => {
     expect(isSkipped(createMockGateRequest({ path }))).toBe(true)
   })
 
+  it('skips the submit of the cookie banner, which changes only the cookies the browser itself holds', () => {
+    expect(
+      isSkipped(createMockGateRequest({ method: 'post', path: '/cookies' }))
+    ).toBe(true)
+  })
+
   it.each([
     '/cookies',
     '/accessibility',
