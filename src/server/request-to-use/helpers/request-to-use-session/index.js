@@ -235,32 +235,55 @@ export const getAddressForCurrentAccount = (request) =>
   })
 
 /**
- * Clears the levy calculation and the accepted levy, so a changed housing
- * units answer or boundary cannot be submitted with the levy priced before it.
- * Without a levy, the pages after the review page send the user back to it to
- * price a new one.
- * @param {import('@hapi/hapi').Request} request
- * @returns {void}
+ * Whether a levy is saved with every field the commitment certificate request
+ * needs. A levy priced by an earlier release has no EDP, so it counts as no
+ * levy and the review page prices a new one.
+ * @param {import('../../../common/types/session.js').RequestToUseSessionData | null} [requestToUse] - the request to use session data
+ * @returns {boolean}
  */
-export const clearLevy = (request) => {
-  requestToUseSession.save(request, { levy: undefined, acceptLevy: undefined })
-}
+export const hasCompleteLevy = (requestToUse) =>
+  Boolean(requestToUse?.levy) &&
+  levy.validate(requestToUse.levy).error === undefined
 
 /**
- * Records that an answer the impact depends on has changed, so the commitment
- * certificate request asks for the impact to be assessed again. A boundary
- * change is never forgotten by a later units change.
+ * The re-assessment to record after a change: a boundary change is never
+ * forgotten by a later units change.
+ * @param {object} params
+ * @param {import('../../../common/types/session.js').ReassessImpactFlag} [params.previous] - the flag already saved
+ * @param {boolean} params.boundaryChanged - whether it was the boundary that changed
+ * @returns {import('../../../common/types/session.js').ReassessImpactFlag}
+ */
+const toReassessImpactFlag = ({ previous, boundaryChanged }) => ({
+  boundaryChanged: Boolean(previous?.boundaryChanged) || boundaryChanged
+})
+
+/**
+ * Clears the levy calculation and the accepted levy, so a changed answer
+ * cannot be submitted with the levy priced before it. Without a levy, the
+ * pages after the review page send the user back to it to price a new one.
+ * A changed housing units answer or boundary is also recorded, in the same
+ * save, so the commitment certificate request asks for the impact to be
+ * assessed again. A new boundary must be compared with the original
+ * reference's again, so whether the old one matched is cleared.
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request
- * @param {boolean} params.boundaryChanged whether it was the boundary that changed
+ * @param {'housingUnits' | 'boundaryGeojson'} [params.changedAnswer] - the quote answer that changed, when it was one the impact depends on
  * @returns {void}
  */
-export const flagImpactReassessment = ({ request, boundaryChanged }) => {
-  const previous = requestToUseSession.get(request)?.reassessImpact
+export const clearLevy = ({ request, changedAnswer }) => {
+  const clearedLevy = { levy: undefined, acceptLevy: undefined }
+  if (!changedAnswer) {
+    requestToUseSession.save(request, clearedLevy)
+    return
+  }
+  const boundaryChanged = changedAnswer === 'boundaryGeojson'
   requestToUseSession.save(request, {
-    reassessImpact: {
-      boundaryChanged: Boolean(previous?.boundaryChanged) || boundaryChanged
-    }
+    ...clearedLevy,
+    reassessImpact: toReassessImpactFlag({
+      previous: requestToUseSession.get(request)?.reassessImpact,
+      boundaryChanged
+    }),
+    ...(boundaryChanged && { originalBoundaryMatched: undefined })
   })
 }
 

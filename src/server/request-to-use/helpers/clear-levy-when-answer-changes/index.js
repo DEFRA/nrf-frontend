@@ -1,9 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getQuoteDataFromCache } from '../../../quote/helpers/quote-session-cache/index.js'
-import {
-  clearLevy,
-  flagImpactReassessment
-} from '../request-to-use-session/index.js'
+import { clearLevy } from '../request-to-use-session/index.js'
 
 /**
  * Wraps a change page's save (a `saveToSession` or a route handler) so the
@@ -17,7 +14,7 @@ import {
  * @param {object} params
  * @param {'housingUnits' | 'boundaryGeojson'} params.answer - the quote answer the levy depends on
  * @param {(request: import('@hapi/hapi').Request, ...args: Args) => Result} params.save - the save to run
- * @returns {(request: import('@hapi/hapi').Request, ...args: Args) => Result} the save, clearing the levy after a change
+ * @returns {(request: import('@hapi/hapi').Request, ...args: Args) => Result} the save, clearing the levy and recording the re-assessment after a change
  */
 export const clearLevyWhenAnswerChanges = ({ answer, save }) =>
   function saveAndClearLevyOnChange(request, ...args) {
@@ -26,11 +23,7 @@ export const clearLevyWhenAnswerChanges = ({ answer, save }) =>
     if (
       !isDeepStrictEqual(getQuoteDataFromCache(request)?.[answer], previous)
     ) {
-      clearLevy(request)
-      flagImpactReassessment({
-        request,
-        boundaryChanged: answer === 'boundaryGeojson'
-      })
+      clearLevy({ request, changedAnswer: answer })
     }
     return result
   }

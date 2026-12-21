@@ -180,6 +180,14 @@ describe('buildRequestToUseAnswers', () => {
     const { individual } = checkYourAnswersSessions
     const uploadedFilename = 'new-site-boundary.geojson'
 
+    /**
+     * Builds an individual's answers with the given re-assessment flag and
+     * quote answers.
+     * @param {object} params
+     * @param {import('../../../common/types/session.js').ReassessImpactFlag} [params.reassessImpact] - the request to use session's flag
+     * @param {Partial<import('../../../common/types/session.js').QuoteSessionData>} [params.quoteAnswers] - quote answers added to the planning type
+     * @returns {import('./index.js').RequestToUseAnswers}
+     */
     const buildWith = ({ reassessImpact, quoteAnswers = {} }) =>
       buildRequestToUseAnswers({
         requestToUse: { ...individual, reassessImpact },
@@ -201,45 +209,54 @@ describe('buildRequestToUseAnswers', () => {
       ).toBeUndefined()
     })
 
-    it('sends a new uploaded boundary with its file name, in a shape the backend accepts', () => {
-      const answers = buildWith({
-        reassessImpact: { boundaryChanged: true },
-        quoteAnswers: {
+    // The boundary type answer is saved before the new boundary, so an
+    // abandoned change leaves it out of step with the saved boundary
+    it.each(['upload', 'draw'])(
+      'sends a new uploaded boundary with its file name, in a shape the backend accepts, when the saved boundary type is %s',
+      (boundaryEntryType) => {
+        const answers = buildWith({
+          reassessImpact: { boundaryChanged: true },
+          quoteAnswers: {
+            boundaryEntryType,
+            boundaryFilename: uploadedFilename,
+            boundaryGeojson: {
+              ...boundaryGeojsonWithEdp,
+              boundaryFilename: uploadedFilename
+            }
+          }
+        })
+
+        expect(answers.reassessImpact.boundary).toEqual({
           boundaryEntryType: 'upload',
           boundaryFilename: uploadedFilename,
-          boundaryGeojson: {
-            ...boundaryGeojsonWithEdp,
-            boundaryFilename: uploadedFilename
-          }
-        }
-      })
-
-      expect(answers.reassessImpact.boundary).toEqual({
-        boundaryEntryType: 'upload',
-        boundaryFilename: uploadedFilename,
-        boundaryGeojson: boundaryGeojsonWithEdp
-      })
-      expect(
-        commitmentCertificateSchema.validate(toPayload(answers)).error
-      ).toBeUndefined()
-    })
-
-    it('sends a new drawn boundary without a file name', () => {
-      const answers = buildWith({
-        reassessImpact: { boundaryChanged: true },
-        quoteAnswers: {
-          boundaryEntryType: 'draw',
-          boundaryFilename: null,
           boundaryGeojson: boundaryGeojsonWithEdp
-        }
-      })
+        })
+        expect(
+          commitmentCertificateSchema.validate(toPayload(answers)).error
+        ).toBeUndefined()
+      }
+    )
 
-      expect(answers.reassessImpact.boundary).not.toHaveProperty(
-        'boundaryFilename'
-      )
-      expect(
-        commitmentCertificateSchema.validate(toPayload(answers)).error
-      ).toBeUndefined()
-    })
+    it.each(['draw', 'upload'])(
+      'sends a new drawn boundary without a file name, in a shape the backend accepts, when the saved boundary type is %s',
+      (boundaryEntryType) => {
+        const answers = buildWith({
+          reassessImpact: { boundaryChanged: true },
+          quoteAnswers: {
+            boundaryEntryType,
+            boundaryFilename: null,
+            boundaryGeojson: boundaryGeojsonWithEdp
+          }
+        })
+
+        expect(answers.reassessImpact.boundary).toEqual({
+          boundaryEntryType: 'draw',
+          boundaryGeojson: boundaryGeojsonWithEdp
+        })
+        expect(
+          commitmentCertificateSchema.validate(toPayload(answers)).error
+        ).toBeUndefined()
+      }
+    )
   })
 })

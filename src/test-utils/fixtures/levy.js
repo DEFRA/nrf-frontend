@@ -13,3 +13,12 @@ export const recalculatedLevy = {
   calculatorVersion: 1,
   units: 10
 }
+
+const {
+  edpId: _edpId,
+  edpName: _edpName,
+  ...levyFieldsWithoutEdp
+} = recalculatedLevy
+
+// A levy saved by a release from before the levy endpoint returned the EDP
+export const levyWithoutEdp = levyFieldsWithoutEdp

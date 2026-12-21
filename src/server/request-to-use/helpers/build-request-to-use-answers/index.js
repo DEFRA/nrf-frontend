@@ -130,8 +130,10 @@ const toBoundaryCheckPayload = ({
 /**
  * The re-assessment to request, when the housing units or boundary changed:
  * the saved boundary goes with it only when it was the boundary that changed.
- * A file name is only sent for an uploaded boundary. A changed boundary is
- * always in the quote session, as check your answers needs complete answers.
+ * The type comes from the file name, as on the review page, because the
+ * boundary type answer is saved before the new boundary and an abandoned
+ * change leaves it out of step. A changed boundary is always in the quote
+ * session, as check your answers needs complete answers.
  * @param {object} params
  * @param {import('../../../common/types/session.js').ReassessImpactFlag} [params.reassessImpact] - the request to use session's flag
  * @param {import('../../../common/types/session.js').QuoteSessionData | null} params.quote - the quote session data
@@ -144,13 +146,16 @@ export const toReassessImpact = ({ reassessImpact, quote }) => {
   if (!reassessImpact.boundaryChanged || !quote?.boundaryGeojson) {
     return {}
   }
-  const { boundaryEntryType, boundaryGeojson, boundaryFilename } = quote
+  const { boundaryGeojson, boundaryFilename } = quote
+  const payload = toBoundaryCheckPayload(boundaryGeojson)
   return {
-    boundary: {
-      boundaryEntryType,
-      boundaryGeojson: toBoundaryCheckPayload(boundaryGeojson),
-      ...(boundaryEntryType === 'upload' && { boundaryFilename })
-    }
+    boundary: boundaryFilename
+      ? {
+          boundaryEntryType: 'upload',
+          boundaryGeojson: payload,
+          boundaryFilename
+        }
+      : { boundaryEntryType: 'draw', boundaryGeojson: payload }
   }
 }
 
