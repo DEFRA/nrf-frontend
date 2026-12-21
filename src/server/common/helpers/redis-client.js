@@ -70,7 +70,7 @@ export function buildRedisClient(redisConfig) {
  * Resolves once the ioredis client has connected and is ready to serve
  * commands, or rejects if it is not ready within the timeout. ioredis retries
  * connections internally, so transient errors are ignored until the deadline.
- * @param {import('ioredis').Redis | import('ioredis').Cluster} client
+ * @param {import('../types/redis.js').RedisClient} client
  * @param {number} [timeoutMs]
  * @returns {Promise<void>}
  */

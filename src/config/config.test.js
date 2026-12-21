@@ -35,6 +35,10 @@ describe('#config', () => {
       expect(prodConfig.get('privateBeta.accessRequired')).toBe(true)
     })
 
+    it('privateBeta.rateLimit.points is 3', () => {
+      expect(prodConfig.get('privateBeta.rateLimit.points')).toBe(3)
+    })
+
     test('redis.port is 6379', () => {
       expect(prodConfig.get('redis.port')).toBe('6379')
     })
@@ -96,6 +100,10 @@ describe('#config', () => {
 
     it('privateBeta.accessRequired is false', () => {
       expect(config.get('privateBeta.accessRequired')).toBe(false)
+    })
+
+    it('privateBeta.rateLimit.points is 3 under tests too', () => {
+      expect(config.get('privateBeta.rateLimit.points')).toBe(3)
     })
 
     test('redis.port is 6380', () => {

@@ -60,6 +60,7 @@ function getErrorPage(response) {
  * @param {number} options.statusCode - HTTP status of the Boom response
  * @param {string} options.errorMessage - human-readable message for the status
  * @param {string} [options.completeDetailsPath] - where the incomplete details page links to, when the error names one; the page's own link applies otherwise
+ * @param {Record<string, string | string[]>} [options.headers] - headers the error set for the caller, such as Retry-After, which the new response would otherwise drop
  * @param {import('@hapi/hapi').ResponseToolkit} options.h - Hapi response toolkit
  * @returns {import('@hapi/hapi').ResponseObject} Hapi view response
  */
@@ -68,14 +69,19 @@ function renderErrorPage({
   statusCode,
   errorMessage,
   completeDetailsPath,
+  headers = {},
   h
 }) {
-  return h.view(template, {
+  const page = h.view(template, {
     pageTitle: getPageTitle(errorMessage),
     pageHeading: errorMessage,
     statusCode,
     completeDetailsPath
   })
+  return Object.entries(headers).reduce(
+    (response, [name, value]) => response.header(name, value),
+    page
+  )
 }
 
 export function catchAll(request, h) {
@@ -97,6 +103,7 @@ export function catchAll(request, h) {
     statusCode,
     errorMessage,
     completeDetailsPath: response.data?.completeDetailsPath,
+    headers: response.output.headers,
     h
   }).code(statusCode)
 }

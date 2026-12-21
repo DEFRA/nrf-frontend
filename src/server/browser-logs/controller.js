@@ -14,7 +14,7 @@ export const browserLogsController = {
         assign: 'rateLimit',
         method: async function (request, h) {
           try {
-            const key = request.yar?.id ?? getClientIp(request)
+            const key = request.yar?.id ?? getClientIp({ request })
             await getBrowserLogsRateLimiter().consume(key)
           } catch {
             return h.response().code(statusCodes.tooManyRequests).takeover()

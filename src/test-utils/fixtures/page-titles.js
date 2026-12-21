@@ -10,4 +10,6 @@ export const cookiesPageHeading = 'Cookies on Nature restoration levy'
 export const privateBetaAccessPageHeading =
   'Enter your email address to access the Manage the nature restoration levy service'
 
+export const privateBetaAccessEmailLabel = 'Enter your email address'
+
 export const errorPageHeading = 'Sorry, there is a problem with the service'

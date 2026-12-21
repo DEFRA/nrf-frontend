@@ -1,6 +1,7 @@
 import { getAllByRole, getByRole, queryByRole } from '@testing-library/dom'
 import { accessCookieHeadersIn } from '../../../../test-utils/access-cookie.js'
 import { enterPrivateBetaEmail } from '../../../../test-utils/enter-private-beta-email.js'
+import { accessGateTestsAddress } from '../../../../test-utils/fixtures/ip-addresses.js'
 import {
   cookiesPageHeading,
   errorPageHeading,
@@ -46,7 +47,12 @@ describe('Private beta access gate', () => {
     mockPrivateBetaUsersCheck(mswServer, { invitedEmails: [invitedEmail] })
 
   const enterTheEmail = (cookie) =>
-    enterPrivateBetaEmail({ server: getServer(), email: invitedEmail, cookie })
+    enterPrivateBetaEmail({
+      server: getServer(),
+      email: invitedEmail,
+      cookie,
+      clientIp: accessGateTestsAddress
+    })
 
   /**
    * What the cookies page shows a browser that holds the given cookies.
