@@ -20,7 +20,8 @@ export { routePath }
  *         required: true
  *         schema:
  *           type: string
- *           pattern: ^NRL-\d{6}$
+ *           pattern: ^[Nn][Rr][Ll]-\d{6}$
+ *         description: Case-insensitive; a lowercase reference is uppercased before it is checked
  *     responses:
  *       200:
  *         description: HTML commitment certificate page
@@ -42,7 +43,7 @@ export default [
     rules: { requireAuth: true },
     options: {
       validate: {
-        params: joi.object({ reference: referenceParam }),
+        params: joi.object({ reference: referenceParam.uppercase() }),
         failAction: respondNotFound
       }
     },
