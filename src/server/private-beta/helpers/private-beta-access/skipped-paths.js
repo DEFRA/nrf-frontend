@@ -44,10 +44,11 @@ const DATA_PATHS = [
 const isUnder = ({ path, parent }) =>
   path === parent || path.startsWith(`${parent}/`)
 
-// The cookie banner is on the access page, so its submit must pass before an
-// email address is entered. It sets only the browser's own cookie; the page it
-// sends the browser back to is gated like any other request.
 /**
+ * Whether a request is the cookie banner's submit. The banner is on the access
+ * page, so its submit must pass before an email address is entered. It sets
+ * only the browser's own cookie; the page it sends the browser back to is gated
+ * like any other request.
  * @param {import('@hapi/hapi').Request} request
  * @returns {boolean}
  */

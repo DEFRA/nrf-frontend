@@ -5,6 +5,7 @@ import {
   within
 } from '@testing-library/dom'
 import { config } from '../../../config/config.js'
+import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-cookies.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockPrivateBetaUsersCheck } from '../../../test-utils/mock-private-beta-users-check.js'
@@ -21,10 +22,10 @@ import {
   invitedEmail as validEmail,
   uninvitedEmail
 } from '../../../test-utils/fixtures/private-beta.js'
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
 
 const pagePath = '/private-beta-signup'
 const startPagePath = '/manage/start-page'
-const cookiesPath = '/cookies'
 const pageTitle = `${privateBetaAccessPageHeading} - Nature restoration levy - GOV.UK`
 const pageHeading = privateBetaAccessPageHeading
 const sectionHeadings = [
@@ -203,10 +204,8 @@ describe('Private beta access page', () => {
   })
 
   describe('Google Tag Manager', () => {
-    const TEST_GTM_ID = 'GTM-TEST123'
-
     beforeEach(() => {
-      config.set('gtmId', TEST_GTM_ID)
+      config.set('gtmId', testGtmContainerId)
     })
 
     afterEach(() => {
@@ -214,19 +213,15 @@ describe('Private beta access page', () => {
     })
 
     it('should load for a visitor who has accepted analytics cookies', async () => {
-      const { cookie } = await submitForm({
-        requestUrl: cookiesPath,
-        server: getServer(),
-        formData: { analytics: 'yes', source: 'page' }
-      })
+      const cookie = await acceptAnalyticsCookies({ server: getServer() })
 
       const document = await loadForm(cookie)
       const { getByTestId, queryByTestId } = within(document.documentElement)
 
       const gtmHead = getByTestId('gtm-head')
       expect(gtmHead).toHaveAttribute('nonce')
-      expect(gtmHead.textContent).toContain(`'${TEST_GTM_ID}'`)
-      expect(getByTestId('gtm-body').innerHTML).toContain(TEST_GTM_ID)
+      expect(gtmHead.textContent).toContain(`'${testGtmContainerId}'`)
+      expect(getByTestId('gtm-body').innerHTML).toContain(testGtmContainerId)
       expect(queryByTestId('ga-cookie-clear')).toBeNull()
     })
 
