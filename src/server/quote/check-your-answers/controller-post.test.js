@@ -5,15 +5,19 @@ import { routePath } from './routes.js'
 import { routePath as routePathConfirmation } from '../confirmation/routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
+import { saveDrawnBoundary } from '../../../test-utils/save-drawn-boundary.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import {
   boundaryGeojson,
-  boundaryGeojsonWithExcludedArea
+  boundaryGeojsonWithExcludedArea,
+  redrawnBoundaryGeojsonWithEdp
 } from '../../../test-utils/fixtures/boundary-geojson.js'
+import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 
 const checkYourAnswersPath = '/quote/check-your-answers'
+const { reference: nrlReference } = fullQuote
 
 const backendUrl = config.get('backend').apiUrl
 const MAX = config.get('sessionRateLimit.maxRequestsPerSession')
@@ -28,7 +32,7 @@ describe('quoteSubmitController', () => {
     sessionCookie = await withValidQuoteSession(getServer())
     mswServer.use(
       http.post(`${backendUrl}/quotes`, () =>
-        HttpResponse.json({ reference: 'NRL-123456' })
+        HttpResponse.json({ reference: nrlReference })
       )
     )
   })
@@ -43,8 +47,41 @@ describe('quoteSubmitController', () => {
 
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
-      `${routePathConfirmation}?reference=NRL-123456`
+      `${routePathConfirmation}?reference=${nrlReference}`
     )
+  })
+
+  it('submits the new boundary when the user changes it before submitting', async () => {
+    const submittedQuotes = []
+    mswServer.use(
+      http.post(`${backendUrl}/quotes`, async ({ request }) => {
+        submittedQuotes.push(await request.json())
+        return HttpResponse.json({ reference: nrlReference })
+      })
+    )
+    const changed = await saveDrawnBoundary({
+      server: getServer(),
+      mswServer,
+      drawBoundaryPath: '/quote/draw-boundary',
+      boundaryGeojson: redrawnBoundaryGeojsonWithEdp,
+      cookie: await withCompleteQuoteSession(getServer()),
+      query: '?change=true'
+    })
+    expect(changed.response.headers.location).toBe(checkYourAnswersPath)
+
+    const { response } = await submitForm({
+      requestUrl: checkYourAnswersPath,
+      server: getServer(),
+      formData: {},
+      cookie: changed.cookie
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(submittedQuotes).toEqual([
+      expect.objectContaining({
+        boundaryGeojson: redrawnBoundaryGeojsonWithEdp
+      })
+    ])
   })
 
   it.each([
@@ -65,7 +102,7 @@ describe('quoteSubmitController', () => {
       mswServer.use(
         http.post(`${backendUrl}/quotes`, () => {
           quoteSubmissions.push(true)
-          return HttpResponse.json({ reference: 'NRL-123456' })
+          return HttpResponse.json({ reference: nrlReference })
         })
       )
 

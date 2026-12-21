@@ -102,30 +102,34 @@ export const boundaryGeojsonWithEdp = {
   }
 }
 
+const redrawnGeometry = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [2, 0],
+            [2, 2],
+            [0, 0]
+          ]
+        ]
+      },
+      properties: {}
+    }
+  ]
+}
+
 // An eligible boundary drawn differently from boundaryGeojsonWithEdp, the one
-// a complete quote session saves, for a change that replaces it
+// a complete quote session saves, for a change that replaces it. Both
+// geometries differ, as the backend looks up the LPAs from the original one.
 export const redrawnBoundaryGeojsonWithEdp = {
   ...boundaryGeojsonWithEdp,
-  boundaryGeometryWgs84: {
-    type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        geometry: {
-          type: 'Polygon',
-          coordinates: [
-            [
-              [0, 0],
-              [2, 0],
-              [2, 2],
-              [0, 0]
-            ]
-          ]
-        },
-        properties: {}
-      }
-    ]
-  }
+  boundaryGeometryWgs84: redrawnGeometry,
+  boundaryGeometryOriginal: redrawnGeometry
 }
 
 export const boundaryGeojsonWithExcludedArea = {
