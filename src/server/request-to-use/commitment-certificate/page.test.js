@@ -550,6 +550,44 @@ describe('Commitment certificate page', () => {
     expect(response.statusCode).toBe(404)
   })
 
+  it('should show the certificate for a lowercase reference', async () => {
+    mockReadQuote(mswServer, agent)
+    const document = await loadPage({
+      requestUrl: pagePath.toLowerCase(),
+      server: getServer(),
+      cookie
+    })
+
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      pageHeading
+    )
+  })
+
+  it('should return a signed-out visitor to the lowercase link after signing in', async () => {
+    const lowercasePath = pagePath.toLowerCase()
+    mockReadQuote(mswServer, agent)
+    const challenge = await getResponse({
+      server: getServer(),
+      requestUrl: lowercasePath
+    })
+    expect(challenge.statusCode).toBe(302)
+    expect(challenge.headers.location).toBe('/auth/sign-in')
+
+    const { response, cookie: signedInCookie } = await signIn({
+      cookie: getYarCookie(challenge)
+    })
+    expect(response.headers.location).toBe(lowercasePath)
+
+    const document = await loadPage({
+      requestUrl: lowercasePath,
+      server: getServer(),
+      cookie: signedInCookie
+    })
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      pageHeading
+    )
+  })
+
   it('should return not found for an unknown reference', async () => {
     mockGetQuoteError(mswServer, reference, 404)
 
