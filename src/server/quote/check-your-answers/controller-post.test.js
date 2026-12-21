@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { config } from '../../../config/config.js'
-import { routePath } from './routes.js'
-import { routePath as routePathConfirmation } from '../confirmation/routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { saveDrawnBoundary } from '../../../test-utils/save-drawn-boundary.js'
@@ -39,7 +37,7 @@ describe('quoteSubmitController', () => {
 
   it('redirects to the confirmation page on successful submit', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: checkYourAnswersPath,
       server: getServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getServer())
@@ -47,7 +45,7 @@ describe('quoteSubmitController', () => {
 
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
-      `${routePathConfirmation}?reference=${nrlReference}`
+      `/quote/confirmation?reference=${nrlReference}`
     )
   })
 
@@ -125,7 +123,7 @@ describe('quoteSubmitController', () => {
   it('returns 429 once the session has hit the request limit', async () => {
     for (let i = 0; i < MAX; i++) {
       await submitForm({
-        requestUrl: routePath,
+        requestUrl: checkYourAnswersPath,
         server: getServer(),
         formData: {},
         cookie: sessionCookie
@@ -133,7 +131,7 @@ describe('quoteSubmitController', () => {
     }
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: checkYourAnswersPath,
       server: getServer(),
       formData: {},
       cookie: sessionCookie
