@@ -6,7 +6,6 @@ import { statusCodes } from '../../common/constants/status-codes.js'
 import { routePath } from './routes.js'
 import { routePath as planningTypePath } from '../planning-type/routes.js'
 import { routePath as boundaryTypePath } from '../boundary-type/route-path.js'
-import { routePath as routePathConfirmation } from '../confirmation/routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -14,6 +13,7 @@ import { submitForm } from '../../../test-utils/submit-form.js'
 const backendUrl = config.get('backend').apiUrl
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
+import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 
 const mswServer = setupMswServer()
 
@@ -258,7 +258,7 @@ describe('Check your answers page', () => {
   it('should redirect to the confirmation page if Submit is clicked', async () => {
     mswServer.use(
       http.post(`${backendUrl}/quotes`, () =>
-        HttpResponse.json({ reference: 'NRL-123456' })
+        HttpResponse.json({ reference: fullQuote.reference })
       )
     )
     const { response } = await submitForm({
@@ -269,7 +269,7 @@ describe('Check your answers page', () => {
     })
     expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
     expect(response.headers.location).toBe(
-      `${routePathConfirmation}?reference=NRL-123456`
+      `/quote/confirmation?reference=${fullQuote.reference}`
     )
   })
 })
