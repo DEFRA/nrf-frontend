@@ -52,14 +52,17 @@ describe('#catchAll', () => {
   })
   const mockToolkitView = vi.fn()
   const mockToolkitCode = vi.fn()
+  const mockToolkitHeader = vi.fn()
   const mockToolkit = {
     view: mockToolkitView,
-    code: mockToolkitCode
+    code: mockToolkitCode,
+    header: mockToolkitHeader
   }
 
   beforeEach(() => {
     mockToolkitView.mockReturnThis()
     mockToolkitCode.mockReturnThis()
+    mockToolkitHeader.mockReturnThis()
   })
 
   it('Should provide expected "Not Found" page', () => {
@@ -72,6 +75,7 @@ describe('#catchAll', () => {
       statusCode: statusCodes.notFound
     })
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.notFound)
+    expect(mockToolkitHeader).not.toHaveBeenCalled()
   })
 
   it('Should provide expected "Forbidden" page', () => {
@@ -175,6 +179,20 @@ describe('#catchAll', () => {
       statusCode: statusCodes.imATeapot
     })
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.imATeapot)
+  })
+
+  it('Should keep on the error page the headers the error set for the caller', () => {
+    const retryAfter = '1'
+    const request = mockRequest(statusCodes.tooManyRequests)
+    request.response.output.headers = { 'retry-after': retryAfter }
+
+    catchAll(request, mockToolkit)
+
+    expect(mockToolkitHeader).toHaveBeenCalledExactlyOnceWith(
+      'retry-after',
+      retryAfter
+    )
+    expect(mockToolkitCode).toHaveBeenCalledWith(429)
   })
 
   it('Should provide expected "Sorry, there is a problem with the service" page and log error for internalServerError', () => {

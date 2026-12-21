@@ -1,36 +1,76 @@
 import { describe, it, expect } from 'vitest'
+import {
+  clientIpAddress,
+  otherClientIpAddress,
+  proxyIpAddress,
+  spoofedIpAddress
+} from '../../../test-utils/fixtures/ip-addresses.js'
 import { getClientIp } from './get-client-ip.js'
 
 describe('getClientIp', () => {
-  it('returns the first X-Forwarded-For entry when present', () => {
+  it.each([
+    // [what it returns, options, the X-Forwarded-For header, the expected address]
+    [
+      'the first X-Forwarded-For entry when present',
+      undefined,
+      `${clientIpAddress}, ${otherClientIpAddress}`,
+      clientIpAddress
+    ],
+    [
+      'the first entry with the whitespace around it trimmed',
+      undefined,
+      `  ${clientIpAddress}  , ${otherClientIpAddress}`,
+      clientIpAddress
+    ],
+    [
+      'remoteAddress when X-Forwarded-For is absent',
+      undefined,
+      undefined,
+      proxyIpAddress
+    ],
+    [
+      'a single X-Forwarded-For value with no comma',
+      undefined,
+      clientIpAddress,
+      clientIpAddress
+    ],
+    [
+      'the last X-Forwarded-For entry when told to trust the proxy, which the caller cannot choose',
+      { trustProxy: true },
+      `${spoofedIpAddress}, ${clientIpAddress}`,
+      clientIpAddress
+    ],
+    [
+      'the last entry with the whitespace around it trimmed when told to trust the proxy',
+      { trustProxy: true },
+      `${spoofedIpAddress},   ${clientIpAddress}  `,
+      clientIpAddress
+    ],
+    [
+      'remoteAddress when X-Forwarded-For is absent and it is told to trust the proxy',
+      { trustProxy: true },
+      undefined,
+      proxyIpAddress
+    ],
+    [
+      'remoteAddress when the last entry is empty and it is told to trust the proxy',
+      { trustProxy: true },
+      `${spoofedIpAddress}, `,
+      proxyIpAddress
+    ],
+    [
+      'a single X-Forwarded-For value with no comma when told to trust the proxy',
+      { trustProxy: true },
+      clientIpAddress,
+      clientIpAddress
+    ]
+  ])('returns %s', (_outcome, options, forwardedFor, expected) => {
     const request = {
-      headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' },
-      info: { remoteAddress: '172.16.0.1' }
+      headers:
+        forwardedFor === undefined ? {} : { 'x-forwarded-for': forwardedFor },
+      info: { remoteAddress: proxyIpAddress }
     }
-    expect(getClientIp(request)).toBe('1.2.3.4')
-  })
 
-  it('trims whitespace from the X-Forwarded-For entry', () => {
-    const request = {
-      headers: { 'x-forwarded-for': '  1.2.3.4  , 5.6.7.8' },
-      info: { remoteAddress: '172.16.0.1' }
-    }
-    expect(getClientIp(request)).toBe('1.2.3.4')
-  })
-
-  it('falls back to remoteAddress when X-Forwarded-For is absent', () => {
-    const request = {
-      headers: {},
-      info: { remoteAddress: '172.16.0.1' }
-    }
-    expect(getClientIp(request)).toBe('172.16.0.1')
-  })
-
-  it('handles a single X-Forwarded-For value with no comma', () => {
-    const request = {
-      headers: { 'x-forwarded-for': '9.8.7.6' },
-      info: { remoteAddress: '172.16.0.1' }
-    }
-    expect(getClientIp(request)).toBe('9.8.7.6')
+    expect(getClientIp(request, options)).toBe(expected)
   })
 })

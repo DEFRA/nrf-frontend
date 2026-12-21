@@ -1,10 +1,20 @@
 /**
- * Returns the originating client IP for rate-limiting.
+ * Returns the client IP address to rate-limit by.
  *
- * In a reverse-proxied deployment (e.g. CDP) request.info.remoteAddress is the
- * platform proxy's IP, not the end-user's. X-Forwarded-For contains the real
- * client IP as its first entry when set by a trusted upstream proxy.
+ * Behind a reverse proxy (as on CDP) request.info.remoteAddress is the
+ * proxy's address, not the caller's, so the address is read from
+ * X-Forwarded-For. A caller can send that header itself, and every proxy
+ * appends the address it saw: the first entry is the caller's choice, and the
+ * last is the one the proxy next to the service added.
+ *
+ * @param {import('@hapi/hapi').Request} request
+ * @param {{ trustProxy?: boolean }} [options] trustProxy: the last entry, which a caller cannot choose, for a limit that a forged header must not dodge
+ * @returns {string}
  */
-export const getClientIp = (request) =>
-  request.headers['x-forwarded-for']?.split(',')[0].trim() ??
-  request.info.remoteAddress
+export const getClientIp = (request, { trustProxy = false } = {}) => {
+  const entries = request.headers['x-forwarded-for']?.split(',')
+  if (trustProxy) {
+    return entries?.at(-1).trim() || request.info.remoteAddress
+  }
+  return entries?.[0].trim() ?? request.info.remoteAddress
+}
