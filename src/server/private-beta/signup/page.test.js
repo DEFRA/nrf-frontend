@@ -11,7 +11,11 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
-import { privateBetaAccessPageHeading } from '../../../test-utils/fixtures/page-titles.js'
+import { accessPageTestsAddress } from '../../../test-utils/fixtures/ip-addresses.js'
+import {
+  privateBetaAccessEmailLabel,
+  privateBetaAccessPageHeading
+} from '../../../test-utils/fixtures/page-titles.js'
 import {
   invitedEmail as validEmail,
   uninvitedEmail
@@ -34,7 +38,7 @@ const usesOfTheService = [
   'get a quote for the nature restoration levy',
   'commit to use the nature restoration levy'
 ]
-const inputLabel = 'Enter your email address'
+const inputLabel = privateBetaAccessEmailLabel
 const inputHint =
   'Enter the email address that received an invitation to join the private beta'
 const learnMoreLinkName =
@@ -56,7 +60,9 @@ describe('Private beta access page', () => {
     submitForm({
       requestUrl: pagePath,
       server: getServer(),
-      formData
+      formData,
+      // An address of this file's own, so that its submits are not counted with another test file's
+      headers: { 'x-forwarded-for': accessPageTestsAddress }
     })
 
   it('should render the page title and heading', async () => {
