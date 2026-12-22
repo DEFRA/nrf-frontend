@@ -213,7 +213,9 @@ describe('Private beta access page', () => {
     })
 
     it('should load for a visitor who has accepted analytics cookies', async () => {
-      const cookie = await acceptAnalyticsCookies({ server: getServer() })
+      const { cookie } = await acceptAnalyticsCookies({
+        server: getServer()
+      })
 
       const document = await loadForm(cookie)
       const { getByTestId, queryByTestId } = within(document.documentElement)

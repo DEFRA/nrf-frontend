@@ -154,15 +154,15 @@ describe('Private beta access gate', () => {
   })
 
   it.each([
-    ['accepts', 'yes'],
-    ['rejects', 'no']
+    ['accepts', 'yes', /accepted analytics cookies/],
+    ['rejects', 'no', /rejected analytics cookies/]
   ])(
     'lets a visitor without access who %s analytics cookies from the banner on the access page do so, and keeps the page they asked for',
-    async (_, analytics) => {
+    async (_, analytics, message) => {
       inviteTheAddress()
 
       await withPrivateBetaAccessRequired(async () => {
-        const refused = await getPage({ requestUrl: START_PAGE_PATH })
+        const refused = await getPage({ requestUrl: PLANNING_TYPE_PATH })
         const choice = await submitForm({
           requestUrl: COOKIES_PATH,
           server: getServer(),
@@ -185,8 +185,8 @@ describe('Private beta access gate', () => {
           cookie: choice.cookie
         })
         expect(
-          getByRole(document, 'link', { name: 'change your cookie settings' })
-        ).toBeInTheDocument()
+          getByRole(document, 'region', { name: 'Cookie banner' })
+        ).toHaveTextContent(message)
         expect(
           queryByRole(document, 'button', { name: 'Accept analytics cookies' })
         ).toBeNull()
@@ -194,7 +194,7 @@ describe('Private beta access gate', () => {
         const entry = await enterTheEmail(choice.cookie)
 
         expect(entry.response.statusCode).toBe(303)
-        expect(entry.response.headers.location).toBe(START_PAGE_PATH)
+        expect(entry.response.headers.location).toBe(PLANNING_TYPE_PATH)
       })
     }
   )

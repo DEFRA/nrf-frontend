@@ -8,6 +8,7 @@ import { initiateUpload } from '../../common/services/uploader.js'
 import { config } from '../../../config/config.js'
 
 import { getQuoteDataFromCache } from '../helpers/quote-session-cache/index.js'
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
 
 vi.mock('../helpers/quote-session-cache/index.js')
 vi.mock('../../common/services/uploader.js')
@@ -129,10 +130,8 @@ describe('Upload boundary page', () => {
   })
 
   describe('GTM upload_result event', () => {
-    const TEST_GTM_ID = 'GTM-TEST123'
-
     beforeEach(() => {
-      config.set('gtmId', TEST_GTM_ID)
+      config.set('gtmId', testGtmContainerId)
     })
 
     afterEach(() => {
