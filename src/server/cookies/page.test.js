@@ -5,6 +5,8 @@ import { loadPage } from '../../test-utils/load-page.js'
 import { COOKIE_ROUTE } from './helpers/constants.js'
 import { unsafeRedirectUrls } from '../../test-utils/fixtures/unsafe-redirect-urls.js'
 import { config } from '../../config/config.js'
+import { testGtmContainerId } from '../../test-utils/fixtures/test-gtm-container-id.js'
+import { acceptAnalyticsCookies } from '../../test-utils/accept-analytics-cookies.js'
 
 describe('Cookie form validation', () => {
   const getServer = setupTestServer()
@@ -103,11 +105,7 @@ describe('GA cookie clearing script', () => {
   })
 
   it('does not render GA cookie clearing script when analytics accepted', async () => {
-    const { cookie } = await submitForm({
-      requestUrl: COOKIE_ROUTE,
-      server: getServer(),
-      formData: { analytics: 'yes', source: 'page' }
-    })
+    const { cookie } = await acceptAnalyticsCookies({ server: getServer() })
     const document = await loadPage({
       requestUrl: COOKIE_ROUTE,
       server: getServer(),
@@ -120,10 +118,9 @@ describe('GA cookie clearing script', () => {
 
 describe('GTM script rendering', () => {
   const getServer = setupTestServer()
-  const TEST_GTM_ID = 'GTM-TEST123'
 
   beforeEach(() => {
-    config.set('gtmId', TEST_GTM_ID)
+    config.set('gtmId', testGtmContainerId)
   })
 
   afterEach(() => {
@@ -131,11 +128,7 @@ describe('GTM script rendering', () => {
   })
 
   it('renders GTM scripts when analytics accepted and gtmId is set', async () => {
-    const { cookie } = await submitForm({
-      requestUrl: COOKIE_ROUTE,
-      server: getServer(),
-      formData: { analytics: 'yes', source: 'page' }
-    })
+    const { cookie } = await acceptAnalyticsCookies({ server: getServer() })
     const document = await loadPage({
       requestUrl: COOKIE_ROUTE,
       server: getServer(),
@@ -186,11 +179,7 @@ describe('GTM script rendering', () => {
   it('does not render GTM scripts when gtmId is not set', async () => {
     config.set('gtmId', null)
 
-    const { cookie } = await submitForm({
-      requestUrl: COOKIE_ROUTE,
-      server: getServer(),
-      formData: { analytics: 'yes', source: 'page' }
-    })
+    const { cookie } = await acceptAnalyticsCookies({ server: getServer() })
     const document = await loadPage({
       requestUrl: COOKIE_ROUTE,
       server: getServer(),

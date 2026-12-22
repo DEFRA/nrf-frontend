@@ -1,4 +1,5 @@
 import { createLogger } from '../../common/helpers/logging/logger.js'
+import { metricsCounter } from '../../common/helpers/metrics.js'
 import { redirectToFormWithValidationErrors } from '../../common/helpers/redirect-to-form-with-validation-errors.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { isInvitedToPrivateBeta } from '../../common/services/nrf-backend.js'
@@ -27,6 +28,7 @@ export const privateBetaSignupPostController = {
     await refundInvitedAttempt(request)
     const { redirectTo } = takeRedirectTo(request)
     const accessId = await grantAccess({ request, email })
+    await metricsCounter('privateBetaAccessGranted')
     return h
       .redirect(getNextPage({ redirectTo }))
       .state(ACCESS_COOKIE_NAME, accessId)
@@ -36,15 +38,16 @@ export const privateBetaSignupPostController = {
 
 /**
  * Sends the user back to the form with the error for an email address that
- * is not invited, keeping what they typed.
+ * is not invited, keeping what they typed, and counts the refusal.
  * @param {{ request: import('@hapi/hapi').Request, h: import('@hapi/hapi').ResponseToolkit }} params
- * @returns {import('@hapi/hapi').Lifecycle.ReturnValue} the redirect takeover
+ * @returns {Promise<import('@hapi/hapi').Lifecycle.ReturnValue>} the redirect takeover
  */
-function refuseAccess({ request, h }) {
+async function refuseAccess({ request, h }) {
   logger.warn(
     { event: { action: 'private-beta-access-refused' } },
     `Private beta access refused for ${maskEmail(request.payload.email)}`
   )
+  await metricsCounter('privateBetaAccessRefused')
   return redirectToFormWithValidationErrors(request, h, {
     details: [{ path: ['email'], message: notInvitedMessage }]
   })

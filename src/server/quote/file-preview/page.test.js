@@ -10,12 +10,13 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { mockCheckBoundary } from '../../../test-utils/mock-check-boundary.js'
 import { getBoundaryErrorMessage } from '../../common/constants/boundary-error-messages.js'
 import { checkBoundaryPath } from '../checking-file/routes.js'
-import { COOKIE_ROUTE } from '../../cookies/helpers/constants.js'
 import {
   boundaryGeojson,
   boundaryGeojsonWithEdp,
   unitSquareMapBounds
 } from '../../../test-utils/fixtures/boundary-geojson.js'
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
+import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-cookies.js'
 
 vi.mock('../../common/services/boundary.js')
 
@@ -283,10 +284,8 @@ describe('Boundary map page', () => {
   })
 
   describe('GTM boundary upload result event', () => {
-    const TEST_GTM_ID = 'GTM-TEST123'
-
     beforeEach(() => {
-      config.set('gtmId', TEST_GTM_ID)
+      config.set('gtmId', testGtmContainerId)
     })
 
     afterEach(() => {
@@ -301,10 +300,8 @@ describe('Boundary map page', () => {
         getServer(),
         boundaryCheckPath
       )
-      const { cookie } = await submitForm({
-        requestUrl: COOKIE_ROUTE,
+      const { cookie } = await acceptAnalyticsCookies({
         server: getServer(),
-        formData: { analytics: 'yes', source: 'page' },
         cookie: sessionCookie
       })
       const document = await loadPage({
@@ -330,10 +327,8 @@ describe('Boundary map page', () => {
         getServer(),
         boundaryCheckPath
       )
-      const { cookie } = await submitForm({
-        requestUrl: COOKIE_ROUTE,
+      const { cookie } = await acceptAnalyticsCookies({
         server: getServer(),
-        formData: { analytics: 'yes', source: 'page' },
         cookie: sessionCookie
       })
       const document = await loadPage({
@@ -357,10 +352,8 @@ describe('Boundary map page', () => {
         getServer(),
         boundaryCheckPath
       )
-      const { cookie } = await submitForm({
-        requestUrl: COOKIE_ROUTE,
+      const { cookie } = await acceptAnalyticsCookies({
         server: getServer(),
-        formData: { analytics: 'yes', source: 'page' },
         cookie: sessionCookie
       })
       const document = await loadPage({

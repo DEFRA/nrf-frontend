@@ -15,7 +15,7 @@ import {
   allowListedStaffEmail,
   staffEmail
 } from '../../../test-utils/fixtures/internal-staff-access.js'
-import { config } from '../../../config/config.js'
+import { enableMetrics } from '../../../test-utils/enable-metrics.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
 import {
   noAccessHeading,
@@ -76,13 +76,10 @@ describe('Commitment certificate page', () => {
     getResponse({ server: getServer(), requestUrl, cookie })
 
   describe('access', () => {
-    beforeEach(() => {
-      config.set('isMetricsEnabled', true)
-      mockInternalStaffAccessCheck(mswServer)
-    })
+    enableMetrics()
 
-    afterEach(() => {
-      config.set('isMetricsEnabled', false)
+    beforeEach(() => {
+      mockInternalStaffAccessCheck(mswServer)
     })
 
     it('should count an attempt only when the owner views the certificate', async () => {

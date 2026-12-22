@@ -4,6 +4,8 @@ import {
   queryByRole,
   within
 } from '@testing-library/dom'
+import { config } from '../../../config/config.js'
+import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-cookies.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockPrivateBetaUsersCheck } from '../../../test-utils/mock-private-beta-users-check.js'
@@ -20,6 +22,7 @@ import {
   invitedEmail as validEmail,
   uninvitedEmail
 } from '../../../test-utils/fixtures/private-beta.js'
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
 
 const pagePath = '/private-beta-signup'
 const startPagePath = '/manage/start-page'
@@ -198,5 +201,38 @@ describe('Private beta access page', () => {
     const { cookie } = await submitEmail({ email: invalidEmail })
     const document = await loadForm(cookie)
     expect(getByLabelText(document, inputLabel)).toHaveValue(invalidEmail)
+  })
+
+  describe('Google Tag Manager', () => {
+    beforeEach(() => {
+      config.set('gtmId', testGtmContainerId)
+    })
+
+    afterEach(() => {
+      config.set('gtmId', null)
+    })
+
+    it('should load for a visitor who has accepted analytics cookies', async () => {
+      const { cookie } = await acceptAnalyticsCookies({
+        server: getServer()
+      })
+
+      const document = await loadForm(cookie)
+      const { getByTestId, queryByTestId } = within(document.documentElement)
+
+      const gtmHead = getByTestId('gtm-head')
+      expect(gtmHead).toHaveAttribute('nonce')
+      expect(gtmHead.textContent).toContain(`'${testGtmContainerId}'`)
+      expect(getByTestId('gtm-body').innerHTML).toContain(testGtmContainerId)
+      expect(queryByTestId('ga-cookie-clear')).toBeNull()
+    })
+
+    it('should not load for a visitor who has not chosen', async () => {
+      const document = await loadForm()
+      const { queryByTestId } = within(document.documentElement)
+
+      expect(queryByTestId('gtm-head')).toBeNull()
+      expect(queryByTestId('gtm-body')).toBeNull()
+    })
   })
 })

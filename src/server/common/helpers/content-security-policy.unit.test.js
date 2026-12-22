@@ -1,3 +1,5 @@
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
+
 const mockConfigGet = vi.hoisted(() => vi.fn())
 
 vi.mock('../../../config/config.js', () => ({
@@ -87,7 +89,7 @@ describe('#contentSecurityPolicy config variations', () => {
 
   test('should include googletagmanager.com in scriptSrc, frameSrc and connectSrc when gtmId is configured', async () => {
     mockConfigGet.mockImplementation((key) => {
-      if (key === 'gtmId') return 'GTM-TEST123'
+      if (key === 'gtmId') return testGtmContainerId
       return null
     })
 

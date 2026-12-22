@@ -8,8 +8,8 @@ import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { stubUploadFlow } from '../../../test-utils/stub-upload-flow.js'
 import { primeUploadSession } from '../../../test-utils/prime-upload-session.js'
 import { followUploadRejection } from '../../../test-utils/follow-upload-rejection.js'
-import { submitForm } from '../../../test-utils/submit-form.js'
-import { COOKIE_ROUTE } from '../../cookies/helpers/constants.js'
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
+import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-cookies.js'
 
 const uploadId = '11111111-1111-1111-1111-111111111111'
 
@@ -101,10 +101,8 @@ describe('Upload rejected before geometry parsing', () => {
   })
 
   describe('GTM upload_result event on the upload page', () => {
-    const TEST_GTM_ID = 'GTM-TEST123'
-
     beforeEach(() => {
-      config.set('gtmId', TEST_GTM_ID)
+      config.set('gtmId', testGtmContainerId)
     })
 
     afterEach(() => {
@@ -114,10 +112,8 @@ describe('Upload rejected before geometry parsing', () => {
     it('pushes rlb_status fail and the raw error code on the redirected-to upload page', async () => {
       stubRejection('file_size_too_large')
       const sessionCookie = await primeUploadSession({ server: getServer() })
-      const { cookie } = await submitForm({
-        requestUrl: COOKIE_ROUTE,
+      const { cookie } = await acceptAnalyticsCookies({
         server: getServer(),
-        formData: { analytics: 'yes', source: 'page' },
         cookie: sessionCookie
       })
       const document = await followUploadRejection({
