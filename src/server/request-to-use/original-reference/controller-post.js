@@ -77,12 +77,16 @@ export const createOriginalReferencePostController = ({
     // The reference is kept even when it does not match, for the not matched
     // pages to show; boundaryMatched stops it being used for the capacity
     // check or the submitted answers
+    const boundaryMatched =
+      comparison.originalFound === true && comparison.boundariesMatch === true
     const sessionData = saveToSession(request, {
       originalReference,
-      boundaryMatched:
-        comparison.originalFound === true &&
-        comparison.boundariesMatch === true,
-      originalHousingUnits: comparison.originalHousingUnits
+      boundaryMatched,
+      // The units on the original certificate are shown only once the
+      // boundary has matched, so they are not kept before then
+      originalHousingUnits: boundaryMatched
+        ? comparison.originalHousingUnits
+        : undefined
     })
 
     return h

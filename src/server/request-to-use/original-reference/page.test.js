@@ -19,7 +19,10 @@ import {
   fullQuote,
   originalHousingUnitsText
 } from '../../../test-utils/fixtures/quote.js'
-import { enterOriginalReferencePageHeading } from '../../../test-utils/fixtures/page-titles.js'
+import {
+  enterOriginalReferencePageHeading,
+  useOriginalCommitmentPageHeading
+} from '../../../test-utils/fixtures/page-titles.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 
 const useOriginalCommitmentPath = '/request-to-use/use-original-commitment'
@@ -165,6 +168,33 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
     const main = getByRole(document, 'main')
     expect(main).toHaveTextContent(fullQuote.reference)
     expect(main).toHaveTextContent(originalHousingUnitsText)
+  })
+
+  it('should send a reference with a different boundary to the not matched page without keeping the original certificate housing units', async () => {
+    mockCompareBoundaries(mswServer, { boundariesMatch: false })
+
+    const { response, cookie } = await submitForm({
+      requestUrl: routePath,
+      server: getServer(),
+      formData: { originalReference: fullQuote.reference },
+      cookie: sessionCookie
+    })
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/request-to-use/original-boundary-not-matched'
+    )
+
+    const document = await loadPage({
+      requestUrl: useOriginalCommitmentPath,
+      server: getServer(),
+      cookie
+    })
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      useOriginalCommitmentPageHeading
+    )
+    expect(getByRole(document, 'main')).not.toHaveTextContent(
+      originalHousingUnitsText
+    )
   })
 
   it('should show the error page when the backend request fails', async () => {
