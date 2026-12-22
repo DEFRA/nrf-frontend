@@ -13,6 +13,7 @@ export const saveVariation = (request, payload) =>
     ...(payload.variation === 'no' && {
       originalCommitted: undefined,
       originalNrlReference: undefined,
-      originalBoundaryMatched: undefined
+      originalBoundaryMatched: undefined,
+      originalHousingUnits: undefined
     })
   })

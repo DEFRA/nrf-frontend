@@ -29,8 +29,12 @@ export { routePath }
  *     description: >
  *       Validates the reference, saves it to the request to use session, asks
  *       the backend whether the boundary in the session matches the original
- *       quote's saved boundary, and redirects to the next page. Redirects to
- *       the start page when the session has no boundary.
+ *       quote's saved boundary and whether the original commitment certificate
+ *       covers the housing units in the session, and saves what the backend
+ *       found with the reference. Redirects to the not matched pages, to the
+ *       page telling the user to use the original commitment certificate when
+ *       it covers every housing unit, or to the next page. Redirects to the
+ *       start page when the session has no boundary.
  *     requestBody:
  *       required: true
  *       content:
@@ -46,7 +50,7 @@ export { routePath }
  *                 example: NRL-123456
  *     responses:
  *       303:
- *         description: Redirect to the next page on success, or back to the form on validation failure
+ *         description: Redirect to the next page, to the use original commitment page or to a not matched page, or back to the form on validation failure
  */
 export default [
   {

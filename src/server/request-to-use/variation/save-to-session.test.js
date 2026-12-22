@@ -1,11 +1,15 @@
 import { saveVariation } from './save-to-session.js'
 import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
 import { createSessionRequest } from '../../../test-utils/create-session-request.js'
-import { originalNrlReference } from '../../../test-utils/fixtures/quote.js'
+import {
+  originalHousingUnits,
+  originalNrlReference
+} from '../../../test-utils/fixtures/quote.js'
 
 const planning = {
   originalCommitted: 'yes',
-  originalNrlReference
+  originalNrlReference,
+  originalHousingUnits
 }
 
 describe('saveVariation', () => {

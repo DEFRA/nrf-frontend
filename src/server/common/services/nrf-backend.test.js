@@ -13,7 +13,11 @@ import {
   edpId
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
-import { originalNrlReference } from '../../../test-utils/fixtures/quote.js'
+import {
+  changedHousingUnits,
+  originalHousingUnits,
+  originalNrlReference
+} from '../../../test-utils/fixtures/quote.js'
 import {
   getRequestFromBackend,
   getQuoteFromBackend,
@@ -43,14 +47,19 @@ describe('nrf-backend service', () => {
   describe('compareQuoteBoundariesInBackend', () => {
     const currentBoundaryGeoJson = boundaryGeojsonWithEdp.boundaryGeometryWgs84
 
-    it('should post the original reference and current boundary and return boundariesMatch', async () => {
+    it('should post the original reference, the current boundary and the current housing units, and return what the backend found', async () => {
       vi.mocked(Wreck.post).mockResolvedValue({
-        payload: { boundariesMatch: false }
+        payload: {
+          boundariesMatch: true,
+          originalHousingUnits,
+          originalCoversUnits: true
+        }
       })
 
       const result = await compareQuoteBoundariesInBackend({
         originalReference: 'NRL-000001',
-        currentBoundaryGeoJson
+        currentBoundaryGeoJson,
+        currentHousingUnits: changedHousingUnits
       })
 
       expect(Wreck.post).toHaveBeenCalledWith(
@@ -58,13 +67,37 @@ describe('nrf-backend service', () => {
         {
           payload: {
             originalReference: 'NRL-000001',
-            currentBoundaryGeoJson
+            currentBoundaryGeoJson,
+            currentHousingUnits: changedHousingUnits
           },
           json: true,
           headers: {}
         }
       )
-      expect(result).toEqual({ originalFound: true, boundariesMatch: false })
+      expect(result).toEqual({
+        originalFound: true,
+        boundariesMatch: true,
+        originalHousingUnits,
+        originalCoversUnits: true
+      })
+    })
+
+    it('should return no decision on the housing units when the backend sends none', async () => {
+      vi.mocked(Wreck.post).mockResolvedValue({
+        payload: { boundariesMatch: true, originalHousingUnits }
+      })
+
+      const result = await compareQuoteBoundariesInBackend({
+        originalReference: originalNrlReference,
+        currentBoundaryGeoJson
+      })
+
+      expect(result).toEqual({
+        originalFound: true,
+        boundariesMatch: true,
+        originalHousingUnits,
+        originalCoversUnits: undefined
+      })
     })
 
     it('should report the original as not found when the backend responds 404', async () => {

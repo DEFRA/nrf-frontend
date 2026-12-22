@@ -1,7 +1,8 @@
 import formValidation, { originalReferenceField } from './form-validation.js'
+import { enterOriginalReferencePageHeading } from '../../../test-utils/fixtures/page-titles.js'
 
-const missingMessage =
-  'Enter the NRL reference for the original planning permission'
+// The missing-value message repeats the page heading
+const missingMessage = enterOriginalReferencePageHeading
 const formatMessage =
   'Enter an NRL reference in the correct format, like NRL-123456'
 

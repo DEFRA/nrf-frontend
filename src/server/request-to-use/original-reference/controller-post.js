@@ -5,19 +5,21 @@ import { getQuoteDataFromCache } from '../../quote/helpers/quote-session-cache/i
 import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { routePath as originalReferenceNotMatchedPath } from '../original-reference-not-matched/route-path.js'
 import { routePath as originalBoundaryNotMatchedPath } from '../original-boundary-not-matched/route-path.js'
+import { routePath as useOriginalCommitmentPagePath } from '../use-original-commitment/route-path.js'
 import getNextPage from './get-next-page.js'
 
 /**
  * @typedef {object} OriginalReferenceRedirects
- * @property {(sessionData: import('../../common/types/session.js').RequestToUseSessionData) => string} nextPageAfterMatch - where a matching reference continues to
+ * @property {(sessionData: import('../../common/types/session.js').RequestToUseSessionData) => string} nextPageAfterMatch - where a matching reference continues to when the original certificate does not cover the quote's housing units
  * @property {string} referenceNotMatchedPath - where an unknown reference goes
  * @property {string} boundaryNotMatchedPath - where a reference with a different boundary goes
- * @property {typeof saveOriginalReference} saveToSession - saves the reference and whether its boundary matched
+ * @property {string} useOriginalCommitmentPath - where a matching reference goes when the original certificate covers all the quote's housing units
+ * @property {typeof saveOriginalReference} saveToSession - saves the reference, whether its boundary matched and the housing units on its certificate
  */
 
 /**
  * @param {object} params
- * @param {{ originalFound: boolean, boundariesMatch?: boolean }} params.comparison
+ * @param {import('../../common/services/nrf-backend.js').QuoteComparison} params.comparison
  * @param {import('../../common/types/session.js').RequestToUseSessionData} params.sessionData - the saved request to use session data
  * @param {OriginalReferenceRedirects} params.redirects
  * @returns {string} path of the page to redirect to
@@ -28,17 +30,21 @@ const getRedirectPath = ({
   redirects: {
     nextPageAfterMatch,
     referenceNotMatchedPath,
-    boundaryNotMatchedPath
+    boundaryNotMatchedPath,
+    useOriginalCommitmentPath
   }
 }) => {
-  const { originalFound, boundariesMatch } = comparison
+  const { originalFound, boundariesMatch, originalCoversUnits } = comparison
 
   if (!originalFound) {
     return referenceNotMatchedPath
   }
-  return boundariesMatch
-    ? nextPageAfterMatch(sessionData)
-    : boundaryNotMatchedPath
+  if (!boundariesMatch) {
+    return boundaryNotMatchedPath
+  }
+  return originalCoversUnits === true
+    ? useOriginalCommitmentPath
+    : nextPageAfterMatch(sessionData)
 }
 
 /**
@@ -49,11 +55,13 @@ export const createOriginalReferencePostController = ({
   nextPageAfterMatch = getNextPage,
   referenceNotMatchedPath = originalReferenceNotMatchedPath,
   boundaryNotMatchedPath = originalBoundaryNotMatchedPath,
+  useOriginalCommitmentPath = useOriginalCommitmentPagePath,
   saveToSession = saveOriginalReference
 } = {}) => ({
   async handler(request, h) {
+    const quoteData = getQuoteDataFromCache(request)
     const currentBoundaryGeoJson =
-      getQuoteDataFromCache(request)?.boundaryGeojson?.boundaryGeometryWgs84
+      quoteData?.boundaryGeojson?.boundaryGeometryWgs84
 
     if (!currentBoundaryGeoJson) {
       return h.redirect(startPath).code(statusCodes.redirectAfterPost)
@@ -62,7 +70,8 @@ export const createOriginalReferencePostController = ({
     const { originalReference } = request.payload
     const comparison = await compareQuoteBoundariesInBackend({
       originalReference,
-      currentBoundaryGeoJson
+      currentBoundaryGeoJson,
+      currentHousingUnits: quoteData?.housingUnits ?? undefined
     })
 
     // The reference is kept even when it does not match, for the not matched
@@ -71,7 +80,9 @@ export const createOriginalReferencePostController = ({
     const sessionData = saveToSession(request, {
       originalReference,
       boundaryMatched:
-        comparison.originalFound === true && comparison.boundariesMatch === true
+        comparison.originalFound === true &&
+        comparison.boundariesMatch === true,
+      originalHousingUnits: comparison.originalHousingUnits
     })
 
     return h
@@ -82,7 +93,8 @@ export const createOriginalReferencePostController = ({
           redirects: {
             nextPageAfterMatch,
             referenceNotMatchedPath,
-            boundaryNotMatchedPath
+            boundaryNotMatchedPath,
+            useOriginalCommitmentPath
           }
         })
       )

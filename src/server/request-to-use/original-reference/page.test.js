@@ -15,16 +15,22 @@ import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockCompareBoundaries } from '../../../test-utils/mock-get-quote.js'
 import { boundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
+import {
+  fullQuote,
+  originalHousingUnitsText
+} from '../../../test-utils/fixtures/quote.js'
+import { enterOriginalReferencePageHeading } from '../../../test-utils/fixtures/page-titles.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 
-const inputLabel =
-  'Enter the NRL reference for the original planning permission'
-const missingMessage =
-  'Enter the NRL reference for the original planning permission'
+const useOriginalCommitmentPath = '/request-to-use/use-original-commitment'
+
+// The question's label and its missing-value message repeat the page heading
+const inputLabel = enterOriginalReferencePageHeading
+const missingMessage = enterOriginalReferencePageHeading
 const formatMessage =
   'Enter an NRL reference in the correct format, like NRL-123456'
 
-describe('Enter the NRL reference for the original planning permission page', () => {
+describe(`${enterOriginalReferencePageHeading} page`, () => {
   const getServer = setupSeededRequestToUseServer()
   const mswServer = setupMswServer()
   let sessionCookie
@@ -83,7 +89,7 @@ describe('Enter the NRL reference for the original planning permission page', ()
     expect(response.headers.location).toBe(defraAccountUserTypePath)
   })
 
-  it('should send the original reference and the session boundary to the backend', async () => {
+  it('should send the original reference, the session boundary and the housing units to the backend', async () => {
     await submitForm({
       requestUrl: routePath,
       server: getServer(),
@@ -93,7 +99,8 @@ describe('Enter the NRL reference for the original planning permission page', ()
     expect(compareRequests).toEqual([
       {
         originalReference: 'NRL-123456',
-        currentBoundaryGeoJson: boundaryGeojsonWithEdp.boundaryGeometryWgs84
+        currentBoundaryGeoJson: boundaryGeojsonWithEdp.boundaryGeometryWgs84,
+        currentHousingUnits: Number(fullQuote.housingUnits)
       }
     ])
   })
@@ -136,6 +143,28 @@ describe('Enter the NRL reference for the original planning permission page', ()
     expect(response.headers.location).toBe(
       '/request-to-use/original-boundary-not-matched'
     )
+  })
+
+  it('should go to the use original commitment page, showing the reference and its housing units, when the original certificate covers the quote', async () => {
+    mockCompareBoundaries(mswServer, { originalCoversUnits: true })
+
+    const { response, cookie } = await submitForm({
+      requestUrl: routePath,
+      server: getServer(),
+      formData: { originalReference: fullQuote.reference },
+      cookie: sessionCookie
+    })
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(useOriginalCommitmentPath)
+
+    const document = await loadPage({
+      requestUrl: useOriginalCommitmentPath,
+      server: getServer(),
+      cookie
+    })
+    const main = getByRole(document, 'main')
+    expect(main).toHaveTextContent(fullQuote.reference)
+    expect(main).toHaveTextContent(originalHousingUnitsText)
   })
 
   it('should show the error page when the backend request fails', async () => {
@@ -215,7 +244,7 @@ describe('Enter the NRL reference for the original planning permission page', ()
   })
 })
 
-describe('Enter the NRL reference for the original planning permission page without a session', () => {
+describe(`${enterOriginalReferencePageHeading} page without a session`, () => {
   const getServer = setupTestServer()
 
   it('should redirect to the start page when there is no session', async () => {

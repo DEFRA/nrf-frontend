@@ -52,7 +52,7 @@ export { routePath }
  *                 example: NRL-123456
  *     responses:
  *       303:
- *         description: Redirect to the check your answers page when the reference and boundary match, to the not matched pages otherwise, or back to the form on validation failure
+ *         description: Redirect to the check your answers page when the reference and boundary match and the original commitment certificate does not cover all the housing units, to the use original commitment page when it covers them, to the not matched pages when they do not match, or back to the form on validation failure
  */
 export default [
   {

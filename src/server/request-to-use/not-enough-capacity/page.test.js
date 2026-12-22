@@ -18,18 +18,11 @@ const checkYourAnswersHeading = 'Check your answers'
 const expectedHeading = 'Not enough capacity remaining'
 
 describe('Not enough capacity remaining page', () => {
-  const { getServer, signedInCookie, seedSession } =
+  const { getServer, signedInCookie, seedSession, load } =
     setupChangePlanningPageTest()
 
-  const load = async (requestUrl = pagePath) =>
-    loadPage({
-      requestUrl,
-      server: getServer(),
-      cookie: await withCompleteQuoteSession(getServer())
-    })
-
   it('should render the heading and title', async () => {
-    const document = await load()
+    const document = await load(pagePath)
 
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
       expectedHeading
@@ -41,20 +34,20 @@ describe('Not enough capacity remaining page', () => {
     'This Environmental Delivery Plan (EDP) in this area does not have enough capacity remaining for this number of houses.',
     'Please use the existing Habitat Regulations to meet your environmental obligations.'
   ])('should show the sentence "%s"', async (sentence) => {
-    const document = await load()
+    const document = await load(pagePath)
 
     expect(getByText(document, sentence)).toBeInTheDocument()
   })
 
   it('should have no form or Continue button', async () => {
-    const document = await load()
+    const document = await load(pagePath)
 
     expect(document.querySelector('main form')).toBeNull()
     expect(queryByRole(document, 'button', { name: 'Continue' })).toBeNull()
   })
 
   it('should send the Back link to the review and amend page', async () => {
-    const document = await load()
+    const document = await load(pagePath)
 
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
@@ -113,7 +106,7 @@ describe('Not enough capacity remaining page', () => {
   })
 
   it('should leave the Learn about capacity link going nowhere, in a new tab', async () => {
-    const document = await load()
+    const document = await load(pagePath)
 
     const link = getByRole(document, 'link', {
       name: 'Learn about capacity (opens in new tab)'
@@ -124,7 +117,7 @@ describe('Not enough capacity remaining page', () => {
   })
 
   it('should open the Habitat Regulations guidance in a new tab', async () => {
-    const document = await load()
+    const document = await load(pagePath)
 
     const link = getByRole(document, 'link', {
       name: 'Find out about Habitat Regulations (opens in new tab)'
