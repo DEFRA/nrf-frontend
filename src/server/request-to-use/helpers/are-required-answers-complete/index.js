@@ -1,6 +1,7 @@
 import { referenceParam } from '@defra/nrf-library'
 import { originalCommittedOptions } from '../../original-committed/options.js'
 import { variationOptions } from '../../variation/options.js'
+import { hasCompleteLevy } from '../request-to-use-session/index.js'
 
 /**
  * Whether the planning amendment answers that apply have been given: the
@@ -67,7 +68,7 @@ export function areRequiredAnswersComplete({
 
   return (
     hasValidReference &&
-    Boolean(requestToUse?.levy) &&
+    hasCompleteLevy(requestToUse) &&
     requestToUse?.acceptLevy === 'yes' &&
     hasPlanningAmendmentAnswers(requestToUse) &&
     Boolean(actualUserType) &&

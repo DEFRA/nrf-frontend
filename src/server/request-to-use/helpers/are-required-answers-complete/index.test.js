@@ -4,6 +4,7 @@ import {
   committedAmendmentAnswers,
   incompleteCheckYourAnswersSessions
 } from '../../../../test-utils/fixtures/check-your-answers-sessions.js'
+import { levyWithoutEdp } from '../../../../test-utils/fixtures/levy.js'
 import { malformedReference } from '../../../../test-utils/fixtures/quote.js'
 import { accountFullName } from '../../../../test-utils/fixtures/review-details-personas.js'
 
@@ -63,6 +64,11 @@ describe('areRequiredAnswersComplete', () => {
     {
       scenario: 'the levy calculation is missing',
       requestToUse: incompleteCheckYourAnswersSessions.withoutLevyCalculation,
+      address: complete.address
+    },
+    {
+      scenario: 'the levy was priced without its EDP',
+      requestToUse: { ...complete, levy: levyWithoutEdp },
       address: complete.address
     },
     {

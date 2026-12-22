@@ -3,12 +3,20 @@ import {
   clearAccountAnswers,
   clearLevy,
   getAddressForCurrentAccount,
+  hasCompleteLevy,
   requestToUseSession,
   saveEnterAddress
 } from './index.js'
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
-import { fullQuote } from '../../../../test-utils/fixtures/quote.js'
-import { recalculatedLevy } from '../../../../test-utils/fixtures/levy.js'
+import {
+  fullQuote,
+  malformedReference,
+  originalNrlReference
+} from '../../../../test-utils/fixtures/quote.js'
+import {
+  levyWithoutEdp,
+  recalculatedLevy
+} from '../../../../test-utils/fixtures/levy.js'
 import { firstOrgId } from '../../../../test-utils/fixtures/defra-id-org-claims.js'
 
 const originalReferenceKey = 'originalNrlReference'
@@ -157,7 +165,7 @@ describe('requestToUseSession', () => {
       [originalReferenceKey]: ' nrl-654321 '
     })
 
-    expect(saved[originalReferenceKey]).toBe('NRL-654321')
+    expect(saved[originalReferenceKey]).toBe(originalNrlReference)
     expect(loggedErrorPaths(request)).not.toContain(originalReferenceKey)
   })
 
@@ -165,7 +173,7 @@ describe('requestToUseSession', () => {
     const request = createRequest()
 
     requestToUseSession.save(request, {
-      [originalReferenceKey]: 'not-a-reference'
+      [originalReferenceKey]: malformedReference
     })
 
     expect(loggedErrorPaths(request)).toContain(originalReferenceKey)
@@ -247,13 +255,111 @@ describe('requestToUseSession', () => {
         }
       })
 
-      clearLevy(request)
+      clearLevy({ request })
 
       expect(requestToUseSession.get(request)).toEqual({
         nrlReference: fullQuote.reference,
         variation: 'no'
       })
       expect(request.logger.error).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      {
+        previous: 'no flag',
+        reassessImpact: undefined,
+        changedAnswer: 'housingUnits',
+        expected: false
+      },
+      {
+        previous: 'no flag',
+        reassessImpact: undefined,
+        changedAnswer: 'boundaryGeojson',
+        expected: true
+      },
+      {
+        previous: 'a units change',
+        reassessImpact: { boundaryChanged: false },
+        changedAnswer: 'housingUnits',
+        expected: false
+      },
+      {
+        previous: 'a units change',
+        reassessImpact: { boundaryChanged: false },
+        changedAnswer: 'boundaryGeojson',
+        expected: true
+      },
+      {
+        previous: 'a boundary change',
+        reassessImpact: { boundaryChanged: true },
+        changedAnswer: 'housingUnits',
+        expected: true
+      }
+    ])(
+      'after $previous, records boundaryChanged $expected when the $changedAnswer answer changes',
+      ({ reassessImpact, changedAnswer, expected }) => {
+        const request = createSessionRequest({
+          session: {
+            requestToUse: {
+              ...savedNrlReference,
+              levy: recalculatedLevy,
+              reassessImpact
+            }
+          }
+        })
+
+        clearLevy({ request, changedAnswer })
+
+        expect(requestToUseSession.get(request)).toEqual({
+          nrlReference: fullQuote.reference,
+          reassessImpact: { boundaryChanged: expected }
+        })
+      }
+    )
+
+    it.each([
+      { changedAnswer: 'housingUnits', expected: true },
+      { changedAnswer: 'boundaryGeojson', expected: undefined }
+    ])(
+      'leaves whether the original boundary matched as $expected when the $changedAnswer answer changes',
+      ({ changedAnswer, expected }) => {
+        const request = createSessionRequest({
+          session: {
+            requestToUse: {
+              ...savedNrlReference,
+              originalBoundaryMatched: true
+            }
+          }
+        })
+
+        clearLevy({ request, changedAnswer })
+
+        expect(requestToUseSession.get(request).originalBoundaryMatched).toBe(
+          expected
+        )
+      }
+    )
+  })
+
+  describe('hasCompleteLevy', () => {
+    it.each([
+      {
+        scenario: 'a levy priced with its EDP',
+        levy: recalculatedLevy,
+        expected: true
+      },
+      {
+        scenario: 'a levy priced without its EDP',
+        levy: levyWithoutEdp,
+        expected: false
+      },
+      { scenario: 'no levy', levy: undefined, expected: false }
+    ])('is $expected for $scenario', ({ levy, expected }) => {
+      expect(hasCompleteLevy({ ...savedNrlReference, levy })).toBe(expected)
+    })
+
+    it('is false when there is no request to use session', () => {
+      expect(hasCompleteLevy(null)).toBe(false)
     })
   })
 

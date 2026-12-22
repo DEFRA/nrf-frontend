@@ -14,6 +14,7 @@ import {
   firstOrgName
 } from '../../../../test-utils/fixtures/defra-id-org-claims.js'
 import { recalculatedLevy } from '../../../../test-utils/fixtures/levy.js'
+import { boundaryGeojsonWithEdp } from '../../../../test-utils/fixtures/boundary-geojson.js'
 import { mockUser } from '../../../../test-utils/fixtures/mock-user.js'
 import { originalNrlReference } from '../../../../test-utils/fixtures/quote.js'
 
@@ -173,5 +174,89 @@ describe('buildRequestToUseAnswers', () => {
     expect(
       commitmentCertificateSchema.validate(toPayload(answers)).error
     ).toBeUndefined()
+  })
+
+  describe('impact re-assessment', () => {
+    const { individual } = checkYourAnswersSessions
+    const uploadedFilename = 'new-site-boundary.geojson'
+
+    /**
+     * Builds an individual's answers with the given re-assessment flag and
+     * quote answers.
+     * @param {object} params
+     * @param {import('../../../common/types/session.js').ReassessImpactFlag} [params.reassessImpact] - the request to use session's flag
+     * @param {Partial<import('../../../common/types/session.js').QuoteSessionData>} [params.quoteAnswers] - quote answers added to the planning type
+     * @returns {import('./index.js').RequestToUseAnswers}
+     */
+    const buildWith = ({ reassessImpact, quoteAnswers = {} }) =>
+      buildRequestToUseAnswers({
+        requestToUse: { ...individual, reassessImpact },
+        address: individual.address,
+        quote: { ...quote, ...quoteAnswers },
+        profile
+      })
+
+    it('requests no re-assessment when the units and boundary are unchanged', () => {
+      expect(buildWith({})).not.toHaveProperty('reassessImpact')
+    })
+
+    it('requests a re-assessment without a boundary when only the units changed', () => {
+      const answers = buildWith({ reassessImpact: { boundaryChanged: false } })
+
+      expect(answers.reassessImpact).toEqual({})
+      expect(
+        commitmentCertificateSchema.validate(toPayload(answers)).error
+      ).toBeUndefined()
+    })
+
+    // The boundary type answer is saved before the new boundary, so an
+    // abandoned change leaves it out of step with the saved boundary
+    it.each(['upload', 'draw'])(
+      'sends a new uploaded boundary with its file name, in a shape the backend accepts, when the saved boundary type is %s',
+      (boundaryEntryType) => {
+        const answers = buildWith({
+          reassessImpact: { boundaryChanged: true },
+          quoteAnswers: {
+            boundaryEntryType,
+            boundaryFilename: uploadedFilename,
+            boundaryGeojson: {
+              ...boundaryGeojsonWithEdp,
+              boundaryFilename: uploadedFilename
+            }
+          }
+        })
+
+        expect(answers.reassessImpact.boundary).toEqual({
+          boundaryEntryType: 'upload',
+          boundaryFilename: uploadedFilename,
+          boundaryGeojson: boundaryGeojsonWithEdp
+        })
+        expect(
+          commitmentCertificateSchema.validate(toPayload(answers)).error
+        ).toBeUndefined()
+      }
+    )
+
+    it.each(['draw', 'upload'])(
+      'sends a new drawn boundary without a file name, in a shape the backend accepts, when the saved boundary type is %s',
+      (boundaryEntryType) => {
+        const answers = buildWith({
+          reassessImpact: { boundaryChanged: true },
+          quoteAnswers: {
+            boundaryEntryType,
+            boundaryFilename: null,
+            boundaryGeojson: boundaryGeojsonWithEdp
+          }
+        })
+
+        expect(answers.reassessImpact.boundary).toEqual({
+          boundaryEntryType: 'draw',
+          boundaryGeojson: boundaryGeojsonWithEdp
+        })
+        expect(
+          commitmentCertificateSchema.validate(toPayload(answers)).error
+        ).toBeUndefined()
+      }
+    )
   })
 })

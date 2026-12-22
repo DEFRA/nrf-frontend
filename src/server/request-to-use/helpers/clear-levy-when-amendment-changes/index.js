@@ -30,7 +30,7 @@ export const clearLevyWhenAmendmentChanges = (save) =>
     const previous = getCapacityReference(request)
     const result = save(request, ...args)
     if (getCapacityReference(request) !== previous) {
-      clearLevy(request)
+      clearLevy({ request })
     }
     return result
   }

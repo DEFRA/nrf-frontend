@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
 import { createSessionRequest } from '../../../../test-utils/create-session-request.js'
 import { acceptedRequest } from '../../../../test-utils/fixtures/check-your-answers-sessions.js'
+import { levyWithoutEdp } from '../../../../test-utils/fixtures/levy.js'
 import { redirectWhenNoLevy } from './index.js'
 
 const { levy: _levy, ...requestWithoutLevy } = acceptedRequest
@@ -21,6 +22,10 @@ describe('redirectWhenNoLevy', () => {
 
   it.each([
     ['there is no levy', requestWithoutLevy],
+    [
+      'the levy was priced without its EDP',
+      { ...acceptedRequest, levy: levyWithoutEdp }
+    ],
     ['there is no request to use session', null]
   ])(
     'should redirect to the review and amend page when %s',
