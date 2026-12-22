@@ -38,7 +38,7 @@ export const privateBetaSignupPostController = {
 /**
  * Sends the user back to the form with the error for an email address that
  * is not invited, keeping what they typed, and counts the refusal. The log
- * says only that an address was refused: no part of it is written anywhere.
+ * line carries no part of the address.
  * @param {{ request: import('@hapi/hapi').Request, h: import('@hapi/hapi').ResponseToolkit }} params
  * @returns {Promise<import('@hapi/hapi').Lifecycle.ReturnValue>} the redirect takeover
  */
