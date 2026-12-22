@@ -1,7 +1,6 @@
 import { createLogger } from '../../../common/helpers/logging/logger.js'
 import { config } from '../../../../config/config.js'
 import { isInvitedToPrivateBeta } from '../../../common/services/nrf-backend.js'
-import { maskEmail } from '../mask-email/index.js'
 import { extendAccess, getAccess, revokeAccess } from './access-grant/index.js'
 import { sendToAccessPage } from './send-to-access-page.js'
 import { isPageRequest, isSkipped } from './skipped-paths.js'
@@ -42,7 +41,7 @@ export async function checkPrivateBetaAccess(request, h) {
   if (await isNoLongerInvited({ request, access })) {
     logger.warn(
       { event: { action: 'private-beta-access-withdrawn' } },
-      `Private beta access withdrawn for ${maskEmail(access.email)}`
+      'Private beta access withdrawn'
     )
     await revokeAccess({ request, access })
     return sendToAccessPage({ request, h, clearCookie: true })
