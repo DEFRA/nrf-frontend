@@ -9,7 +9,6 @@ import { accessPageSubmitTestsAddress } from '../../../test-utils/fixtures/ip-ad
 import { errorPageHeading } from '../../../test-utils/fixtures/page-titles.js'
 import {
   invitedEmail,
-  maskedUninvitedEmail,
   uninvitedEmail
 } from '../../../test-utils/fixtures/private-beta.js'
 import { getResponseAndCookie } from '../../../test-utils/get-response-and-cookie.js'
@@ -108,7 +107,7 @@ describe('Private beta access page submit', () => {
     )
   })
 
-  it('logs the refused address masked', async () => {
+  it('logs that the address was refused, with no part of the address', async () => {
     mockPrivateBetaUsersCheck(mswServer)
 
     await enterPrivateBetaEmail({
@@ -119,10 +118,7 @@ describe('Private beta access page submit', () => {
 
     expect(mockLogger.warn).toHaveBeenCalledExactlyOnceWith(
       { event: { action: 'private-beta-access-refused' } },
-      `Private beta access refused for ${maskedUninvitedEmail}`
-    )
-    expect(JSON.stringify(mockLogger.warn.mock.calls)).not.toContain(
-      uninvitedEmail
+      'Private beta access refused'
     )
   })
 

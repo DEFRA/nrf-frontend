@@ -7,7 +7,6 @@ import {
   ACCESS_COOKIE_NAME,
   grantAccess
 } from '../helpers/private-beta-access/access-grant/index.js'
-import { maskEmail } from '../helpers/mask-email/index.js'
 import { refundInvitedAttempt } from '../helpers/private-beta-rate-limit/index.js'
 import { takeRedirectTo } from '../helpers/private-beta-session/index.js'
 import getNextPage from './get-next-page.js'
@@ -38,14 +37,15 @@ export const privateBetaSignupPostController = {
 
 /**
  * Sends the user back to the form with the error for an email address that
- * is not invited, keeping what they typed, and counts the refusal.
+ * is not invited, keeping what they typed, and counts the refusal. The log
+ * says only that an address was refused: no part of it is written anywhere.
  * @param {{ request: import('@hapi/hapi').Request, h: import('@hapi/hapi').ResponseToolkit }} params
  * @returns {Promise<import('@hapi/hapi').Lifecycle.ReturnValue>} the redirect takeover
  */
 async function refuseAccess({ request, h }) {
   logger.warn(
     { event: { action: 'private-beta-access-refused' } },
-    `Private beta access refused for ${maskEmail(request.payload.email)}`
+    'Private beta access refused'
   )
   await metricsCounter('privateBetaAccessRefused')
   return redirectToFormWithValidationErrors(request, h, {

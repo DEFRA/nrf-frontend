@@ -2,7 +2,6 @@ import {
   accessTtlMs,
   accessCookieName,
   invitedEmail,
-  maskedInvitedEmail,
   uninvitedEmail
 } from '../../../../test-utils/fixtures/private-beta.js'
 import { createMockGateRequest } from '../../../../test-utils/create-mock-request.js'
@@ -96,7 +95,7 @@ describe('checkPrivateBetaAccess', () => {
     expect(requests).toEqual([{ email: invitedEmail }])
   })
 
-  it('withdraws the access, and logs the address masked, when the address is no longer invited', async () => {
+  it('withdraws the access, and logs that without the address, when the address is no longer invited', async () => {
     const requests = mockPrivateBetaUsersCheck(mswServer, {
       invitedEmails: [uninvitedEmail]
     })
@@ -121,7 +120,7 @@ describe('checkPrivateBetaAccess', () => {
     expect(h.response.unstate).toHaveBeenCalledWith(accessCookieName)
     expect(mockLogger.warn).toHaveBeenCalledExactlyOnceWith(
       { event: { action: 'private-beta-access-withdrawn' } },
-      `Private beta access withdrawn for ${maskedInvitedEmail}`
+      'Private beta access withdrawn'
     )
   })
 
