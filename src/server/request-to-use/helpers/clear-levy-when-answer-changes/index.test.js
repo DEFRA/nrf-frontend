@@ -32,6 +32,21 @@ const saveUnits = clearLevyWhenAnswerChanges({
   save: saveQuoteDataToCache
 })
 
+const saveBoundary = clearLevyWhenAnswerChanges({
+  answer: 'boundaryGeojson',
+  /**
+   * Saves a copy of the boundary, so it is compared by value.
+   * @param {import('@hapi/hapi').Request} request
+   * @param {import('../../../common/types/boundary.js').BoundaryCheck} boundaryGeojson - the boundary to save
+   * @returns {void}
+   */
+  save: (request, boundaryGeojson) => {
+    saveQuoteDataToCache(request, {
+      boundaryGeojson: structuredClone(boundaryGeojson)
+    })
+  }
+})
+
 describe('clearLevyWhenAnswerChanges', () => {
   it('should clear the levy and the accepted levy when the answer changes', () => {
     const request = createRequest()
@@ -44,12 +59,45 @@ describe('clearLevyWhenAnswerChanges', () => {
     })
   })
 
+  it('should flag a units-only re-assessment when the units change', () => {
+    const request = createRequest()
+
+    saveUnits(request, { housingUnits: changedHousingUnits })
+
+    expect(requestToUseSession.get(request).reassessImpact).toEqual({
+      boundaryChanged: false
+    })
+  })
+
+  it('should keep the re-assessment flag when the units are changed back', () => {
+    const request = createRequest()
+
+    saveUnits(request, { housingUnits: changedHousingUnits })
+    saveUnits(request, { housingUnits: fullQuote.housingUnits })
+
+    expect(requestToUseSession.get(request).reassessImpact).toEqual({
+      boundaryChanged: false
+    })
+  })
+
+  it('should flag a boundary re-assessment that a later units change keeps', () => {
+    const request = createRequest()
+
+    saveBoundary(request, redrawnBoundaryGeojsonWithEdp)
+    saveUnits(request, { housingUnits: changedHousingUnits })
+
+    expect(requestToUseSession.get(request).reassessImpact).toEqual({
+      boundaryChanged: true
+    })
+  })
+
   it('should keep the levy when the answer is saved unchanged', () => {
     const request = createRequest()
 
     saveUnits(request, { housingUnits: fullQuote.housingUnits })
 
     expect(requestToUseSession.get(request)).toEqual(acceptedRequest)
+    expect(requestToUseSession.get(request).reassessImpact).toBeUndefined()
   })
 
   it.each([
@@ -59,15 +107,8 @@ describe('clearLevyWhenAnswerChanges', () => {
     'should compare the boundary by value when it %s',
     (_scenario, boundaryGeojson, expectedLevy) => {
       const request = createRequest()
-      const saveBoundary = clearLevyWhenAnswerChanges({
-        answer: 'boundaryGeojson',
-        save: (req) =>
-          saveQuoteDataToCache(req, {
-            boundaryGeojson: structuredClone(boundaryGeojson)
-          })
-      })
 
-      saveBoundary(request)
+      saveBoundary(request, boundaryGeojson)
 
       expect(requestToUseSession.get(request).levy).toEqual(expectedLevy)
     }

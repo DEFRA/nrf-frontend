@@ -9,6 +9,19 @@ import { getDisplayName } from '../../../common/helpers/get-organisation-heading
  * @property {{ addressLine1: string, addressLine2: string, townOrCity: string, county: string, postcode: string }} address
  * @property {{ isAmendment: boolean, isOriginalNrl?: boolean, originalNrlReference?: string }} amendment
  * @property {{ planningType: string | undefined }} quote undefined when the quote session has gone, which the backend rejects
+ * @property {ReassessImpact} [reassessImpact] only when the housing units or boundary changed
+ */
+
+/**
+ * Asks the backend to assess the impact again, with the new boundary when it
+ * changed.
+ * @typedef {object} ReassessImpact
+ * @property {{ boundaryEntryType: string, boundaryGeojson: BoundaryCheckPayload, boundaryFilename?: string }} [boundary]
+ */
+
+/**
+ * The boundary check fields the backend accepts for a new boundary.
+ * @typedef {Pick<import('../../../common/types/boundary.js').BoundaryCheck, 'intersectingEdps' | 'intersectingExcludedAreas' | 'boundaryGeometryWgs84' | 'boundaryMetadata' | 'boundaryGeometryOriginal'>} BoundaryCheckPayload
  */
 
 /**
@@ -95,6 +108,58 @@ export const toAmendment = ({
 }
 
 /**
+ * Only the boundary check fields the backend accepts: the session copy can
+ * carry others, such as the uploaded file name.
+ * @param {import('../../../common/types/boundary.js').BoundaryCheck} boundaryGeojson
+ * @returns {BoundaryCheckPayload}
+ */
+const toBoundaryCheckPayload = ({
+  intersectingEdps,
+  intersectingExcludedAreas,
+  boundaryGeometryWgs84,
+  boundaryMetadata,
+  boundaryGeometryOriginal
+}) => ({
+  intersectingEdps,
+  intersectingExcludedAreas,
+  boundaryGeometryWgs84,
+  boundaryMetadata,
+  boundaryGeometryOriginal
+})
+
+/**
+ * The re-assessment to request, when the housing units or boundary changed:
+ * the saved boundary goes with it only when it was the boundary that changed.
+ * The type comes from the file name, as on the review page, because the
+ * boundary type answer is saved before the new boundary and an abandoned
+ * change leaves it out of step. A changed boundary is always in the quote
+ * session, as check your answers needs complete answers.
+ * @param {object} params
+ * @param {import('../../../common/types/session.js').ReassessImpactFlag} [params.reassessImpact] - the request to use session's flag
+ * @param {import('../../../common/types/session.js').QuoteSessionData | null} params.quote - the quote session data
+ * @returns {ReassessImpact | undefined}
+ */
+export const toReassessImpact = ({ reassessImpact, quote }) => {
+  if (!reassessImpact) {
+    return undefined
+  }
+  if (!reassessImpact.boundaryChanged || !quote?.boundaryGeojson) {
+    return {}
+  }
+  const { boundaryGeojson, boundaryFilename } = quote
+  const payload = toBoundaryCheckPayload(boundaryGeojson)
+  return {
+    boundary: boundaryFilename
+      ? {
+          boundaryEntryType: 'upload',
+          boundaryGeojson: payload,
+          boundaryFilename
+        }
+      : { boundaryEntryType: 'draw', boundaryGeojson: payload }
+  }
+}
+
+/**
  * The original NRL reference the capacity check sends, so only the units the
  * amendment adds are checked: only for an amendment of a committed original
  * whose boundary matched the current one.
@@ -111,9 +176,9 @@ export const getCapacityOriginalReference = (requestToUse) =>
  * ID profile. An agent types the developer's name; everyone else's comes from
  * their Defra ID account.
  * @param {object} params
- * @param {AmendmentSessionAnswers & { signin?: SignInSnapshot }} params.requestToUse - the request to use session data
+ * @param {AmendmentSessionAnswers & { signin?: SignInSnapshot, reassessImpact?: import('../../../common/types/session.js').ReassessImpactFlag }} params.requestToUse - the request to use session data
  * @param {RequestToUseAnswers['address'] & { fullName: string }} params.address - the saved enter address answers, already checked against the signed-in relationship
- * @param {{ planningType?: string } | null} params.quote - the quote session data
+ * @param {import('../../../common/types/session.js').QuoteSessionData | null} params.quote - the quote session data
  * @param {DefraIdProfile} params.profile
  * @returns {RequestToUseAnswers}
  */
@@ -126,6 +191,10 @@ export function buildRequestToUseAnswers({
   const { fullName, ...addressLines } = address
   const isAgent = requestToUse.signin?.actualUserType === 'agent'
   const organisation = toOrganisation(requestToUse.signin)
+  const reassessImpact = toReassessImpact({
+    reassessImpact: requestToUse.reassessImpact,
+    quote
+  })
 
   return {
     user: toUser(profile),
@@ -133,6 +202,7 @@ export function buildRequestToUseAnswers({
     developerFullName: isAgent ? fullName : getDisplayName(profile),
     address: addressLines,
     amendment: toAmendment(requestToUse),
-    quote: { planningType: quote?.planningType }
+    quote: { planningType: quote?.planningType },
+    ...(reassessImpact && { reassessImpact })
   }
 }
