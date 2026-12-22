@@ -95,7 +95,7 @@ describe('checkPrivateBetaAccess', () => {
     expect(requests).toEqual([{ email: invitedEmail }])
   })
 
-  it('withdraws the access, and logs that without the address, when the address is no longer invited', async () => {
+  it('withdraws the access and logs the withdrawal with no part of the address, when the address is no longer invited', async () => {
     const requests = mockPrivateBetaUsersCheck(mswServer, {
       invitedEmails: [uninvitedEmail]
     })
