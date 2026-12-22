@@ -1,13 +1,12 @@
 import { within } from '@testing-library/dom'
-import {
-  ANALYTICS_INTERNAL_ROUTE,
-  COOKIE_ROUTE
-} from '../cookies/helpers/constants.js'
+import { ANALYTICS_INTERNAL_ROUTE } from '../cookies/helpers/constants.js'
 import { config } from '../../config/config.js'
 import { setupTestServer } from '../../test-utils/setup-test-server.js'
 import { loadPage } from '../../test-utils/load-page.js'
 import { submitForm } from '../../test-utils/submit-form.js'
 import { routePath as startPath } from '../manage/start-page/routes.js'
+import { testGtmContainerId } from '../../test-utils/fixtures/test-gtm-container-id.js'
+import { acceptAnalyticsCookies } from '../../test-utils/accept-analytics-cookies.js'
 
 describe('Analytics internal page', () => {
   const getServer = setupTestServer()
@@ -129,10 +128,9 @@ describe('Analytics internal page', () => {
 
 describe('GTM suppression via disable_analytics_audit cookie', () => {
   const getServer = setupTestServer()
-  const TEST_GTM_ID = 'GTM-TEST123'
 
   beforeEach(() => {
-    config.set('gtmId', TEST_GTM_ID)
+    config.set('gtmId', testGtmContainerId)
   })
 
   afterEach(() => {
@@ -158,10 +156,8 @@ describe('GTM suppression via disable_analytics_audit cookie', () => {
   })
 
   it('renders GTM scripts when disable cookie is absent', async () => {
-    const { cookie: analyticsPermissionCookie } = await submitForm({
-      requestUrl: COOKIE_ROUTE,
-      server: getServer(),
-      formData: { analytics: 'yes', source: 'page' }
+    const { cookie: analyticsPermissionCookie } = await acceptAnalyticsCookies({
+      server: getServer()
     })
     const { cookie } = await submitForm({
       requestUrl: ANALYTICS_INTERNAL_ROUTE,

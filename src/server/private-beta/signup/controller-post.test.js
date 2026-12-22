@@ -1,7 +1,9 @@
+import { StorageResolution, Unit } from 'aws-embedded-metrics'
 import { getByRole } from '@testing-library/dom'
 import { beforeEach } from 'vitest'
 import { accessCookieHeadersIn } from '../../../test-utils/access-cookie.js'
 import { clearPrivateBetaRateLimit } from '../../../test-utils/clear-private-beta-rate-limit.js'
+import { enableMetrics } from '../../../test-utils/enable-metrics.js'
 import { enterPrivateBetaEmail } from '../../../test-utils/enter-private-beta-email.js'
 import { accessPageSubmitTestsAddress } from '../../../test-utils/fixtures/ip-addresses.js'
 import { errorPageHeading } from '../../../test-utils/fixtures/page-titles.js'
@@ -12,6 +14,7 @@ import {
 } from '../../../test-utils/fixtures/private-beta.js'
 import { getResponseAndCookie } from '../../../test-utils/get-response-and-cookie.js'
 import { mockLogger } from '../../../test-utils/mock-logger.js'
+import { mockPutMetric } from '../../../test-utils/mock-aws-embedded-metrics.js'
 import { mockPrivateBetaUsersCheck } from '../../../test-utils/mock-private-beta-users-check.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
@@ -21,12 +24,24 @@ vi.mock(import('../../common/helpers/logging/logger.js'), async () =>
   (await import('../../../test-utils/mock-logger.js')).mockLoggerModule()
 )
 
+// The metrics library's AWS boundary; the counts are switched on for the whole file
+vi.mock(import('aws-embedded-metrics'), async (importOriginal) =>
+  (
+    await import('../../../test-utils/mock-aws-embedded-metrics.js')
+  ).mockAwsEmbeddedMetrics(importOriginal)
+)
+
+const ACCESS_PAGE_PATH = '/private-beta-signup'
 const START_PAGE_PATH = '/manage/start-page'
 const COOKIES_PATH = '/cookies'
+const grantedCount = 'privateBetaAccessGranted'
+const refusedCount = 'privateBetaAccessRefused'
 
 describe('Private beta access page submit', () => {
   const getServer = setupTestServer()
   const mswServer = setupMswServer()
+
+  enableMetrics()
 
   // Three of these tests have an attempt counted against the address, so each
   // starts with nothing counted
@@ -53,7 +68,7 @@ describe('Private beta access page submit', () => {
     expect(response.headers.location).toBe(START_PAGE_PATH)
   })
 
-  it('gives the browser access in a cookie', async () => {
+  it('gives the browser access in a cookie, and counts it', async () => {
     mockPrivateBetaUsersCheck(mswServer, { invitedEmails: [invitedEmail] })
 
     const { response } = await enterPrivateBetaEmail({
@@ -62,10 +77,18 @@ describe('Private beta access page submit', () => {
       clientIp: accessPageSubmitTestsAddress
     })
 
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(START_PAGE_PATH)
     expect(accessCookieHeadersIn(response)).toHaveLength(1)
+    expect(mockPutMetric).toHaveBeenCalledExactlyOnceWith(
+      grantedCount,
+      1,
+      Unit.Count,
+      StorageResolution.Standard
+    )
   })
 
-  it('gives no access when the address is not invited', async () => {
+  it('counts an address that is not invited, and gives no access', async () => {
     mockPrivateBetaUsersCheck(mswServer)
 
     const { response } = await enterPrivateBetaEmail({
@@ -74,7 +97,15 @@ describe('Private beta access page submit', () => {
       clientIp: accessPageSubmitTestsAddress
     })
 
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(`${ACCESS_PAGE_PATH}#`)
     expect(accessCookieHeadersIn(response)).toHaveLength(0)
+    expect(mockPutMetric).toHaveBeenCalledExactlyOnceWith(
+      refusedCount,
+      1,
+      Unit.Count,
+      StorageResolution.Standard
+    )
   })
 
   it('logs the refused address masked', async () => {
@@ -95,7 +126,7 @@ describe('Private beta access page submit', () => {
     )
   })
 
-  it('shows the error page, and gives no access, when the backend cannot be asked', async () => {
+  it('shows the error page, gives no access and counts nothing when the backend cannot be asked', async () => {
     mockPrivateBetaUsersCheck(mswServer, { status: 500 })
 
     const { response, document } = await enterPrivateBetaEmail({
@@ -108,6 +139,22 @@ describe('Private beta access page submit', () => {
       errorPageHeading
     )
     expect(accessCookieHeadersIn(response)).toHaveLength(0)
+    expect(mockPutMetric).not.toHaveBeenCalled()
+  })
+
+  it('counts nothing when no email address is entered', async () => {
+    const requests = mockPrivateBetaUsersCheck(mswServer)
+
+    const { response } = await enterPrivateBetaEmail({
+      server: getServer(),
+      email: '',
+      clientIp: accessPageSubmitTestsAddress
+    })
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(`${ACCESS_PAGE_PATH}#`)
+    expect(requests).toEqual([])
+    expect(mockPutMetric).not.toHaveBeenCalled()
   })
 
   it('sends the user to the page that was remembered for them', async () => {

@@ -4,16 +4,16 @@ import { config } from '../../../config/config.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
-import { submitForm } from '../../../test-utils/submit-form.js'
 import { followGetRedirect } from '../../../test-utils/follow-get-redirect.js'
 import { mockCheckBoundary } from '../../../test-utils/mock-check-boundary.js'
 import { checkBoundaryPath } from '../checking-file/routes.js'
 import { routePath as filePreviewPath } from '../file-preview/routes.js'
-import { COOKIE_ROUTE } from '../../cookies/helpers/constants.js'
 import {
   boundaryGeojsonWithExcludedArea,
   boundaryGeojsonWithExcludedAreaAndCatchments
 } from '../../../test-utils/fixtures/boundary-geojson.js'
+import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
+import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-cookies.js'
 
 vi.mock('../../common/services/boundary.js')
 
@@ -53,15 +53,12 @@ describe('Excluded area page', () => {
   })
 
   describe('GTM intersection areas event', () => {
-    const TEST_GTM_ID = 'GTM-TEST123'
     let cookiePreferences
 
     beforeEach(async () => {
-      config.set('gtmId', TEST_GTM_ID)
-      const { cookie } = await submitForm({
-        requestUrl: COOKIE_ROUTE,
+      config.set('gtmId', testGtmContainerId)
+      const { cookie } = await acceptAnalyticsCookies({
         server: getServer(),
-        formData: { analytics: 'yes', source: 'page' },
         cookie: sessionCookie
       })
       cookiePreferences = cookie
@@ -116,10 +113,8 @@ describe('Excluded area page', () => {
           url: filePreviewPath,
           cookie: checkCookie
         })
-        const { cookie } = await submitForm({
-          requestUrl: COOKIE_ROUTE,
+        const { cookie } = await acceptAnalyticsCookies({
           server: getServer(),
-          formData: { analytics: 'yes', source: 'page' },
           cookie: catchmentsSessionCookie
         })
         catchmentsCookiePreferences = cookie

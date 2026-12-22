@@ -1,6 +1,8 @@
 import { createMockGateRequest } from '../../../../test-utils/create-mock-request.js'
 import { isPageRequest, isSkipped } from './skipped-paths.js'
 
+const cookiesPath = '/cookies'
+
 describe('isSkipped', () => {
   it.each([
     '/private-beta-signup',
@@ -18,8 +20,14 @@ describe('isSkipped', () => {
     expect(isSkipped(createMockGateRequest({ path }))).toBe(true)
   })
 
+  it('skips the submit of the cookie banner, which changes only the cookies the browser itself holds', () => {
+    expect(
+      isSkipped(createMockGateRequest({ method: 'post', path: cookiesPath }))
+    ).toBe(true)
+  })
+
   it.each([
-    '/cookies',
+    cookiesPath,
     '/accessibility',
     '/manage/start-page',
     '/request-to-use/enter-address',
@@ -33,7 +41,7 @@ describe('isSkipped', () => {
 
 describe('isPageRequest', () => {
   it('is true for a GET of a page', () => {
-    expect(isPageRequest(createMockGateRequest({ path: '/cookies' }))).toBe(
+    expect(isPageRequest(createMockGateRequest({ path: cookiesPath }))).toBe(
       true
     )
   })
