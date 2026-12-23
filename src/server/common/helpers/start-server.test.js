@@ -2,7 +2,6 @@ import { vi } from 'vitest'
 
 import hapi from '@hapi/hapi'
 import Wreck from '@hapi/wreck'
-import { statusCodes } from '../constants/status-codes.js'
 import { config } from '../../../config/config.js'
 import * as createServerImport from '../../server.js'
 import * as startServerImport from './start-server.js'
@@ -38,7 +37,7 @@ describe('#startServer', () => {
       await server.stop({ timeout: 0 })
     })
 
-    test('Should start up server as expected', async () => {
+    it('Should start up server as expected', async () => {
       const wreckSpy = vi
         .spyOn(Wreck, 'get')
         .mockResolvedValue({ payload: { message: 'success' } })
@@ -54,14 +53,14 @@ describe('#startServer', () => {
       })
 
       expect(result).toEqual({ message: 'success' })
-      expect(statusCode).toBe(statusCodes.ok)
+      expect(statusCode).toBe(200)
 
       wreckSpy.mockRestore()
     })
   })
 
   describe('When server start fails', () => {
-    test('Should log failed startup message', async () => {
+    it('Should log failed startup message', async () => {
       createServerSpy.mockRejectedValue(new Error('Server failed to start'))
 
       await expect(startServerImport.startServer()).rejects.toThrow(
@@ -80,11 +79,7 @@ describe('#checkBackendConnectivity', () => {
     checkBackendConnectivity = mod.checkBackendConnectivity
   })
 
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
-  test('Should log success when backend is reachable', async () => {
+  it('Should log success when backend is reachable', async () => {
     const wreckSpy = vi
       .spyOn(Wreck, 'get')
       .mockResolvedValue({ payload: { message: 'success' } })
@@ -92,9 +87,11 @@ describe('#checkBackendConnectivity', () => {
     await checkBackendConnectivity(mockLogger)
 
     expect(mockLogger.info).toHaveBeenCalledWith(
+      { event: { action: 'backend-config' } },
       expect.stringContaining('Backend configuration')
     )
     expect(mockLogger.info).toHaveBeenCalledWith(
+      { event: { action: 'backend-health-check' } },
       expect.stringContaining('Backend is reachable')
     )
     expect(mockLogger.error).not.toHaveBeenCalled()
@@ -102,7 +99,7 @@ describe('#checkBackendConnectivity', () => {
     wreckSpy.mockRestore()
   })
 
-  test('Should warn and continue when ignore errors flag is set', async () => {
+  it('Should warn and continue when ignore errors flag is set', async () => {
     const wreckSpy = vi
       .spyOn(Wreck, 'get')
       .mockRejectedValue(new Error('ECONNREFUSED'))
@@ -117,6 +114,7 @@ describe('#checkBackendConnectivity', () => {
       expect.stringContaining('Backend connectivity check failed')
     )
     expect(mockLogger.warn).toHaveBeenCalledWith(
+      { event: { action: 'backend-health-check', reason: 'backend-optional' } },
       expect.stringContaining('NRF_BACKEND_OPTIONAL')
     )
 
@@ -124,7 +122,7 @@ describe('#checkBackendConnectivity', () => {
     wreckSpy.mockRestore()
   })
 
-  test('Should throw when backend is unreachable', async () => {
+  it('Should throw when backend is unreachable', async () => {
     const wreckSpy = vi
       .spyOn(Wreck, 'get')
       .mockRejectedValue(new Error('ECONNREFUSED'))
@@ -134,6 +132,7 @@ describe('#checkBackendConnectivity', () => {
     )
 
     expect(mockLogger.info).toHaveBeenCalledWith(
+      { event: { action: 'backend-config' } },
       expect.stringContaining('Backend configuration')
     )
     expect(mockLogger.error).toHaveBeenCalledWith(

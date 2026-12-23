@@ -1,7 +1,4 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
-import { routePath as checkYourAnswersPath } from '../check-your-answers/routes.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -12,7 +9,7 @@ import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-sess
 describe('Residential page', () => {
   const getServer = setupTestServer()
   const inputLabel = 'Enter the maximum number of units you are developing'
-  const changeUrl = `${routePath}?change=true`
+  const changeUrl = '/quote/unit-number?change=true'
   let sessionCookie
 
   beforeEach(
@@ -21,7 +18,7 @@ describe('Residential page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -48,7 +45,7 @@ describe('Residential page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
@@ -59,8 +56,8 @@ describe('Residential page', () => {
       formData: { housingUnits: '6' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(checkYourAnswersPath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/check-your-answers')
   })
 
   it('should keep change mode when a change submission fails validation', async () => {
@@ -70,7 +67,7 @@ describe('Residential page', () => {
       formData: {},
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(`${changeUrl}#`)
     const document = await loadPage({
       requestUrl: changeUrl,
@@ -84,19 +81,19 @@ describe('Residential page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
   it("should remember the user's previously entered value", async () => {
     const { cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       formData: { housingUnits: '25' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       cookie: updatedCookie
     })
@@ -105,15 +102,15 @@ describe('Residential page', () => {
 
   it('should show a validation error, after an invalid form submission', async () => {
     const { response, cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       formData: {},
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.headers.location).toBe('/quote/unit-number#')
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       cookie: updatedCookie
     })
@@ -126,7 +123,7 @@ describe('Residential page', () => {
 
   it('should redirect to the next page', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       formData: { housingUnits: '6' },
       cookie: sessionCookie

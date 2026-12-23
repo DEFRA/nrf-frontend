@@ -1,7 +1,5 @@
 import { JSDOM } from 'jsdom'
 import { getByRole, getByText } from '@testing-library/dom'
-import { routePath, checkBoundaryPath } from './routes.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { mergeCookies } from '../../../test-utils/merge-cookies.js'
@@ -37,7 +35,7 @@ async function loadPageWithSession({ server }) {
 
   const response = await server.inject({
     method: 'GET',
-    url: routePath,
+    url: '/quote/checking-file',
     headers: { cookie }
   })
 
@@ -107,10 +105,10 @@ describe('Upload received page', () => {
 
     const { response } = await submitForm({
       server: getServer(),
-      requestUrl: checkBoundaryPath.replace('{id}', 'test-upload-id')
+      requestUrl: '/quote/check-boundary/test-upload-id'
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/quote/file-preview')
   })
 
@@ -124,11 +122,11 @@ describe('Upload received page', () => {
 
     const response = await getServer().inject({
       method: 'GET',
-      url: routePath,
+      url: '/quote/checking-file',
       headers: { cookie }
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/quote/upload-boundary')
   })
 })

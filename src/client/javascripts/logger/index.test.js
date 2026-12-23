@@ -53,7 +53,10 @@ describe('logger.error', () => {
   })
 
   it('handles a null error without throwing', () => {
-    expect(() => logger.error(null, 'Something went wrong')).not.toThrow()
+    const missingError = null
+    expect(() =>
+      logger.error(missingError, 'Something went wrong')
+    ).not.toThrow()
 
     const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body)
     expect(body.level).toBe('error')

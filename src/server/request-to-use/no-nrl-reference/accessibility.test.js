@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-retrieve-quote-session.js'
@@ -15,7 +14,7 @@ describe('You need a quote before you can request to use the nature restoration 
 
   it('should have no HTML accessibility issues', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/no-nrl-reference',
       server: getServer(),
       cookie
     })

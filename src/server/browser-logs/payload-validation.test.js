@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { config } from '../../config/config.js'
-import { statusCodes } from '../common/constants/status-codes.js'
 import { setupTestServer } from '../../test-utils/setup-test-server.js'
 import { withValidQuoteSession } from '../../test-utils/with-valid-quote-session.js'
 
@@ -36,29 +35,29 @@ describe('browser-logs payload validation', () => {
 
   it('accepts a valid payload', async () => {
     const result = await inject(validPayload)
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 
   it('silently drops an unknown action value', async () => {
     const result = await inject({ ...validPayload, action: 'unknown-action' })
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 
   it('silently drops an unknown errorType value', async () => {
     const result = await inject({ ...validPayload, errorType: 'CustomError' })
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 
   it('silently drops a payload missing required message', async () => {
     const { message: _message, ...noMessage } = validPayload
     const result = await inject(noMessage)
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 
   it('silently drops a payload missing required timestamp', async () => {
     const { timestamp: _timestamp, ...noTimestamp } = validPayload
     const result = await inject(noTimestamp)
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 
   it('strips HTML tags from message before logging', async () => {
@@ -66,7 +65,7 @@ describe('browser-logs payload validation', () => {
       ...validPayload,
       message: 'error <script>alert(1)</script> occurred'
     })
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 
   it('strips HTML tags from stack before logging', async () => {
@@ -74,6 +73,6 @@ describe('browser-logs payload validation', () => {
       ...validPayload,
       stack: 'Error\n    at <img src=x onerror=alert(1)> app.js:1'
     })
-    expect(result.statusCode).toBe(statusCodes.noContent)
+    expect(result.statusCode).toBe(204)
   })
 })

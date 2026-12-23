@@ -15,12 +15,17 @@ import { AUTH_SIGN_OUT_PATH } from '../../auth/auth-urls.js'
 const NO_CRUMB_PATHS = new Set(['/api/browser-logs', AUTH_SIGN_OUT_PATH])
 
 export const CSRF_COOKIE_NAME = 'csrfToken'
+export const CSRF_TOKEN_LENGTH = 43
 
-export const csrf = {
+/**
+ * The crumb plugin, with its cookie settings read from config when called.
+ * @returns {import('@hapi/hapi').ServerRegisterPluginObject<import('@hapi/crumb').RegisterOptions>} The plugin to register
+ */
+export const getCsrf = () => ({
   plugin: crumb,
   options: {
     key: CSRF_COOKIE_NAME,
-    size: 43,
+    size: CSRF_TOKEN_LENGTH,
     cookieOptions: {
       isSecure: config.get('isProduction'),
       // Hapi defaults to Strict, which drops the cookie on navigations from an
@@ -30,4 +35,4 @@ export const csrf = {
     },
     skip: (request) => config.get('isTest') || NO_CRUMB_PATHS.has(request.path)
   }
-}
+})

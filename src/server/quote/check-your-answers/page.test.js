@@ -2,10 +2,6 @@ import { JSDOM } from 'jsdom'
 import { getByRole, getByText } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { config } from '../../../config/config.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
-import { routePath } from './routes.js'
-import { routePath as planningTypePath } from '../planning-type/routes.js'
-import { routePath as boundaryTypePath } from '../boundary-type/route-path.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -30,7 +26,7 @@ describe('Check your answers page', () => {
 
   it('should render a page heading and submit button', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -54,7 +50,7 @@ describe('Check your answers page', () => {
 
   it('should show a summary list', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -65,10 +61,10 @@ describe('Check your answers page', () => {
   it('should show a 400 error page when required questions are unanswered', async () => {
     const response = await getServer().inject({
       method: 'GET',
-      url: routePath,
+      url: '/quote/check-your-answers',
       headers: { cookie: await withValidQuoteSession(getServer()) }
     })
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     const { document } = new JSDOM(response.result).window
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
       'Your details are incomplete'
@@ -78,17 +74,17 @@ describe('Check your answers page', () => {
   it('should not submit an incomplete quote to the backend', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: routePath,
+      url: '/quote/check-your-answers',
       headers: { cookie: await withValidQuoteSession(getServer()) }
     })
     // No /quotes handler is registered with MSW (unhandled requests error),
     // so a 400 — not a 500 — proves the backend was never called.
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
   })
 
   it('should show all summary rows when the journey is complete', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -107,12 +103,12 @@ describe('Check your answers page', () => {
       getByRole(document, 'link', {
         name: 'Changeplanning application type'
       })
-    ).toHaveAttribute('href', `${planningTypePath}?change=true`)
+    ).toHaveAttribute('href', '/quote/planning-type?change=true')
     expect(
       getByRole(document, 'link', {
         name: 'Changedrawn red line boundary'
       })
-    ).toHaveAttribute('href', `${boundaryTypePath}?change=true`)
+    ).toHaveAttribute('href', '/quote/boundary-type?change=true')
     expect(
       getByRole(document, 'link', { name: 'Changenumber of units' })
     ).toHaveAttribute('href', '/quote/unit-number?change=true')
@@ -123,7 +119,7 @@ describe('Check your answers page', () => {
 
   it('should list rows in order: planning type, housing, number of units, boundary answer, then email', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -149,7 +145,7 @@ describe('Check your answers page', () => {
     })
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie
     })
@@ -161,7 +157,7 @@ describe('Check your answers page', () => {
 
   it('should show a static "Yes" value for the Housing row', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -180,7 +176,7 @@ describe('Check your answers page', () => {
 
   it('should link to the boundary type page if the boundary was drawn', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
@@ -191,7 +187,7 @@ describe('Check your answers page', () => {
       getByRole(document, 'link', {
         name: 'Changedrawn red line boundary'
       })
-    ).toHaveAttribute('href', `${boundaryTypePath}?change=true`)
+    ).toHaveAttribute('href', '/quote/boundary-type?change=true')
   })
 
   it('should show the uploaded filename when present', async () => {
@@ -210,7 +206,7 @@ describe('Check your answers page', () => {
 
     let cookie = await withCompleteQuoteSession(getServer())
     ;({ cookie } = await submitForm({
-      requestUrl: boundaryTypePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       formData: { boundaryEntryType: 'upload' },
       cookie
@@ -233,7 +229,7 @@ describe('Check your answers page', () => {
     }))
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie
     })
@@ -255,14 +251,14 @@ describe('Check your answers page', () => {
     let cookie = await withCompleteQuoteSession(getServer())
 
     ;({ cookie } = await submitForm({
-      requestUrl: `${boundaryTypePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       formData: { boundaryEntryType: 'upload' },
       cookie
     }))
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       cookie
     })
@@ -274,7 +270,7 @@ describe('Check your answers page', () => {
   it('should set a no-store Cache-Control header so the page cannot be shown from cache', async () => {
     const response = await getServer().inject({
       method: 'GET',
-      url: routePath,
+      url: '/quote/check-your-answers',
       headers: { cookie: await withCompleteQuoteSession(getServer()) }
     })
     expect(response.headers['cache-control']).toBe(
@@ -289,12 +285,12 @@ describe('Check your answers page', () => {
       )
     )
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/check-your-answers',
       server: getServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getServer())
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(
       `/quote/confirmation?reference=${fullQuote.reference}`
     )

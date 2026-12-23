@@ -23,7 +23,10 @@ function getImpactAssessorUrl(path, query) {
 
 export const getMapTile = async (path, request) => {
   const upstreamUrl = getImpactAssessorUrl(path, request.query)
-  logger.debug(`Impact assessor proxy request: ${path || '/'}`)
+  logger.debug(
+    { event: { action: 'impact-assessor-proxy' } },
+    `Impact assessor proxy request: ${path || '/'}`
+  )
   return fetch(upstreamUrl, {
     redirect: 'follow',
     headers: impactAssessorHeaders()

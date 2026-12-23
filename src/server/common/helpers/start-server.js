@@ -6,7 +6,10 @@ import { config } from '../../../config/config.js'
 async function checkBackendConnectivity(logger) {
   const backendUrl = config.get('backend.apiUrl')
 
-  logger.info(`Backend configuration - apiUrl: ${backendUrl}`)
+  logger.info(
+    { event: { action: 'backend-config' } },
+    `Backend configuration - apiUrl: ${backendUrl}`
+  )
 
   const healthUrl = `${backendUrl}/health`
 
@@ -16,6 +19,7 @@ async function checkBackendConnectivity(logger) {
       timeout: 5000
     })
     logger.info(
+      { event: { action: 'backend-health-check' } },
       `Backend is reachable - apiUrl: ${backendUrl}, response: ${JSON.stringify(payload)}`
     )
   } catch (error) {
@@ -27,7 +31,12 @@ async function checkBackendConnectivity(logger) {
     )
 
     if (ignoreErrors) {
-      logger.warn('NRF_BACKEND_OPTIONAL is set — continuing without backend')
+      logger.warn(
+        {
+          event: { action: 'backend-health-check', reason: 'backend-optional' }
+        },
+        'NRF_BACKEND_OPTIONAL is set — continuing without backend'
+      )
       return
     }
 
@@ -41,11 +50,16 @@ async function startServer() {
   const server = await createServer()
   await server.start()
 
-  server.logger.info('Server started successfully')
   server.logger.info(
+    { event: { action: 'server-start' } },
+    'Server started successfully'
+  )
+  server.logger.info(
+    { event: { action: 'server-start' } },
     `Access your frontend on http://localhost:${config.get('port')}`
   )
   server.logger.info(
+    { event: { action: 'server-start' } },
     `CDP Uploader URL: ${config.get('cdpUploader.url') ?? 'not set (using relative URLs)'}`
   )
 

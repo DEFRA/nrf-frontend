@@ -33,6 +33,14 @@ describe('completeQuoteDataSchema', () => {
       expect(error).toBeUndefined()
     })
 
+    it('fails when a boundary geometry has a type that is not GeoJSON', () => {
+      const { error } = completeQuoteDataSchema.validate({
+        ...validBase,
+        boundaryGeojson: { boundaryGeometryWgs84: { type: 'Circle' } }
+      })
+      expect(error).toBeDefined()
+    })
+
     it('fails when boundaryGeojson is missing', () => {
       const { boundaryGeojson: _, ...withoutGeojson } = validBase
       const { error } = completeQuoteDataSchema.validate(withoutGeojson)

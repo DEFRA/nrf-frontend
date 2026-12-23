@@ -1,5 +1,4 @@
 import { vi } from 'vitest'
-import { routePath as startPagePath } from '../../../server/manage/start-page/routes.js'
 import {
   genericSurveyUrl,
   quoteSurveyUrl,
@@ -32,7 +31,7 @@ describe('context and cache', () => {
   })
 
   describe('#context', () => {
-    const mockRequest = { path: startPagePath }
+    const mockRequest = { path: '/manage/start-page' }
 
     describe('When webpack manifest file read succeeds', () => {
       let contextImport
@@ -52,7 +51,7 @@ describe('context and cache', () => {
         contextResult = contextImport.context(mockRequest)
       })
 
-      test('Should provide expected context', () => {
+      it('Should provide expected context', () => {
         expect(contextResult).toEqual({
           analyticsEnabled: true,
           areAnalyticsCookiesAccepted: false,
@@ -63,7 +62,7 @@ describe('context and cache', () => {
           isAuthenticated: false,
           serviceName: 'Manage the nature restoration levy',
           serviceVersion: 'abc123',
-          serviceUrl: startPagePath,
+          serviceUrl: '/manage/start-page',
           phaseBanner: {
             feedbackUrl: genericSurveyUrl
           },
@@ -75,7 +74,7 @@ describe('context and cache', () => {
       })
 
       describe('With valid asset path', () => {
-        test('Should provide expected asset path', () => {
+        it('Should provide expected asset path', () => {
           expect(contextResult.getAssetPath('application.js')).toBe(
             '/public/javascripts/application.js'
           )
@@ -83,7 +82,7 @@ describe('context and cache', () => {
       })
 
       describe('With invalid asset path', () => {
-        test('Should provide expected asset', () => {
+        it('Should provide expected asset', () => {
           expect(contextResult.getAssetPath('an-image.png')).toBe(
             '/public/an-image.png'
           )
@@ -106,7 +105,7 @@ describe('context and cache', () => {
         contextImport.context(mockRequest)
       })
 
-      test('Should log that the Webpack Manifest file is not available', () => {
+      it('Should log that the Webpack Manifest file is not available', () => {
         expect(mockLoggerError).toHaveBeenCalledWith(
           expect.any(Error),
           'Webpack assets-manifest.json not found'
@@ -125,7 +124,7 @@ describe('context and cache', () => {
         mockReadFileSync.mockReturnValue('{}')
       })
 
-      test.each([
+      it.each([
         ['/manage', 'Manage the nature restoration levy'],
         ['/quote', 'Get a quote for the nature restoration levy'],
         ['/quote/boundary-type', 'Get a quote for the nature restoration levy'],
@@ -177,7 +176,7 @@ describe('context and cache', () => {
   })
 
   describe('#context cache', () => {
-    const mockRequest = { path: startPagePath }
+    const mockRequest = { path: '/manage/start-page' }
     let contextResult
 
     describe('Webpack manifest file cache', () => {
@@ -194,16 +193,16 @@ describe('context and cache', () => {
         contextResult = contextImport.context(mockRequest)
       })
 
-      test('Should read file', () => {
+      it('Should read file', () => {
         expect(mockReadFileSync).toHaveBeenCalled()
       })
 
-      test('Should use cache', () => {
+      it('Should use cache', () => {
         contextImport.context(mockRequest)
         expect(mockReadFileSync).toHaveBeenCalledTimes(1)
       })
 
-      test('Should refresh cache when manifest file changes', () => {
+      it('Should refresh cache when manifest file changes', () => {
         contextImport.context(mockRequest)
         expect(mockReadFileSync).toHaveBeenCalledTimes(1)
 
@@ -212,7 +211,7 @@ describe('context and cache', () => {
         expect(mockReadFileSync).toHaveBeenCalledTimes(1)
       })
 
-      test('Should provide expected context', () => {
+      it('Should provide expected context', () => {
         expect(contextResult).toEqual({
           analyticsEnabled: true,
           areAnalyticsCookiesAccepted: false,
@@ -223,7 +222,7 @@ describe('context and cache', () => {
           isAuthenticated: false,
           serviceName: 'Manage the nature restoration levy',
           serviceVersion: 'abc123',
-          serviceUrl: startPagePath,
+          serviceUrl: '/manage/start-page',
           phaseBanner: {
             feedbackUrl: genericSurveyUrl
           },

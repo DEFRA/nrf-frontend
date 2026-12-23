@@ -56,7 +56,10 @@ export function buildRedisClient(redisConfig) {
   }
 
   redisClient.on('connect', () => {
-    logger.info('Connected to Redis server')
+    logger.info(
+      { event: { action: 'redis-connect' } },
+      'Connected to Redis server'
+    )
   })
 
   redisClient.on('error', (error) => {

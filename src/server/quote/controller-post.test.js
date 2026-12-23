@@ -4,9 +4,6 @@ import {
   resolveChangeModeRedirect
 } from './controller-post.js'
 import getNextPage from './unit-number/get-next-page.js'
-import { routePath as checkYourAnswersPath } from './check-your-answers/route-path.js'
-import { routePath as confirmHousingPath } from './confirm-housing/route-path.js'
-import { routePath as applicationTypeNotAvailablePath } from './application-type-not-available/route-path.js'
 
 describe('quotePostController', () => {
   // Minimal stateful session so the real quote cache and validation flash run
@@ -76,53 +73,56 @@ describe('resolveChangeModeRedirect', () => {
   it('should return to check-your-answers in change mode on a non-dropout next page', () => {
     expect(
       resolveChangeModeRedirect({
-        nextPage: confirmHousingPath,
+        nextPage: '/quote/confirm-housing',
         query: { change: 'true' }
       })
-    ).toBe(checkYourAnswersPath)
+    ).toBe('/quote/check-your-answers')
   })
 
   it('should redirect to the dropout page carrying change=true in change mode', () => {
     expect(
       resolveChangeModeRedirect({
-        nextPage: applicationTypeNotAvailablePath,
+        nextPage: '/quote/application-type-not-available',
         query: { change: 'true' }
       })
-    ).toBe(`${applicationTypeNotAvailablePath}?change=true`)
+    ).toBe('/quote/application-type-not-available?change=true')
   })
 
   it('should redirect to the dropout page without the param outside change mode', () => {
     expect(
       resolveChangeModeRedirect({
-        nextPage: applicationTypeNotAvailablePath,
+        nextPage: '/quote/application-type-not-available',
         query: {}
       })
-    ).toBe(applicationTypeNotAvailablePath)
+    ).toBe('/quote/application-type-not-available')
   })
 
   it('should follow the next page outside change mode', () => {
     expect(
-      resolveChangeModeRedirect({ nextPage: confirmHousingPath, query: {} })
-    ).toBe(confirmHousingPath)
+      resolveChangeModeRedirect({
+        nextPage: '/quote/confirm-housing',
+        query: {}
+      })
+    ).toBe('/quote/confirm-housing')
   })
 
   it('should follow the next page carrying change=true in change mode when continueToNextPageInChangeMode is set', () => {
     expect(
       resolveChangeModeRedirect({
-        nextPage: confirmHousingPath,
+        nextPage: '/quote/confirm-housing',
         query: { change: 'true' },
         continueToNextPageInChangeMode: true
       })
-    ).toBe(`${confirmHousingPath}?change=true`)
+    ).toBe('/quote/confirm-housing?change=true')
   })
 
   it('should still redirect to the dropout page carrying change=true in change mode when continueToNextPageInChangeMode is set', () => {
     expect(
       resolveChangeModeRedirect({
-        nextPage: applicationTypeNotAvailablePath,
+        nextPage: '/quote/application-type-not-available',
         query: { change: 'true' },
         continueToNextPageInChangeMode: true
       })
-    ).toBe(`${applicationTypeNotAvailablePath}?change=true`)
+    ).toBe('/quote/application-type-not-available?change=true')
   })
 })

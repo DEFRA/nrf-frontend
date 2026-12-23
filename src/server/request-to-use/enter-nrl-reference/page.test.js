@@ -1,9 +1,5 @@
 import { getByRole, getByLabelText, queryByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as haveNrlReferencePath } from '../have-nrl-reference/route-path.js'
-import { routePath as enterEmailPath } from '../enter-email/route-path.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -12,7 +8,6 @@ import { expectInputError } from '../../../test-utils/assertions.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { mergeCookies } from '../../../test-utils/merge-cookies.js'
-import { routePath as startPath } from '../../manage/start-page/route-path.js'
 
 const inputLabel = 'Enter your NRL reference'
 const missingMessage = 'Enter your NRL reference'
@@ -22,7 +17,7 @@ const validReference = fullQuote.reference
 const invalidReference = 'not-a-reference'
 
 const urlWithReference = (value) =>
-  `${routePath}?nrlReference=${encodeURIComponent(value)}`
+  `/request-to-use/enter-nrl-reference?nrlReference=${encodeURIComponent(value)}`
 
 describe('Enter your NRL reference page', () => {
   const getServer = setupTestServer()
@@ -32,7 +27,7 @@ describe('Enter your NRL reference page', () => {
     sessionCookie = await withValidRetrieveQuoteSession(getServer())
   })
 
-  const loadForm = (requestUrl = routePath) =>
+  const loadForm = (requestUrl = '/request-to-use/enter-nrl-reference') =>
     loadPage({ requestUrl, server: getServer(), cookie: sessionCookie })
 
   it('should render all page elements', async () => {
@@ -55,7 +50,7 @@ describe('Enter your NRL reference page', () => {
     const document = await loadForm()
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      haveNrlReferencePath
+      '/request-to-use/have-nrl-reference'
     )
   })
 
@@ -143,7 +138,7 @@ describe('Enter your NRL reference page', () => {
         formData: { nrlReference: '' },
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe(`${requestUrl}#`)
       const document = await loadPage({
         requestUrl: response.headers.location,
@@ -165,13 +160,13 @@ describe('Enter your NRL reference page', () => {
     }
   ])('should redirect to the next page for $scenario', async ({ value }) => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server: getServer(),
       formData: { nrlReference: value },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(enterEmailPath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/request-to-use/enter-email')
   })
 
   it.each([
@@ -205,15 +200,17 @@ describe('Enter your NRL reference page', () => {
     'should redirect back with a validation error when the reference $scenario',
     async ({ formData, errorMessage }) => {
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-nrl-reference',
         server: getServer(),
         formData,
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(`${routePath}#`)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/request-to-use/enter-nrl-reference#'
+      )
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-nrl-reference',
         server: getServer(),
         cookie
       })
@@ -224,13 +221,13 @@ describe('Enter your NRL reference page', () => {
 
   it('should show the invalid value as typed after a format error', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server: getServer(),
       formData: { nrlReference: 'ABC-123' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server: getServer(),
       cookie
     })
@@ -239,13 +236,13 @@ describe('Enter your NRL reference page', () => {
 
   it('should show the previously entered reference when returning to the page', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server: getServer(),
       formData: { nrlReference: validReference },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server: getServer(),
       cookie
     })
@@ -255,7 +252,7 @@ describe('Enter your NRL reference page', () => {
   it('should show the saved reference in preference to the pre-filled one', async () => {
     const savedReference = 'NRL-654321'
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server: getServer(),
       formData: { nrlReference: savedReference },
       cookie: sessionCookie
@@ -272,10 +269,10 @@ describe('Enter your NRL reference page', () => {
     it('should redirect to the start page', async () => {
       const response = await getResponse({
         server: getServer(),
-        requestUrl: routePath
+        requestUrl: '/request-to-use/enter-nrl-reference'
       })
-      expect(response.statusCode).toBe(statusCodes.found)
-      expect(response.headers.location).toBe(startPath)
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/manage/start-page')
     })
 
     it('should redirect to the start page when the pre-filled reference is invalid', async () => {
@@ -283,8 +280,8 @@ describe('Enter your NRL reference page', () => {
         server: getServer(),
         requestUrl: urlWithReference(invalidReference)
       })
-      expect(response.statusCode).toBe(statusCodes.found)
-      expect(response.headers.location).toBe(startPath)
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/manage/start-page')
     })
 
     it('should show the page with the reference when it is pre-filled with a valid one', async () => {
@@ -302,17 +299,17 @@ describe('Enter your NRL reference page', () => {
       })
       const prefilledCookie = mergeCookies(null, response.headers['set-cookie'])
       const { cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-nrl-reference',
         server: getServer(),
         formData: { nrlReference: validReference },
         cookie: prefilledCookie
       })
       const emailResponse = await getResponse({
         server: getServer(),
-        requestUrl: enterEmailPath,
+        requestUrl: '/request-to-use/enter-email',
         cookie
       })
-      expect(emailResponse.statusCode).toBe(statusCodes.ok)
+      expect(emailResponse.statusCode).toBe(200)
     })
   })
 })

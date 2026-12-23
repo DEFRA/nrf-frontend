@@ -1,5 +1,4 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
 import { getResponse } from '../../../../test-utils/get-response.js'
@@ -17,7 +16,7 @@ describe('Change unit number page', () => {
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/unit-number',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -29,7 +28,7 @@ describe('Change unit number page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/unit-number',
       server: getSeededServer(),
       cookie
     })
@@ -48,7 +47,7 @@ describe('Change unit number page', () => {
 
   it('should return to the review page showing the changed number of units when a change is submitted', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/unit-number',
       server: getSeededServer(),
       formData: { housingUnits: changedHousingUnits },
       cookie: await withCompleteQuoteSession(getSeededServer())
@@ -71,17 +70,19 @@ describe('Change unit number page', () => {
 
   it('should show a validation error and keep the review back link when a change is submitted with no answer', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/unit-number',
       server: getSeededServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.headers.location).toBe(
+      '/request-to-use/change/unit-number#'
+    )
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/unit-number',
       server: getSeededServer(),
       cookie
     })

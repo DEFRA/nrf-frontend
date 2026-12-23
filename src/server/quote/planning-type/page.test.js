@@ -1,10 +1,5 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as checkYourAnswersPath } from '../check-your-answers/route-path.js'
-import { routePath as applicationTypeNotAvailablePath } from '../application-type-not-available/route-path.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../../manage/what-would-you-like-to-do/route-path.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -18,8 +13,8 @@ import {
 describe('Planning type page', () => {
   const getServer = setupTestServer()
   const pagePath = '/quote/planning-type'
-  const changeUrl = `${routePath}?change=true`
-  const dropoutChangeUrl = `${applicationTypeNotAvailablePath}?change=true`
+  const changeUrl = '/quote/planning-type?change=true'
+  const dropoutChangeUrl = '/quote/application-type-not-available?change=true'
   let sessionCookie
 
   beforeEach(
@@ -28,7 +23,7 @@ describe('Planning type page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -39,7 +34,7 @@ describe('Planning type page', () => {
     )
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      whatWouldYouLikeToDoPath
+      '/manage/what-would-you-like-to-do'
     )
     expect(
       getByLabelText(document, 'Full planning permission')
@@ -72,7 +67,7 @@ describe('Planning type page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
@@ -83,8 +78,8 @@ describe('Planning type page', () => {
       formData: { planningType: 'full-planning-permission' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(checkYourAnswersPath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/check-your-answers')
   })
 
   it('should keep change mode when a change submission fails validation', async () => {
@@ -94,7 +89,7 @@ describe('Planning type page', () => {
       formData: {},
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(`${changeUrl}#`)
     const document = await loadPage({
       requestUrl: changeUrl,
@@ -107,7 +102,7 @@ describe('Planning type page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
@@ -118,7 +113,7 @@ describe('Planning type page', () => {
       formData: { planningType: 'other' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(dropoutChangeUrl)
   })
 
@@ -150,8 +145,8 @@ describe('Planning type page', () => {
       formData: { planningType: 'full-planning-permission' },
       cookie: sessionCookie
     })
-    expect(retryResponse.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(retryResponse.headers.location).toBe(checkYourAnswersPath)
+    expect(retryResponse.statusCode).toBe(303)
+    expect(retryResponse.headers.location).toBe('/quote/check-your-answers')
   })
 
   it('should keep the previous answer when the user backs out of the dropout page to check-your-answers', async () => {
@@ -163,7 +158,7 @@ describe('Planning type page', () => {
       formData: { planningType: 'other' },
       cookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(dropoutChangeUrl)
 
     const document = await loadPage({
@@ -189,15 +184,15 @@ describe('Planning type page', () => {
 
   it('should show a validation error after an invalid form submission', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       formData: {},
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/planning-type#')
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       cookie
     })
@@ -209,35 +204,37 @@ describe('Planning type page', () => {
 
   it('should redirect to the next page on valid submission', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       formData: { planningType: 'full-planning-permission' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBeDefined()
   })
 
   it('should redirect to application-type-not-available when Other is selected', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       formData: { planningType: 'other' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(applicationTypeNotAvailablePath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/quote/application-type-not-available'
+    )
   })
 
   it('should remember a first-run Other selection', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       formData: { planningType: 'other' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       cookie
     })
@@ -246,13 +243,13 @@ describe('Planning type page', () => {
 
   it("should remember the user's previous selection", async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       formData: { planningType: 'outline-planning-permission' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/planning-type',
       server: getServer(),
       cookie
     })

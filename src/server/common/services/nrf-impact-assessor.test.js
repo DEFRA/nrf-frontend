@@ -69,6 +69,7 @@ describe('getMapTile', () => {
     await getMapTile('tiles/7/1/2.mvt', createMockRequest())
 
     expect(mockLogger.debug).toHaveBeenCalledWith(
+      { event: { action: 'impact-assessor-proxy' } },
       'Impact assessor proxy request: tiles/7/1/2.mvt'
     )
   })
@@ -77,6 +78,7 @@ describe('getMapTile', () => {
     await getMapTile('', createMockRequest())
 
     expect(mockLogger.debug).toHaveBeenCalledWith(
+      { event: { action: 'impact-assessor-proxy' } },
       'Impact assessor proxy request: /'
     )
   })

@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { runAxeChecks } from '../../../test-utils/axe-helper.js'
@@ -11,7 +10,7 @@ describe('Draw boundary page accessibility checks', () => {
   it('should have no HTML accessibility issues', async () => {
     const cookie = await withValidQuoteSession(getServer())
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/draw-boundary',
       server: getServer(),
       cookie
     })

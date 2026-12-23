@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { checkForAcceptedEmail } from './index.js'
-import { routePath as startPath } from '../../start-page/route-path.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../../what-would-you-like-to-do/route-path.js'
 import { createRetrieveQuoteRequest } from '../../../../test-utils/create-retrieve-quote-request.js'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
 import { fullQuote } from '../../../../test-utils/fixtures/quote.js'
@@ -21,13 +19,13 @@ describe('checkForAcceptedEmail', () => {
 
     checkForAcceptedEmail(
       createRetrieveQuoteRequest({
-        path: whatWouldYouLikeToDoPath,
+        path: '/manage/what-would-you-like-to-do',
         session: emailAcceptedSession
       }),
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   it.each([
@@ -55,7 +53,10 @@ describe('checkForAcceptedEmail', () => {
     const h = createMockRedirectToolkit()
 
     const result = checkForAcceptedEmail(
-      createRetrieveQuoteRequest({ path: whatWouldYouLikeToDoPath, session }),
+      createRetrieveQuoteRequest({
+        path: '/manage/what-would-you-like-to-do',
+        session
+      }),
       h
     )
 
@@ -63,10 +64,10 @@ describe('checkForAcceptedEmail', () => {
   })
 
   it.each([
-    { scenario: 'other pages', path: startPath, method: 'get' },
+    { scenario: 'other pages', path: '/manage/start-page', method: 'get' },
     {
       scenario: 'non-GET requests',
-      path: whatWouldYouLikeToDoPath,
+      path: '/manage/what-would-you-like-to-do',
       method: 'post'
     }
   ])('ignores $scenario', ({ path, method }) => {

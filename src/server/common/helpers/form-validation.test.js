@@ -1,19 +1,19 @@
 import { mapValidationErrorsForDisplay } from './form-validation.js'
 
 describe('#mapValidationErrorsForDisplay', () => {
-  test('returns empty summary and messagesByFormField when no errors provided', () => {
+  it('returns empty summary and messagesByFormField when no errors provided', () => {
     const result = mapValidationErrorsForDisplay()
 
     expect(result).toEqual({ summary: [], messagesByFormField: {} })
   })
 
-  test('returns empty summary and messagesByFormField when empty array provided', () => {
+  it('returns empty summary and messagesByFormField when empty array provided', () => {
     const result = mapValidationErrorsForDisplay([])
 
     expect(result).toEqual({ summary: [], messagesByFormField: {} })
   })
 
-  test('maps error to summary and messagesByFormField', () => {
+  it('maps error to summary and messagesByFormField', () => {
     const errors = [{ path: 'email', message: 'Enter your email' }]
 
     const result = mapValidationErrorsForDisplay(errors)
@@ -26,7 +26,7 @@ describe('#mapValidationErrorsForDisplay', () => {
     })
   })
 
-  test('maps multiple errors', () => {
+  it('maps multiple errors', () => {
     const errors = [
       { path: 'name', message: 'Enter your name' },
       { path: 'email', message: 'Enter your email' }
@@ -39,7 +39,7 @@ describe('#mapValidationErrorsForDisplay', () => {
     expect(result.messagesByFormField).toHaveProperty('email')
   })
 
-  test('last error wins when multiple errors share the same field', () => {
+  it('last error wins when multiple errors share the same field', () => {
     const errors = [
       { path: 'name', message: 'First error' },
       { path: 'name', message: 'Second error' }

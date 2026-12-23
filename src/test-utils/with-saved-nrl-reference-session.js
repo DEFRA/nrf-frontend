@@ -1,8 +1,6 @@
 import { submitForm } from './submit-form.js'
 import { withValidRetrieveQuoteSession } from './with-valid-retrieve-quote-session.js'
 import { fullQuote } from './fixtures/quote.js'
-import { routePath as haveNrlReferencePath } from '../server/request-to-use/have-nrl-reference/route-path.js'
-import { routePath as enterNrlReferencePath } from '../server/request-to-use/enter-nrl-reference/route-path.js'
 
 /**
  * Prime a retrieve quote session with an NRL reference saved and no email
@@ -12,14 +10,14 @@ import { routePath as enterNrlReferencePath } from '../server/request-to-use/ent
  */
 export async function withSavedNrlReferenceSession(server) {
   const { cookie: haveReferenceCookie } = await submitForm({
-    requestUrl: haveNrlReferencePath,
+    requestUrl: '/request-to-use/have-nrl-reference',
     server,
     formData: { hasNrlReference: 'yes' },
     cookie: await withValidRetrieveQuoteSession(server)
   })
 
   const { cookie } = await submitForm({
-    requestUrl: enterNrlReferencePath,
+    requestUrl: '/request-to-use/enter-nrl-reference',
     server,
     formData: { nrlReference: fullQuote.reference },
     cookie: haveReferenceCookie

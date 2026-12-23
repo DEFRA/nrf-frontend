@@ -121,10 +121,16 @@ export const signInOidcController = {
   async handler(request, h) {
     // Check for OAuth errors
     if (request.query.error) {
-      logger.error('OAuth error:', {
-        error: request.query.error,
-        description: request.query.error_description
-      })
+      logger.warn(
+        {
+          event: {
+            action: 'sign-in-callback',
+            outcome: 'failure',
+            reason: 'oauth-error'
+          }
+        },
+        `OAuth error: ${request.query.error} - ${request.query.error_description}`
+      )
       return signInErrorView(
         h,
         request.query.error_description ||
@@ -135,7 +141,16 @@ export const signInOidcController = {
     // Verify state parameter for CSRF protection
     const expectedState = request.yar.get('oauth_state')
     if (!expectedState || request.query.state !== expectedState) {
-      logger.error('OAuth state mismatch')
+      logger.warn(
+        {
+          event: {
+            action: 'sign-in-callback',
+            outcome: 'failure',
+            reason: 'state-mismatch'
+          }
+        },
+        'OAuth state mismatch'
+      )
       return signInErrorView(
         h,
         'Invalid authentication state. Please try again.'
@@ -145,7 +160,15 @@ export const signInOidcController = {
 
     // Check for authorization code
     if (!request.query.code) {
-      logger.warn('OAuth callback received without authorization code')
+      logger.warn(
+        {
+          event: {
+            action: 'sign-in-callback',
+            reason: 'missing-authorization-code'
+          }
+        },
+        'OAuth callback received without authorization code'
+      )
       return signInErrorView(h, 'Authentication failed. Please try again.')
     }
 
@@ -222,6 +245,7 @@ export const signInOidcController = {
       request.yar.set('sessionId', userSession.sessionId)
 
       logger.info(
+        { event: { action: 'sign-in' } },
         `User ${userSession.profile.email || userSession.profile.crn} authenticated successfully`
       )
 
@@ -300,7 +324,10 @@ export const signOutOidcController = {
     const redirect = request.yar.get(SIGNED_OUT_REDIRECT_KEY) || startPath
     request.yar.clear(SIGNED_OUT_REDIRECT_KEY)
 
-    logger.info('Sign-out callback completed')
+    logger.info(
+      { event: { action: 'sign-out-callback' } },
+      'Sign-out callback completed'
+    )
     return h.redirect(getSafeRedirect(redirect))
   },
   options: {

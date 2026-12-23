@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { runAxeChecks } from '../../../test-utils/axe-helper.js'
@@ -20,7 +19,7 @@ describe('Upload received page accessibility checks', () => {
       uploadStatus: 'pending'
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/checking-file',
       server: getServer(),
       cookie
     })

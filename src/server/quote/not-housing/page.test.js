@@ -1,5 +1,4 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
@@ -14,7 +13,7 @@ describe('Not housing page', () => {
 
   it('should render a page heading, title and back link', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/not-housing',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -33,7 +32,7 @@ describe('Not housing page', () => {
 
   it('should carry change=true on the back link in change mode', async () => {
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/not-housing?change=true',
       server: getServer(),
       cookie: sessionCookie
     })

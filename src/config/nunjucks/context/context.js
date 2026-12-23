@@ -70,17 +70,17 @@ function getPhaseBannerFeedbackUrl(request) {
 }
 
 const logger = createLogger()
-const assetPath = config.get('assetPath')
-const manifestPath = path.join(
-  config.get('root'),
-  '.public/assets-manifest.json'
-)
-const isProduction = config.get('isProduction')
 
 let webpackManifest
 let webpackManifestMtimeMs
 
 export function context(request) {
+  const assetPath = config.get('assetPath')
+  const manifestPath = path.join(
+    config.get('root'),
+    '.public/assets-manifest.json'
+  )
+  const isProduction = config.get('isProduction')
   const shouldReload =
     !webpackManifest ||
     (!isProduction && statSync(manifestPath).mtimeMs !== webpackManifestMtimeMs)

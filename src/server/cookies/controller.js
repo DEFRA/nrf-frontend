@@ -14,6 +14,7 @@ import {
 import { statusCodes } from '../common/constants/status-codes.js'
 import { routePath as startPagePath } from '../manage/start-page/route-path.js'
 import { isSafeRedirect } from '../common/helpers/safe-redirect.js'
+import { CSRF_TOKEN_LENGTH } from '../common/helpers/csrf.js'
 
 const COOKIES_VIEW_ROUTE = 'cookies/index'
 
@@ -57,7 +58,7 @@ export const cookiesSubmitController = {
     auth: false,
     validate: {
       payload: joi.object({
-        csrfToken: joi.string().allow(''),
+        csrfToken: joi.string().max(CSRF_TOKEN_LENGTH).allow(''),
         analytics: joi.string().valid('yes', 'no').required().messages({
           'any.only': validationMessage,
           'string.empty': validationMessage,

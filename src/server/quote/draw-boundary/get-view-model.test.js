@@ -2,7 +2,7 @@ import { config } from '../../../config/config.js'
 import getViewModel from './get-view-model.js'
 
 describe('draw-boundary getViewModel', () => {
-  test('returns configured default map style URL', () => {
+  it('returns configured default map style URL', () => {
     const originalStyleUrl = config.get('map.defaultStyleUrl')
 
     config.set('map.defaultStyleUrl', '/public/data/vts/test-style.json')
@@ -23,7 +23,7 @@ describe('draw-boundary getViewModel', () => {
     config.set('map.defaultStyleUrl', originalStyleUrl)
   })
 
-  test('returns existing boundary geometry from quote cache when present', () => {
+  it('returns existing boundary geometry from quote cache when present', () => {
     const quoteData = {
       boundaryGeojson: {
         boundaryGeometryWgs84: {
@@ -47,7 +47,7 @@ describe('draw-boundary getViewModel', () => {
     )
   })
 
-  test('returns existing boundary metadata from quote cache when present', () => {
+  it('returns existing boundary metadata from quote cache when present', () => {
     const boundaryMetadata = {
       bounds: {
         bottomLeft: [-1.2, 51.8],
@@ -68,7 +68,7 @@ describe('draw-boundary getViewModel', () => {
     )
   })
 
-  test('returns JSON-stringified null as existingBoundaryMetadata when not present', () => {
+  it('returns JSON-stringified null as existingBoundaryMetadata when not present', () => {
     const viewModel = getViewModel()
 
     expect(viewModel.existingBoundaryMetadata).toBe(JSON.stringify(null))

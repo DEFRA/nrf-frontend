@@ -1,7 +1,6 @@
 import { getByRole } from '@testing-library/dom'
 import { setupTestServer } from '../../test-utils/setup-test-server.js'
 import { loadPage } from '../../test-utils/load-page.js'
-import { routePath } from './route-path.js'
 import { COOKIE_ROUTE } from '../cookies/helpers/constants.js'
 
 const PAGE_HEADING = 'Accessibility statement'
@@ -12,7 +11,7 @@ describe('Accessibility statement page', () => {
 
   it('should render the page with skeleton content and the service header', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/accessibility',
       server: getServer()
     })
 
@@ -38,7 +37,7 @@ describe('Accessibility statement page', () => {
 
     expect(getByRole(document, 'link', { name: PAGE_HEADING })).toHaveAttribute(
       'href',
-      routePath
+      '/accessibility'
     )
   })
 })

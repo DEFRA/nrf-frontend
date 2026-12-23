@@ -1,5 +1,4 @@
 import { getByRole, queryByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -20,7 +19,7 @@ describe('We have sent you an email page', () => {
 
   it('should render a page heading and title', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/email-confirmation',
       server: getServer(),
       cookie
     })
@@ -34,7 +33,7 @@ describe('We have sent you an email page', () => {
 
   it('should not render a back link', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/email-confirmation',
       server: getServer(),
       cookie
     })
@@ -46,7 +45,7 @@ describe('We have sent you an email page', () => {
 
   it('should show the email sent confirmation content', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/email-confirmation',
       server: getServer(),
       cookie
     })
@@ -63,7 +62,7 @@ describe('We have sent you an email page', () => {
 
   it('should show the email address the link was sent to', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/email-confirmation',
       server: getServer(),
       cookie
     })
@@ -75,7 +74,7 @@ describe('We have sent you an email page', () => {
 
   it('should show contact details for help with the nature restoration levy', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/email-confirmation',
       server: getServer(),
       cookie
     })
@@ -84,7 +83,10 @@ describe('We have sent you an email page', () => {
   })
 
   it('should redirect to the start page without an accepted email', async () => {
-    const response = await getServer().inject({ method: 'GET', url: routePath })
+    const response = await getServer().inject({
+      method: 'GET',
+      url: '/request-to-use/email-confirmation'
+    })
 
     expect(response.statusCode).toBe(302)
     expect(response.headers.location).toBe('/manage/start-page')

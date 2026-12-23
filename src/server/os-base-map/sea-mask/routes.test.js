@@ -49,7 +49,7 @@ describe('sea mask tile route', () => {
       url: seaMaskUrl
     })
 
-    expect(response.statusCode).toBe(statusCodes.ok)
+    expect(response.statusCode).toBe(200)
 
     const layer = new VectorTile(new PbfReader(response.rawPayload)).layers[
       seaLayerName
@@ -75,7 +75,7 @@ describe('sea mask tile route', () => {
     const first = await getServer().inject({ method: 'GET', url: seaMaskUrl })
     const repeat = await getServer().inject({ method: 'GET', url: seaMaskUrl })
 
-    expect(repeat.statusCode).toBe(statusCodes.ok)
+    expect(repeat.statusCode).toBe(200)
     expect(repeat.rawPayload).toEqual(first.rawPayload)
     expect(upstreamRequest).toHaveBeenCalledTimes(1)
   })
@@ -94,7 +94,7 @@ describe('sea mask tile route', () => {
       url: seaMaskUrl
     })
 
-    expect(response.statusCode).toBe(statusCodes.noContent)
+    expect(response.statusCode).toBe(204)
     expect(response.rawPayload).toHaveLength(0)
     expect(response.headers['cache-control']).toContain('no-store')
   })
@@ -114,7 +114,7 @@ describe('sea mask tile route', () => {
       url: seaMaskUrl
     })
 
-    expect(response.statusCode).toBe(statusCodes.noContent)
+    expect(response.statusCode).toBe(204)
   })
 
   it('masks a tile far from England as all sea without asking Ordnance Survey', async () => {
@@ -125,7 +125,7 @@ describe('sea mask tile route', () => {
       url: midAtlanticSeaMaskUrl
     })
 
-    expect(response.statusCode).toBe(statusCodes.ok)
+    expect(response.statusCode).toBe(200)
     const layer = new VectorTile(new PbfReader(response.rawPayload)).layers[
       seaLayerName
     ]
@@ -158,7 +158,7 @@ describe('sea mask tile route', () => {
         url: `/os-base-map/sea-mask/${tile}.pbf`
       })
 
-      expect(response.statusCode).toBe(statusCodes.badRequest)
+      expect(response.statusCode).toBe(400)
       expect(upstreamRequest).not.toHaveBeenCalled()
     }
   )

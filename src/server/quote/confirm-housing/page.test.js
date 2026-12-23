@@ -1,10 +1,8 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { expectFieldsetError } from '../../../test-utils/assertions.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 
@@ -18,7 +16,7 @@ describe('Confirm housing page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -40,13 +38,13 @@ describe('Confirm housing page', () => {
 
   it("should remember the user's previous selection", async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       formData: { isHousing: 'yes' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       cookie
     })
@@ -56,15 +54,15 @@ describe('Confirm housing page', () => {
 
   it('should show a validation error, after an invalid form submission', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       formData: {},
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/confirm-housing#')
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       cookie
     })
@@ -76,12 +74,12 @@ describe('Confirm housing page', () => {
 
   it('should redirect to the next page', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       formData: { isHousing: 'yes' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/quote/unit-number')
   })
 
@@ -94,7 +92,7 @@ describe('Confirm housing page', () => {
       formData: { isHousing: 'no' },
       cookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe('/quote/not-housing?change=true')
 
     const document = await loadPage({
@@ -128,13 +126,13 @@ describe('Confirm housing page', () => {
 
   it('should remember a first-run No selection', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       formData: { isHousing: 'no' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/confirm-housing',
       server: getServer(),
       cookie
     })

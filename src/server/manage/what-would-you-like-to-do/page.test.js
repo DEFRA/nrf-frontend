@@ -1,10 +1,5 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as startPagePath } from '../start-page/route-path.js'
-import { routePath as planningTypePath } from '../../quote/planning-type/route-path.js'
-import { routePath as haveNrlReferencePath } from '../../request-to-use/have-nrl-reference/route-path.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -12,8 +7,6 @@ import { expectFieldsetError } from '../../../test-utils/assertions.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { withValidRetrieveQuoteSession } from '../../../test-utils/with-valid-retrieve-quote-session.js'
-import { routePath as checkYourAnswersPath } from '../../quote/check-your-answers/route-path.js'
-import { routePath as enterNrlReferencePath } from '../../request-to-use/enter-nrl-reference/route-path.js'
 
 const quoteOption = 'quote'
 const requestToUseOption = 'request-to-use'
@@ -26,7 +19,7 @@ describe('What would you like to do page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer()
     })
     const { pageTitle, pageHeading } = getViewModel()
@@ -45,18 +38,18 @@ describe('What would you like to do page', () => {
 
   it('should link back to the start page', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer()
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      startPagePath
+      '/manage/start-page'
     )
   })
 
   it('should contain a CSRF token in the form', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer()
     })
     const csrfToken = document.querySelector('form input[name="csrfToken"]')
@@ -66,35 +59,35 @@ describe('What would you like to do page', () => {
   it.each([
     {
       option: quoteOption,
-      nextPage: planningTypePath
+      nextPage: '/quote/planning-type'
     },
     {
       option: requestToUseOption,
-      nextPage: haveNrlReferencePath
+      nextPage: '/request-to-use/have-nrl-reference'
     }
   ])(
     'should redirect to $nextPage when "$option" is selected',
     async ({ option, nextPage }) => {
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/manage/what-would-you-like-to-do',
         server: getServer(),
         formData: { whatWouldYouLikeToDo: option }
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe(nextPage)
     }
   )
 
   it('should show a validation error after continuing without selecting an option', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer(),
       formData: {}
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/manage/what-would-you-like-to-do#')
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer(),
       cookie
     })
@@ -112,12 +105,12 @@ describe('What would you like to do page', () => {
     'should show the previous selection of "$option" when returning to the page',
     async ({ option, label }) => {
       const { cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/manage/what-would-you-like-to-do',
         server: getServer(),
         formData: { whatWouldYouLikeToDo: option }
       })
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/manage/what-would-you-like-to-do',
         server: getServer(),
         cookie
       })
@@ -128,50 +121,50 @@ describe('What would you like to do page', () => {
   it('should clear the quote answers when request to use is chosen', async () => {
     const cookie = await withCompleteQuoteSession(getServer())
     const { cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer(),
       formData: { whatWouldYouLikeToDo: requestToUseOption },
       cookie
     })
     const response = await getResponse({
       server: getServer(),
-      requestUrl: checkYourAnswersPath,
+      requestUrl: '/quote/check-your-answers',
       cookie: updatedCookie
     })
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPagePath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should clear the request to use answers when quote is chosen', async () => {
     const cookie = await withValidRetrieveQuoteSession(getServer())
     const { cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer(),
       formData: { whatWouldYouLikeToDo: quoteOption },
       cookie
     })
     const response = await getResponse({
       server: getServer(),
-      requestUrl: enterNrlReferencePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       cookie: updatedCookie
     })
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPagePath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should keep the quote answers when quote is chosen again', async () => {
     const cookie = await withCompleteQuoteSession(getServer())
     const { cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/manage/what-would-you-like-to-do',
       server: getServer(),
       formData: { whatWouldYouLikeToDo: quoteOption },
       cookie
     })
     const response = await getResponse({
       server: getServer(),
-      requestUrl: checkYourAnswersPath,
+      requestUrl: '/quote/check-your-answers',
       cookie: updatedCookie
     })
-    expect(response.statusCode).toBe(statusCodes.ok)
+    expect(response.statusCode).toBe(200)
   })
 })

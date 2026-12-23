@@ -50,7 +50,7 @@ describe('confirmationGetController', () => {
     const result = await controller.handler(request, buildH())
 
     expect(result.isBoom).toBe(true)
-    expect(result.output.statusCode).toBe(statusCodes.notFound)
+    expect(result.output.statusCode).toBe(404)
   })
 
   it('should propagate errors thrown by the backend', async () => {

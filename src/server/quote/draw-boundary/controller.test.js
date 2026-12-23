@@ -2,7 +2,6 @@ import { checkBoundaryGeometry } from '../../common/services/boundary.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { getBoundaryErrorMessage } from '../../common/constants/boundary-error-messages.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
-import { checkPath } from './routes.js'
 import { drawnPolygon } from '../../../test-utils/fixtures/boundary-map-geojson.js'
 vi.mock('../../common/services/boundary.js')
 
@@ -19,11 +18,11 @@ describe('POST /quote/draw-boundary/check', () => {
 
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: drawnPolygon }
     })
 
-    expect(response.statusCode).toBe(statusCodes.ok)
+    expect(response.statusCode).toBe(200)
     expect(JSON.parse(response.payload)).toEqual(mockGeojson)
     expect(checkBoundaryGeometry).toHaveBeenCalledWith(drawnPolygon)
   })
@@ -37,11 +36,11 @@ describe('POST /quote/draw-boundary/check', () => {
 
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: drawnPolygon }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(JSON.parse(response.payload)).toEqual({
       error: getBoundaryErrorMessage('self_intersecting_geometry'),
       failureReason: 'self_intersecting_geometry',
@@ -57,11 +56,11 @@ describe('POST /quote/draw-boundary/check', () => {
 
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: drawnPolygon }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badGateway)
+    expect(response.statusCode).toBe(502)
     expect(JSON.parse(response.payload)).toEqual({
       error: 'Unable to check the boundary right now. Please try again.',
       failureReason: 'impact_assessor_unreachable'
@@ -75,11 +74,11 @@ describe('POST /quote/draw-boundary/check', () => {
 
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: drawnPolygon }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(JSON.parse(response.payload)).toEqual({
       error: 'Unable to check the boundary. Please try again.',
       failureReason: 'boundary_check_failed'
@@ -89,40 +88,40 @@ describe('POST /quote/draw-boundary/check', () => {
   it('should reject a request with no geometry', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: {}
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a geometry with a missing type', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: { coordinates: [] } }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a geometry with an unsupported type', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: { type: 'Point', coordinates: [0, 0] } }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a Feature wrapper', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: {
         geometry: {
           type: 'Feature',
@@ -132,36 +131,36 @@ describe('POST /quote/draw-boundary/check', () => {
       }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a geometry with no coordinates', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: { type: 'Polygon' } }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a Polygon with empty coordinates array', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: { geometry: { type: 'Polygon', coordinates: [] } }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a Polygon with a ring of fewer than 4 positions', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: {
         geometry: {
           type: 'Polygon',
@@ -176,14 +175,14 @@ describe('POST /quote/draw-boundary/check', () => {
       }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a Polygon with non-numeric coordinates', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: {
         geometry: {
           type: 'Polygon',
@@ -199,14 +198,14 @@ describe('POST /quote/draw-boundary/check', () => {
       }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 
   it('should reject a Polygon position with the wrong arity', async () => {
     const response = await getServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/quote/draw-boundary/check',
       payload: {
         geometry: {
           type: 'Polygon',
@@ -222,7 +221,7 @@ describe('POST /quote/draw-boundary/check', () => {
       }
     })
 
-    expect(response.statusCode).toBe(statusCodes.badRequest)
+    expect(response.statusCode).toBe(400)
     expect(checkBoundaryGeometry).not.toHaveBeenCalled()
   })
 })

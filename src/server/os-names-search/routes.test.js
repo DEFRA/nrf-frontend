@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 
@@ -42,10 +42,6 @@ function createMockH() {
 }
 
 describe('os-names-search proxy routes', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
   describe('route config', () => {
     it('defines a GET route at /os-names-search', () => {
       expect(routes[0].method).toBe('GET')

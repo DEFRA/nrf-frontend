@@ -7,20 +7,20 @@ import { config } from '../config/config.js'
 import { pulse } from './common/helpers/pulse.js'
 import { catchAll } from './common/helpers/errors.js'
 import { applyCacheControlHeaders } from './common/helpers/cache-control-headers.js'
-import { nunjucksConfig } from '../config/nunjucks/nunjucks.js'
-import { requestTracing } from './common/helpers/request-tracing.js'
-import { requestLogger } from './common/helpers/logging/request-logger.js'
-import { sessionCache } from './common/helpers/session-cache/session-cache.js'
+import { getNunjucksConfig } from '../config/nunjucks/nunjucks.js'
+import { getRequestTracing } from './common/helpers/request-tracing.js'
+import { getRequestLogger } from './common/helpers/logging/request-logger.js'
+import { getSessionCache } from './common/helpers/session-cache/session-cache.js'
 import { getCacheEngine } from './common/helpers/session-cache/cache-engine.js'
 import { waitForRedisClientReady } from './common/helpers/redis-client.js'
 import { secureContext } from '@defra/hapi-secure-context'
-import { contentSecurityPolicy } from './common/helpers/content-security-policy.js'
+import { getContentSecurityPolicy } from './common/helpers/content-security-policy.js'
 import { applySecurityHeaders } from './common/helpers/security-headers.js'
 import { defraIdentity } from './plugins/defra-identity.js'
 import { registerAuthRules } from './auth/auth-rules.js'
 import { cookies } from './plugins/cookies.js'
 import { analyticsCookieMetrics } from './plugins/analytics-cookie-metrics.js'
-import { csrf } from './common/helpers/csrf.js'
+import { getCsrf } from './common/helpers/csrf.js'
 import { privateBetaAccess } from './private-beta/helpers/private-beta-access/index.js'
 
 const AUTH_SESSION_TTL_HOURS = 2
@@ -68,15 +68,15 @@ export async function createServer() {
   // ahead of every other one, including the redirect to sign-in
   await server.register([
     { plugin: privateBetaAccess, options: { redisClient } },
-    requestLogger,
-    requestTracing,
+    getRequestLogger(),
+    getRequestTracing(),
     secureContext,
     pulse,
-    sessionCache,
-    csrf,
-    nunjucksConfig,
+    getSessionCache(),
+    getCsrf(),
+    getNunjucksConfig(),
     Scooter,
-    contentSecurityPolicy,
+    getContentSecurityPolicy(),
     cookies
   ])
 
