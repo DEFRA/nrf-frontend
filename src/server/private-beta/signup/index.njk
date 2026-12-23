@@ -1,5 +1,8 @@
 {% extends "layouts/page.njk" %}
 
+{# The cookie banner's links lead to pages the private beta gate protects #}
+{% set hideCookieBanner = true %}
+
 {% block pageTitle %}{% if validationErrors %}Error: {% endif %}{{ pageTitle }}{% endblock %}
 
 {% block content %}

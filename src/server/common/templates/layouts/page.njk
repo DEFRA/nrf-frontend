@@ -49,7 +49,9 @@
   {% if not analyticsEnabled %}
     {% include "partials/analytics-disabled.njk" %}
   {% endif %}
-  {% include "partials/cookie-banner.njk" %}
+  {% if not hideCookieBanner %}
+    {% include "partials/cookie-banner.njk" %}
+  {% endif %}
 {% endblock %}
 
 {% block govukHeader %}
