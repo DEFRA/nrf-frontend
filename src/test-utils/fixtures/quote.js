@@ -36,13 +36,11 @@ export const fullQuote = {
       impact: {
         nitrogenTotal: {
           amount: 1.5,
-          unit: 'mg/I TP',
-          band: { min: 1, max: 2 }
+          unit: 'kg/yr'
         },
         phosphorusTotal: {
           amount: 0.8,
-          unit: 'mg/I TP',
-          band: { min: 1, max: 3 }
+          unit: 'kg/yr'
         }
       },
       levyGbp: { min: 1000, max: 2000 }
@@ -53,13 +51,11 @@ export const fullQuote = {
       impact: {
         nitrogenTotal: {
           amount: 2.1,
-          unit: 'mg/I TP',
-          band: { min: 2, max: 3 }
+          unit: 'kg/yr'
         },
         phosphorusTotal: {
           amount: 1.2,
-          unit: 'mg/I TP',
-          band: { min: 1, max: 2 }
+          unit: 'kg/yr'
         }
       },
       levyGbp: { min: 500, max: 1500 }
