@@ -3,6 +3,8 @@ import Wreck from '@hapi/wreck'
 import { createServer } from '../../server.js'
 import { config } from '../../../config/config.js'
 
+const serverStartAction = 'server-start'
+
 async function checkBackendConnectivity(logger) {
   const backendUrl = config.get('backend.apiUrl')
 
@@ -51,15 +53,15 @@ async function startServer() {
   await server.start()
 
   server.logger.info(
-    { event: { action: 'server-start' } },
+    { event: { action: serverStartAction } },
     'Server started successfully'
   )
   server.logger.info(
-    { event: { action: 'server-start' } },
+    { event: { action: serverStartAction } },
     `Access your frontend on http://localhost:${config.get('port')}`
   )
   server.logger.info(
-    { event: { action: 'server-start' } },
+    { event: { action: serverStartAction } },
     `CDP Uploader URL: ${config.get('cdpUploader.url') ?? 'not set (using relative URLs)'}`
   )
 

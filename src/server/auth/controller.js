@@ -26,6 +26,8 @@ import {
   signOutThroughDefraId
 } from './sign-out.js'
 
+const signInCallbackAction = 'sign-in-callback'
+
 const logger = createLogger()
 
 /**
@@ -124,7 +126,7 @@ export const signInOidcController = {
       logger.warn(
         {
           event: {
-            action: 'sign-in-callback',
+            action: signInCallbackAction,
             outcome: 'failure',
             reason: 'oauth-error'
           }
@@ -144,7 +146,7 @@ export const signInOidcController = {
       logger.warn(
         {
           event: {
-            action: 'sign-in-callback',
+            action: signInCallbackAction,
             outcome: 'failure',
             reason: 'state-mismatch'
           }
@@ -163,7 +165,7 @@ export const signInOidcController = {
       logger.warn(
         {
           event: {
-            action: 'sign-in-callback',
+            action: signInCallbackAction,
             reason: 'missing-authorization-code'
           }
         },

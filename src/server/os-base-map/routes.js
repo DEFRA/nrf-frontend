@@ -6,6 +6,8 @@ import {
 } from './ordnance-survey-url.js'
 import { routePath } from './route-path.js'
 
+const mapProxyResponseAction = 'map-proxy-response'
+
 const logger = createLogger()
 
 const defaultCacheControl = 'no-cache'
@@ -60,7 +62,7 @@ async function handleBinaryResponse(res, h, path, duration) {
   const { contentType, cacheControl } = getResponseHeaders(res)
   const payload = Buffer.from(await res.arrayBuffer())
   logger.debug(
-    { event: { action: 'map-proxy-response' } },
+    { event: { action: mapProxyResponseAction } },
     `Map proxy binary response: ${path} ${res.status} ${payload.length} bytes (${duration}ms)`
   )
   return h
@@ -73,7 +75,7 @@ async function handleJsonResponse(res, h, request, path, duration) {
   const { contentType, cacheControl } = getResponseHeaders(res)
   const body = await res.text()
   logger.info(
-    { event: { action: 'map-proxy-response' } },
+    { event: { action: mapProxyResponseAction } },
     `Map proxy json response: ${path || '/'} ${res.status} ${body.length} chars (${duration}ms)`
   )
   const protocol =
@@ -88,7 +90,7 @@ async function handleJsonResponse(res, h, request, path, duration) {
 
 async function handleUpstreamError(res, h, path, duration) {
   logger.warn(
-    { event: { action: 'map-proxy-response', reason: 'upstream-error' } },
+    { event: { action: mapProxyResponseAction, reason: 'upstream-error' } },
     `Map proxy upstream error: ${path || '/'} returned ${res.status} (${duration}ms)`
   )
   const body = Buffer.from(await res.arrayBuffer())
