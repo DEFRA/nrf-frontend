@@ -32,6 +32,11 @@ const originalNrlReference = originalReferenceValidation()
 // so this says whether it can be used.
 const originalBoundaryMatched = joi.boolean().optional()
 
+// The housing units on the original commitment certificate, for the page that
+// tells the user to use it. Saved with the original reference. The backend
+// sends 0 for a certificate with no units, so the rule allows it.
+const originalHousingUnits = joi.number().integer().min(0).optional()
+
 const acceptLevy = acceptLevyValidation().extract('acceptLevy').optional()
 
 const intendedUserType = defraAccountUserTypeValidation().extract(
@@ -127,6 +132,7 @@ export const requestToUseSession = createSessionNamespace({
     nrlReference,
     originalNrlReference,
     originalBoundaryMatched,
+    originalHousingUnits,
     levy,
     acceptLevy,
     variation,
@@ -138,17 +144,19 @@ export const requestToUseSession = createSessionNamespace({
 })
 
 /**
- * Saves the NRL reference for the original planning permission and whether
- * the current boundary matched its boundary, leaving the rest of the request
- * to use session untouched.
+ * Saves the NRL reference for the original planning permission, whether the
+ * current boundary matched its boundary and the housing units on its
+ * commitment certificate, leaving the rest of the request to use session
+ * untouched.
  * @param {import('@hapi/hapi').Request} request
- * @param {{ originalReference: string, boundaryMatched: boolean }} answer
+ * @param {{ originalReference: string, boundaryMatched: boolean, originalHousingUnits?: number }} answer
  * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveOriginalReference = (request, answer) =>
   requestToUseSession.save(request, {
     originalNrlReference: answer.originalReference,
-    originalBoundaryMatched: answer.boundaryMatched
+    originalBoundaryMatched: answer.boundaryMatched,
+    originalHousingUnits: answer.originalHousingUnits
   })
 
 /**

@@ -32,6 +32,7 @@
  * @property {string} [nrlReference]
  * @property {string} [originalNrlReference]
  * @property {boolean} [originalBoundaryMatched] whether the current boundary matched the original reference's
+ * @property {number} [originalHousingUnits] the housing units on the original commitment certificate, saved with the original reference
  * @property {import('../services/nrf-impact-assessor.js').LevyCalculation} [levy]
  * @property {string} [acceptLevy]
  * @property {string} [variation]

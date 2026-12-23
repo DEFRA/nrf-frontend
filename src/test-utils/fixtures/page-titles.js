@@ -12,4 +12,10 @@ export const privateBetaAccessPageHeading =
 
 export const privateBetaAccessEmailLabel = 'Enter your email address'
 
+export const useOriginalCommitmentPageHeading =
+  'You can use your original commitment certificate for this planning application'
+
+export const enterOriginalReferencePageHeading =
+  'Enter the NRL reference for the original planning permission'
+
 export const errorPageHeading = 'Sorry, there is a problem with the service'

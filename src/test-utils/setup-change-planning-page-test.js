@@ -22,7 +22,8 @@ const baseSession = {
  * answers. The seeded request to use session is re-saved after every response,
  * so it must hold only answers the page under test does not change. It resets
  * before each test; pass `null` to seedSession for the no-session case.
- * @returns {{ getServer: () => import('@hapi/hapi').Server, mswServer: import('msw/node').SetupServerApi, signedInCookie: () => Promise<string>, seedSession: (session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void, rowText: (params: { cookie: string, key: string }) => Promise<string> }}
+ * `load` loads a page as a user with a complete quote sees it.
+ * @returns {{ getServer: () => import('@hapi/hapi').Server, mswServer: import('msw/node').SetupServerApi, signedInCookie: () => Promise<string>, seedSession: (session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void, rowText: (params: { cookie: string, key: string }) => Promise<string>, load: (requestUrl: string) => Promise<Document> }}
  */
 export const setupChangePlanningPageTest = () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()
@@ -60,5 +61,19 @@ export const setupChangePlanningPageTest = () => {
       ?.textContent.trim()
   }
 
-  return { getServer, mswServer, signedInCookie, seedSession, rowText }
+  const load = async (requestUrl) =>
+    loadPage({
+      requestUrl,
+      server: getServer(),
+      cookie: await withCompleteQuoteSession(getServer())
+    })
+
+  return {
+    getServer,
+    mswServer,
+    signedInCookie,
+    seedSession,
+    rowText,
+    load
+  }
 }

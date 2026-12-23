@@ -5,8 +5,9 @@ import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quot
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { runAxeChecks } from '../../../test-utils/axe-helper.js'
+import { enterOriginalReferencePageHeading } from '../../../test-utils/fixtures/page-titles.js'
 
-describe('Enter the NRL reference for the original planning permission page accessibility checks', () => {
+describe(`${enterOriginalReferencePageHeading} page accessibility checks`, () => {
   const getServer = setupSeededRequestToUseServer()
 
   it('should have no HTML accessibility issues after an invalid form submission', async () => {

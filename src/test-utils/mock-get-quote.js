@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { config } from '../config/config.js'
-import { fullQuote } from './fixtures/quote.js'
+import { fullQuote, originalHousingUnits } from './fixtures/quote.js'
 
 export const mockReadQuote = (mswServer, quoteData = fullQuote) => {
   mswServer.use(
@@ -119,9 +119,17 @@ export const mockCommitmentCertificate = (
   return requests
 }
 
+/**
+ * Stubs the backend's comparison of the current quote with the original quote.
+ * The answer is the body the backend sends to a request carrying the current
+ * housing units.
+ * @param {import('msw/node').SetupServerApi} mswServer
+ * @param {{ boundariesMatch?: boolean, originalCoversUnits?: boolean, status?: number }} [options]
+ * @returns {Record<string, unknown>[]} the JSON bodies of the requests received
+ */
 export const mockCompareBoundaries = (
   mswServer,
-  { boundariesMatch = true, status = 200 } = {}
+  { boundariesMatch = true, originalCoversUnits = false, status = 200 } = {}
 ) => {
   const requests = []
   mswServer.use(
@@ -129,7 +137,10 @@ export const mockCompareBoundaries = (
       `${config.get('backend').apiUrl}/quotes/compare-boundaries`,
       async ({ request }) => {
         requests.push(await request.json())
-        return HttpResponse.json({ boundariesMatch }, { status })
+        return HttpResponse.json(
+          { boundariesMatch, originalHousingUnits, originalCoversUnits },
+          { status }
+        )
       }
     )
   )

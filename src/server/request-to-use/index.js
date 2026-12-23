@@ -49,6 +49,7 @@ import routesLinkExpired from './link-expired/routes.js'
 import routesOriginalReferenceNotMatched from './original-reference-not-matched/routes.js'
 import routesOriginalBoundaryNotMatched from './original-boundary-not-matched/routes.js'
 import routesNotEnoughCapacity from './not-enough-capacity/routes.js'
+import routesUseOriginalCommitment from './use-original-commitment/routes.js'
 import { checkForValidRetrieveQuoteSession } from './helpers/is-retrieve-quote-session-in-progress/index.js'
 import { checkForValidReviewQuoteSession } from './helpers/is-review-quote-session-in-progress/index.js'
 
@@ -114,7 +115,8 @@ export const requestToUse = {
         ...routesLinkExpired,
         ...routesOriginalReferenceNotMatched,
         ...routesOriginalBoundaryNotMatched,
-        ...routesNotEnoughCapacity
+        ...routesNotEnoughCapacity,
+        ...routesUseOriginalCommitment
       ])
     }
   }
