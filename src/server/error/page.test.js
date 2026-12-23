@@ -5,6 +5,8 @@ import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../test-utils/load-page.js'
 import { mockGetQuoteError } from '../../test-utils/mock-get-quote.js'
 import { assertContactDetails } from '../../test-utils/assert-contact-details.js'
+import { assertInlineScriptsAllowed } from '../../test-utils/assert-inline-scripts-allowed.js'
+import { getResponse } from '../../test-utils/get-response.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { ANALYTICS_INTERNAL_ROUTE } from '../cookies/helpers/constants.js'
 import { routePath as confirmationRoutePath } from '../quote/confirmation/routes.js'
@@ -33,6 +35,16 @@ describe('Error pages', () => {
       queryByRole(document, 'link', { name: 'contact Natural England' })
     ).toBeNull()
     assertContactDetails(document, { intro: false })
+  })
+
+  it('should let the inline scripts run on the page not found page', async () => {
+    const response = await getResponse({
+      server: getServer(),
+      requestUrl: '/non-existent-path'
+    })
+
+    expect(response.statusCode).toBe(404)
+    assertInlineScriptsAllowed(response)
   })
 
   it('should render a bad request error when a form payload fails validation', async () => {

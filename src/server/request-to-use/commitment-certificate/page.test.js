@@ -17,6 +17,7 @@ import {
 } from '../../../test-utils/fixtures/internal-staff-access.js'
 import { enableMetrics } from '../../../test-utils/enable-metrics.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
+import { assertInlineScriptsAllowed } from '../../../test-utils/assert-inline-scripts-allowed.js'
 import {
   noAccessHeading,
   noAccessTitle
@@ -58,6 +59,7 @@ const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
 const individual = { ...certificateQuote, organisation: null }
+const quoteWithNoUser = { ...agent, user: null }
 
 describe('Commitment certificate page', () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()
@@ -104,7 +106,7 @@ describe('Commitment certificate page', () => {
     })
 
     it('should count an attempt but no mismatch for a quote with no user', async () => {
-      mockReadQuote(mswServer, { ...agent, user: null })
+      mockReadQuote(mswServer, quoteWithNoUser)
 
       await get()
 
@@ -171,7 +173,7 @@ describe('Commitment certificate page', () => {
     describe('allow-list', () => {
       it.each([
         ['another user', agent],
-        ['a quote with no committed user', { ...agent, user: null }]
+        ['a quote with no committed user', quoteWithNoUser]
       ])(
         'should show a user on the allow-list the certificate for %s',
         async (_, quote) => {
@@ -259,8 +261,17 @@ describe('Commitment certificate page', () => {
       assertContactDetails(document)
     })
 
+    it('should let the inline scripts run on the you do not have access page', async () => {
+      mockReadQuote(mswServer, quoteWithNoUser)
+
+      const response = await get()
+
+      expect(response.statusCode).toBe(403)
+      assertInlineScriptsAllowed(response)
+    })
+
     it('should deny a quote with no committed user', async () => {
-      mockReadQuote(mswServer, { ...agent, user: null })
+      mockReadQuote(mswServer, quoteWithNoUser)
 
       expect((await get()).statusCode).toBe(403)
     })
