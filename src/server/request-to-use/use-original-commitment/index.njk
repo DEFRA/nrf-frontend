@@ -1,0 +1,23 @@
+{% extends "layouts/page.njk" %}
+
+{% block pageTitle %}{{ pageTitle }}{% endblock %}
+
+{% block beforeContent %}
+    {{ backLink({href: backLinkPath}) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+
+      <h1 class="govuk-heading-l">{{ pageHeading }}</h1>
+
+      {% if originalHousingUnits %}
+      <p class="govuk-body">Your original commitment certificate{% if originalReference %} {{ originalReference }}{% endif %} was for {{ originalHousingUnits }} housing units.</p>
+      {% endif %}
+
+      <p class="govuk-body">Your local planning authority should already have this commitment certificate.</p>
+
+    </div>
+</div>
+{% endblock %}

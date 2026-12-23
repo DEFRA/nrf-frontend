@@ -8,6 +8,11 @@ export const malformedReference = 'not-a-reference'
 // A number of housing units different from the saved quote's, for a change
 export const changedHousingUnits = 50
 
+// The housing units on the original commitment certificate, and the figure as
+// a page shows it
+export const originalHousingUnits = 1200
+export const originalHousingUnitsText = '1,200'
+
 export const fullQuote = {
   reference: 'NRL-123456',
   boundary: {

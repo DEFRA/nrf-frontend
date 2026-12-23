@@ -83,22 +83,41 @@ export const redeemEmailQuoteLinkToken = async ({ reference, token }) => {
 }
 
 /**
- * Asks the backend whether a boundary matches the saved boundary of the original quote.
- * @param {{ originalReference: string, currentBoundaryGeoJson: import('../types/boundary.js').GeoJson }} params
- * currentBoundaryGeoJson is the WGS84 geometry, in the shape the backend returns saved boundaries
- * @returns {Promise<{ originalFound: boolean, boundariesMatch?: boolean }>}
- * originalFound is false when the backend has no committed quote for the original reference
+ * What the backend found when it compared the current quote with the original
+ * quote a reference names.
+ * @typedef {object} QuoteComparison
+ * @property {boolean} originalFound false when the backend has no committed quote for the original reference
+ * @property {boolean} [boundariesMatch] whether the current boundary matches the original quote's saved one
+ * @property {number} [originalHousingUnits] the housing units on the original commitment certificate
+ * @property {boolean} [originalCoversUnits] whether the original certificate is for at least the current quote's housing units. Absent from a backend released before it could decide
+ */
+
+/**
+ * Asks the backend whether a boundary matches the saved boundary of the original quote, and whether that quote's commitment certificate covers the quote's housing units.
+ * @param {{ originalReference: string, currentBoundaryGeoJson: import('../types/boundary.js').GeoJson, currentHousingUnits?: number | string }} params
+ * currentBoundaryGeoJson is the WGS84 geometry, in the shape the backend returns saved boundaries. currentHousingUnits is left out when the quote has none, so the backend does not decide whether the original certificate covers it
+ * @returns {Promise<QuoteComparison>}
  */
 export const compareQuoteBoundariesInBackend = async ({
   originalReference,
-  currentBoundaryGeoJson
+  currentBoundaryGeoJson,
+  currentHousingUnits
 }) => {
   try {
     const { payload } = await postRequestToBackend({
       endpointPath: '/quotes/compare-boundaries',
-      payload: { originalReference, currentBoundaryGeoJson }
+      payload: {
+        originalReference,
+        currentBoundaryGeoJson,
+        currentHousingUnits
+      }
     })
-    return { originalFound: true, boundariesMatch: payload.boundariesMatch }
+    return {
+      originalFound: true,
+      boundariesMatch: payload.boundariesMatch,
+      originalHousingUnits: payload.originalHousingUnits,
+      originalCoversUnits: payload.originalCoversUnits
+    }
   } catch (error) {
     if (error.output?.statusCode === statusCodes.notFound) {
       return { originalFound: false }

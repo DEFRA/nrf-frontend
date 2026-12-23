@@ -11,6 +11,7 @@ import { createSessionRequest } from '../../../../test-utils/create-session-requ
 import {
   fullQuote,
   malformedReference,
+  originalHousingUnits,
   originalNrlReference
 } from '../../../../test-utils/fixtures/quote.js'
 import {
@@ -20,6 +21,7 @@ import {
 import { firstOrgId } from '../../../../test-utils/fixtures/defra-id-org-claims.js'
 
 const originalReferenceKey = 'originalNrlReference'
+const originalHousingUnitsKey = 'originalHousingUnits'
 
 const savedNrlReference = {
   nrlReference: fullQuote.reference,
@@ -177,6 +179,31 @@ describe('requestToUseSession', () => {
     })
 
     expect(loggedErrorPaths(request)).toContain(originalReferenceKey)
+  })
+
+  it.each([
+    { scenario: 'saved by the backend', units: originalHousingUnits },
+    { scenario: '0, for a certificate with none', units: 0 }
+  ])(
+    'should save the original certificate housing units when they are $scenario',
+    ({ units }) => {
+      const request = createRequest()
+
+      const saved = requestToUseSession.save(request, {
+        [originalHousingUnitsKey]: units
+      })
+
+      expect(saved[originalHousingUnitsKey]).toBe(units)
+      expect(loggedErrorPaths(request)).not.toContain(originalHousingUnitsKey)
+    }
+  )
+
+  it('should log an error when the original certificate housing units are not a whole number', () => {
+    const request = createRequest()
+
+    requestToUseSession.save(request, { [originalHousingUnitsKey]: 1.5 })
+
+    expect(loggedErrorPaths(request)).toContain(originalHousingUnitsKey)
   })
 
   describe('address', () => {

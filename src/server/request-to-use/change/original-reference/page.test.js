@@ -17,6 +17,7 @@ const checkYourAnswersBackLink =
 const notMatchedPath = '/request-to-use/change/original-reference-not-matched'
 const boundaryNotMatchedPath =
   '/request-to-use/change/original-boundary-not-matched'
+const useOriginalCommitmentPath = '/request-to-use/use-original-commitment'
 const startPath = '/manage/start-page'
 const originalReferenceKey = 'Original NRL reference'
 
@@ -135,6 +136,11 @@ describe('Change the NRL reference for the original planning permission page', (
       'the boundaries differ',
       { boundariesMatch: false },
       boundaryNotMatchedPath
+    ],
+    [
+      'the original certificate covers all the housing units',
+      { originalCoversUnits: true },
+      useOriginalCommitmentPath
     ]
   ])(
     'redirects with a 303 when %s',

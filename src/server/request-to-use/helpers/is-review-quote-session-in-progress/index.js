@@ -25,6 +25,7 @@ import { routePath as readThisPath } from '../../read-this/route-path.js'
 import { routePath as originalReferenceNotMatchedPath } from '../../original-reference-not-matched/route-path.js'
 import { routePath as originalBoundaryNotMatchedPath } from '../../original-boundary-not-matched/route-path.js'
 import { routePath as notEnoughCapacityPath } from '../../not-enough-capacity/route-path.js'
+import { routePath as useOriginalCommitmentPath } from '../../use-original-commitment/route-path.js'
 import { routePath as changePlanningTypePath } from '../../change/planning-type/route-path.js'
 import { routePath as changeConfirmHousingPath } from '../../change/confirm-housing/route-path.js'
 import { routePath as changeUnitNumberPath } from '../../change/unit-number/route-path.js'
@@ -85,6 +86,7 @@ const completeQuotePaths = new Set([
   originalReferenceNotMatchedPath,
   originalBoundaryNotMatchedPath,
   notEnoughCapacityPath,
+  useOriginalCommitmentPath,
   checkYourAnswersPath,
   readThisPath,
   confirmationPath,
