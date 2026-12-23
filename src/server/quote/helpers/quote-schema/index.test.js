@@ -41,6 +41,14 @@ describe('completeQuoteDataSchema', () => {
       expect(error).toBeDefined()
     })
 
+    it('passes when a saved quote has a null boundary geometry', () => {
+      const { error } = completeQuoteDataSchema.validate({
+        ...validBase,
+        boundaryGeojson: { boundaryGeometryWgs84: null, intersectingEdps: [] }
+      })
+      expect(error).toBeUndefined()
+    })
+
     it('fails when boundaryGeojson is missing', () => {
       const { boundaryGeojson: _, ...withoutGeojson } = validBase
       const { error } = completeQuoteDataSchema.validate(withoutGeojson)

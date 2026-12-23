@@ -244,6 +244,32 @@ describe('Review and amend the quote details page', () => {
     expect(boundaryValue.querySelector('script')).toBeNull()
   })
 
+  it('should show the quote details when the saved boundary has no WGS84 geometry', async () => {
+    // The backend returns a null geometry when it can't convert a stored
+    // boundary to WGS84.
+    mockRedeemToken(mswServer)
+    mockReadQuote(mswServer, {
+      ...savedQuote,
+      boundary: { ...savedQuote.boundary, geoJsonWgs84: null }
+    })
+
+    const { headers } = await getResponse({
+      server: getServer(),
+      requestUrl: magicLink
+    })
+    const cookie = mergeCookies(null, headers['set-cookie'])
+
+    const document = await loadPage({
+      requestUrl: reviewQuoteDetailsPath,
+      server: getServer(),
+      cookie
+    })
+
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      `Review and amend the quote details for ${savedQuote.reference}`
+    )
+  })
+
   it('should keep showing the uploaded filename after an abandoned switch to drawing', async () => {
     // The change boundary type page persists the chosen entry type straight
     // away; until a new boundary is drawn the uploaded file is still the

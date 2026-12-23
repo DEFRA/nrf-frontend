@@ -14,8 +14,9 @@ const planningType = planningTypeValidation().extract('planningType')
 const boundaryEntryType = boundaryTypeValidation().extract('boundaryEntryType')
 const isHousing = confirmHousingValidation().extract('isHousing')
 // The boundary check saved to session: its geometries' types are checked, and
-// its other keys kept as the check gave them.
-const geometry = requiredGeometryObject.optional()
+// its other keys kept as the check gave them. A saved quote's geometry is null
+// when the backend can't convert its stored boundary to WGS84.
+const geometry = requiredGeometryObject.optional().allow(null)
 const boundaryGeojson = joi
   .object({
     boundaryGeometryWgs84: geometry,
