@@ -8,7 +8,6 @@ import { nrfLintConfig } from '@defra/nrf-library/eslint'
 // object, so emit the gitignore-derived ignores separately.
 const gitignoreIgnores = [...neostandard.resolveIgnoresFromGitignore()]
 
-// The team's own rules and shared settings come from nrf-library.
 export default [
   { ignores: gitignoreIgnores },
   ...neostandard({

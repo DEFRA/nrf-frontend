@@ -5,7 +5,7 @@ import { structureErrorForECS } from '@defra/nrf-library'
 
 /**
  * Builds the pino options from config, read when called.
- * @returns {import('pino').LoggerOptions} The logger options, with hapi-pino's request settings
+ * @returns {import('hapi-pino').Options} The logger options, with hapi-pino's request settings
  */
 export const getLoggerOptions = () => {
   const logConfig = config.get('log')

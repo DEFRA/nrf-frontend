@@ -5,7 +5,8 @@ import { getLoggerOptions } from './logger-options.js'
 let logger
 
 /**
- * The service's logger, built from config on first use and then shared.
+ * The service's logger, built from config the first time this is called
+ * (usually when a module that logs is imported) and then shared.
  * @returns {import('pino').Logger} The logger
  */
 function createLogger() {
