@@ -107,7 +107,8 @@ export async function createServer() {
   // answers), so refuse to start unless the session store (Redis) is connected.
   server.ext('onPreStart', () => waitForRedisClientReady(redisClient))
 
-  server.ext('onPreResponse', catchAll)
+  // Blankie only gives its script nonce to views, so errors must be rendered first
+  server.ext('onPreResponse', catchAll, { before: 'blankie' })
   server.ext('onPreResponse', applyCacheControlHeaders)
   server.ext('onPreResponse', applySecurityHeaders)
 
