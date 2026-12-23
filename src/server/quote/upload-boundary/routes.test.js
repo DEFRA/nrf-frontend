@@ -2,10 +2,6 @@ import { describe, it, expect } from 'vitest'
 import routes from './routes.js'
 
 describe('upload-boundary routes', () => {
-  it('should export the correct route path', () => {
-    expect('/quote/upload-boundary').toBe('/quote/upload-boundary')
-  })
-
   it('should export an array of routes', () => {
     expect(routes).toHaveLength(1)
   })
