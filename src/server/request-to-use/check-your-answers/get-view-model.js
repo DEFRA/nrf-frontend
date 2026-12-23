@@ -1,4 +1,4 @@
-import { formatAddress } from '@defra/nrf-library'
+import { formatAddress, formatNumber } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { planningTypeOptions } from '../../quote/planning-type/options.js'
 import { housingOptions } from '../../quote/confirm-housing/options.js'
@@ -222,7 +222,7 @@ const developmentDetailsRows = ({ quote, emailAddress }) =>
       ? [
           {
             key: { text: 'Number of housing units' },
-            value: { text: quote?.housingUnits }
+            value: { text: formatNumber(quote?.housingUnits) }
           }
         ]
       : []),

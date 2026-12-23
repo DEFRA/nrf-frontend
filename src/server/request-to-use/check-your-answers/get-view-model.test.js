@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import getViewModel from './get-view-model.js'
 import { findSummaryListRow } from '../../../test-utils/find-summary-list-row.js'
 import { boundaryGeojson } from '../../../test-utils/fixtures/boundary-geojson.js'
-import { originalNrlReference } from '../../../test-utils/fixtures/quote.js'
+import {
+  housingUnitsInThousands,
+  housingUnitsInThousandsText,
+  originalNrlReference
+} from '../../../test-utils/fixtures/quote.js'
 import { requestToUseCheckYourAnswersTitle } from '../../../test-utils/fixtures/page-titles.js'
 import {
   currentRelationshipId,
@@ -340,13 +344,27 @@ describe('Check your answers view model', () => {
     )
     expect(
       findDevelopmentDetailsRow(view, rowKeys.housingUnits).value.text
-    ).toBe(42)
+    ).toBe('42')
     expect(
       findDevelopmentDetailsRow(view, rowKeys.redLineBoundary).value.text
     ).toBe('Added')
     expect(
       findDevelopmentDetailsRow(view, rowKeys.emailAddress).value.text
     ).toBe('test@example.com')
+  })
+
+  it('shows housing units of a thousand or more with a comma between the thousands', () => {
+    const view = getViewModel({
+      ...agentData,
+      session: {
+        ...agentData.session,
+        quote: { ...quote, housingUnits: housingUnitsInThousands }
+      }
+    })
+
+    expect(
+      findDevelopmentDetailsRow(view, rowKeys.housingUnits).value.text
+    ).toBe(housingUnitsInThousandsText)
   })
 
   it('shows the email address of the signed-in account, not the one the quote was created with', () => {

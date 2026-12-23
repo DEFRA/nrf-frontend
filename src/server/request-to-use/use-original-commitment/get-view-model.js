@@ -1,11 +1,9 @@
+import { formatNumber } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { routePath as enterOriginalReferencePath } from '../original-reference/route-path.js'
 
 const pageHeading =
   'You can use your original commitment certificate for this planning application'
-
-const formatHousingUnits = (housingUnits) =>
-  housingUnits.toLocaleString('en-GB')
 
 /**
  * The saved reference and the saved housing units of the original commitment
@@ -22,9 +20,6 @@ export default function getViewModel({ session } = {}) {
     pageHeading,
     backLinkPath: enterOriginalReferencePath,
     originalReference: originalNrlReference?.toUpperCase(),
-    originalHousingUnits:
-      originalHousingUnits === undefined
-        ? undefined
-        : formatHousingUnits(originalHousingUnits)
+    originalHousingUnits: formatNumber(originalHousingUnits)
   }
 }

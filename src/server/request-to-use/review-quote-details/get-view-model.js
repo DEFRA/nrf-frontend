@@ -1,3 +1,4 @@
+import { formatNumber } from '@defra/nrf-library'
 import { getPageTitle } from '../../common/helpers/page-title.js'
 import { planningTypeOptions } from '../../quote/planning-type/options.js'
 import { housingOptions } from '../../quote/confirm-housing/options.js'
@@ -82,7 +83,7 @@ export default function getViewModel({ session, signedInUser } = {}) {
       ? [
           {
             key: { text: 'Number of housing units' },
-            value: { text: data?.housingUnits },
+            value: { text: formatNumber(data?.housingUnits) },
             actions: changeAction(
               'number of housing units',
               changeUnitNumberPath
