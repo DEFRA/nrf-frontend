@@ -1,5 +1,3 @@
-import assign from 'lodash/assign.js'
+export { default as assign } from 'lodash/assign.js'
 
-import { formatCurrency, formatDate, formatNumber } from '@defra/nrf-library'
-
-export { assign, formatDate, formatCurrency, formatNumber }
+export { formatCurrency, formatDate, formatNumber } from '@defra/nrf-library'

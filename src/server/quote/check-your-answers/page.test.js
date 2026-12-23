@@ -22,7 +22,7 @@ import { findSummaryListRowElement } from '../../../test-utils/find-summary-list
 
 const mswServer = setupMswServer()
 
-// The key of the row that shows the housing units (SonarQube S1192)
+// A const so the literal appears once (SonarQube S1192)
 const housingUnitsRowKey = 'Number of units'
 
 describe('Check your answers page', () => {
