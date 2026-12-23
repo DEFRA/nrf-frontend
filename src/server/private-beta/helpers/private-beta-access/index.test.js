@@ -1,6 +1,7 @@
 import { getAllByRole, getByRole, queryByRole } from '@testing-library/dom'
 import { accessCookieHeadersIn } from '../../../../test-utils/access-cookie.js'
 import { enterPrivateBetaEmail } from '../../../../test-utils/enter-private-beta-email.js'
+import { cookieBannerLabel } from '../../../../test-utils/fixtures/cookie-banner-label.js'
 import { accessGateTestsAddress } from '../../../../test-utils/fixtures/ip-addresses.js'
 import {
   cookiesPageHeading,
@@ -157,44 +158,50 @@ describe('Private beta access gate', () => {
     ['accepts', 'yes', /accepted analytics cookies/],
     ['rejects', 'no', /rejected analytics cookies/]
   ])(
-    'lets a visitor without access who %s analytics cookies from the banner on the access page do so, and keeps the page they asked for',
+    'lets a visitor without access who %s analytics cookies through the cookie banner form keep the page the form was on',
     async (_, analytics, message) => {
       inviteTheAddress()
+      const pageWithTheChoice = `${WHAT_WOULD_YOU_LIKE_TO_DO_PATH}?cookies_updated=1`
 
       await withPrivateBetaAccessRequired(async () => {
-        const refused = await getPage({ requestUrl: PLANNING_TYPE_PATH })
+        const server = getServer()
         const choice = await submitForm({
           requestUrl: COOKIES_PATH,
-          server: getServer(),
+          server,
           formData: {
             analytics,
             source: 'banner',
-            redirectUrl: ACCESS_PAGE_PATH
-          },
-          cookie: refused.cookie
+            redirectUrl: WHAT_WOULD_YOU_LIKE_TO_DO_PATH
+          }
         })
 
         expect(choice.response.statusCode).toBe(303)
-        expect(choice.response.headers.location).toBe(
-          `${ACCESS_PAGE_PATH}?cookies_updated=1`
-        )
+        expect(choice.response.headers.location).toBe(pageWithTheChoice)
 
-        const document = await loadPage({
-          requestUrl: choice.response.headers.location,
-          server: getServer(),
+        // The page the form sends the browser back to is gated like any other
+        const refused = await getPage({
+          requestUrl: pageWithTheChoice,
           cookie: choice.cookie
         })
+        expect(refused.response.statusCode).toBe(302)
+        expect(refused.response.headers.location).toBe(ACCESS_PAGE_PATH)
+
+        const entry = await enterTheEmail(refused.cookie)
+
+        expect(entry.response.statusCode).toBe(303)
+        expect(entry.response.headers.location).toBe(pageWithTheChoice)
+
+        const document = await loadPage({
+          requestUrl: pageWithTheChoice,
+          server,
+          cookie: entry.cookie
+        })
         expect(
-          getByRole(document, 'region', { name: 'Cookie banner' })
+          getByRole(document, 'region', { name: cookieBannerLabel })
         ).toHaveTextContent(message)
         expect(
           queryByRole(document, 'button', { name: 'Accept analytics cookies' })
         ).toBeNull()
-
-        const entry = await enterTheEmail(choice.cookie)
-
-        expect(entry.response.statusCode).toBe(303)
-        expect(entry.response.headers.location).toBe(PLANNING_TYPE_PATH)
       })
     }
   )

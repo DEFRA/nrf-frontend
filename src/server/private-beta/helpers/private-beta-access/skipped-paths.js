@@ -45,10 +45,10 @@ const isUnder = ({ path, parent }) =>
   path === parent || path.startsWith(`${parent}/`)
 
 /**
- * Whether a request is the cookie banner's submit. The banner is on the access
- * page, so its submit must pass before an email address is entered. It sets
- * only the browser's own cookie; the page it sends the browser back to is gated
- * like any other request.
+ * Whether a request is the cookie banner's submit. A page can still show the
+ * banner once access has run out, so the submit must pass: it sets only the
+ * browser's own cookie, and the page it sends the browser back to is gated like
+ * any other request.
  * @param {import('@hapi/hapi').Request} request
  * @returns {boolean}
  */

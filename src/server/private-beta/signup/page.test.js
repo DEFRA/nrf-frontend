@@ -12,6 +12,7 @@ import { mockPrivateBetaUsersCheck } from '../../../test-utils/mock-private-beta
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
+import { cookieBannerLabel } from '../../../test-utils/fixtures/cookie-banner-label.js'
 import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-messages.js'
 import { accessPageTestsAddress } from '../../../test-utils/fixtures/ip-addresses.js'
 import {
@@ -132,6 +133,32 @@ describe('Private beta access page', () => {
     const document = await loadForm()
     const csrfToken = document.querySelector('form input[name="csrfToken"]')
     expect(csrfToken).toBeInTheDocument()
+  })
+
+  describe('cookie banner', () => {
+    it('shows no cookie banner to a visitor who has not chosen', async () => {
+      const document = await loadForm()
+
+      expect(
+        queryByRole(document, 'region', { name: cookieBannerLabel })
+      ).not.toBeInTheDocument()
+    })
+
+    it('shows no cookie banner after a choice made on another page', async () => {
+      const { cookie } = await acceptAnalyticsCookies({
+        server: getServer()
+      })
+
+      const document = await loadPage({
+        requestUrl: `${pagePath}?cookies_updated=1`,
+        server: getServer(),
+        cookie
+      })
+
+      expect(
+        queryByRole(document, 'region', { name: cookieBannerLabel })
+      ).not.toBeInTheDocument()
+    })
   })
 
   it('should go to the start page when an invited email address is submitted', async () => {
