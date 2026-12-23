@@ -8,7 +8,7 @@ export const malformedReference = 'not-a-reference'
 // A number of housing units different from the saved quote's, for a change
 export const changedHousingUnits = 50
 
-// Housing units of a thousand or more, and the figure as a page or an email
+// A figure of a thousand or more housing units, and the figure as a page
 // shows it, with a comma between the thousands
 export const housingUnitsInThousands = 1200
 export const housingUnitsInThousandsText = '1,200'

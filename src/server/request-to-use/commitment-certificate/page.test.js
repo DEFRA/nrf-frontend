@@ -381,12 +381,11 @@ describe('Commitment certificate page', () => {
   })
 
   it('should show housing units of a thousand or more with a comma between the thousands', async () => {
-    const [edp, ...otherEdps] = certificateQuote.edps
+    const [edp] = certificateQuote.edps
     const document = await load({
       ...agent,
       edps: [
-        { ...edp, levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands } },
-        ...otherEdps
+        { ...edp, levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands } }
       ]
     })
 
