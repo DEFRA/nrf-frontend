@@ -3,8 +3,15 @@ import { handler, checkBoundaryHandler } from './controller.js'
 import { getUploadStatus } from '../../common/services/uploader.js'
 import { checkBoundary } from '../../common/services/boundary.js'
 
+const { mockLogger } = vi.hoisted(() => ({
+  mockLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
+}))
+
 vi.mock('../../common/services/uploader.js')
 vi.mock('../../common/services/boundary.js')
+vi.mock('../../common/helpers/logging/logger.js', () => ({
+  createLogger: () => mockLogger
+}))
 
 describe('upload-received controller', () => {
   const createMockH = () => {
@@ -73,6 +80,16 @@ describe('upload-received controller', () => {
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadUrl')
     expect(h.redirect).toHaveBeenCalledWith('/quote/file-preview')
     expect(h.view).not.toHaveBeenCalled()
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      {
+        event: {
+          action: 'check-boundary',
+          outcome: 'failure',
+          reason: 'self_intersecting_geometry'
+        }
+      },
+      'check-boundary failed - uploadId: test-upload-id, failureReason: self_intersecting_geometry'
+    )
   })
 
   it('should render view with processing state when status is pending', async () => {

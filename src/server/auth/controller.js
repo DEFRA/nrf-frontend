@@ -28,6 +28,37 @@ import {
 
 const signInCallbackAction = 'sign-in-callback'
 
+// The error codes OAuth 2.0 (RFC 6749 section 4.1.2.1) and OpenID Connect
+// define for the authorisation response. The callback's query string can be
+// set by anyone, so only these are logged.
+const KNOWN_OAUTH_ERRORS = new Set([
+  'invalid_request',
+  'unauthorized_client',
+  'access_denied',
+  'unsupported_response_type',
+  'invalid_scope',
+  'server_error',
+  'temporarily_unavailable',
+  'interaction_required',
+  'login_required',
+  'account_selection_required',
+  'consent_required',
+  'invalid_request_uri',
+  'invalid_request_object',
+  'request_not_supported',
+  'request_uri_not_supported',
+  'registration_not_supported'
+])
+
+/**
+ * @param {unknown} error - the error query parameter of the OAuth callback
+ * @returns {string} the error code if OAuth defines it, otherwise 'unrecognised'
+ */
+const toLoggableOauthError = (error) =>
+  typeof error === 'string' && KNOWN_OAUTH_ERRORS.has(error)
+    ? error
+    : 'unrecognised'
+
 const logger = createLogger()
 
 /**
@@ -131,7 +162,7 @@ export const signInOidcController = {
             reason: 'oauth-error'
           }
         },
-        `OAuth error: ${request.query.error} - ${request.query.error_description}`
+        `OAuth error: ${toLoggableOauthError(request.query.error)}`
       )
       return signInErrorView(
         h,
@@ -166,6 +197,7 @@ export const signInOidcController = {
         {
           event: {
             action: signInCallbackAction,
+            outcome: 'failure',
             reason: 'missing-authorization-code'
           }
         },
