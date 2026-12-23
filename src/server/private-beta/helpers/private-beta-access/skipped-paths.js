@@ -45,7 +45,7 @@ const isUnder = ({ path, parent }) =>
   path === parent || path.startsWith(`${parent}/`)
 
 /**
- * Whether a request is the cookie banner's submit. A page can still show the
+ * Whether a request is the cookie form's submit. A page can still show the
  * banner once access has run out, so the submit must pass: it sets only the
  * browser's own cookie, and the page it sends the browser back to is gated like
  * any other request.
