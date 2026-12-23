@@ -13,9 +13,17 @@ import { submitForm } from '../../../test-utils/submit-form.js'
 const backendUrl = config.get('backend').apiUrl
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
-import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import {
+  fullQuote,
+  housingUnitsInThousands,
+  housingUnitsInThousandsText
+} from '../../../test-utils/fixtures/quote.js'
+import { findSummaryListRowElement } from '../../../test-utils/find-summary-list-row.js'
 
 const mswServer = setupMswServer()
+
+// A const so the literal appears once (SonarQube S1192)
+const housingUnitsRowKey = 'Number of units'
 
 describe('Check your answers page', () => {
   const getServer = setupTestServer()
@@ -90,7 +98,7 @@ describe('Check your answers page', () => {
     expect(summaryList).toHaveTextContent('Housing')
     expect(summaryList).toHaveTextContent('Red line boundary')
     expect(summaryList).toHaveTextContent('Added')
-    expect(summaryList).toHaveTextContent('Number of units')
+    expect(summaryList).toHaveTextContent(housingUnitsRowKey)
     expect(summaryList).toHaveTextContent('42')
     expect(summaryList).toHaveTextContent('Email address')
     expect(summaryList).toHaveTextContent('test@example.com')
@@ -126,10 +134,29 @@ describe('Check your answers page', () => {
     expect(keys).toEqual([
       'Planning application type',
       'Housing',
-      'Number of units',
+      housingUnitsRowKey,
       'Red line boundary',
       'Email address'
     ])
+  })
+
+  it('should show housing units of a thousand or more with a comma between the thousands', async () => {
+    const { cookie } = await submitForm({
+      requestUrl: '/quote/unit-number',
+      server: getServer(),
+      formData: { housingUnits: String(housingUnitsInThousands) },
+      cookie: await withCompleteQuoteSession(getServer())
+    })
+
+    const document = await loadPage({
+      requestUrl: routePath,
+      server: getServer(),
+      cookie
+    })
+
+    expect(
+      findSummaryListRowElement(document, housingUnitsRowKey)
+    ).toHaveTextContent(housingUnitsInThousandsText)
   })
 
   it('should show a static "Yes" value for the Housing row', async () => {

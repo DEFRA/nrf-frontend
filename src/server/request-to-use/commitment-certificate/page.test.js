@@ -35,7 +35,9 @@ import {
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
   certificateQuote,
-  fullQuote
+  fullQuote,
+  housingUnitsInThousands,
+  housingUnitsInThousandsText
 } from '../../../test-utils/fixtures/quote.js'
 import { mockPutMetric } from '../../../test-utils/mock-aws-embedded-metrics.js'
 
@@ -373,6 +375,25 @@ describe('Commitment certificate page', () => {
         document,
         new RegExp(
           `housing with a total of ${certificateQuote.edps[0].levyGbp.units} units`
+        )
+      )
+    ).toBeInTheDocument()
+  })
+
+  it('should show housing units of a thousand or more with a comma between the thousands', async () => {
+    const [edp] = certificateQuote.edps
+    const document = await load({
+      ...agent,
+      edps: [
+        { ...edp, levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands } }
+      ]
+    })
+
+    expect(
+      queryByText(
+        document,
+        new RegExp(
+          `housing with a total of ${housingUnitsInThousandsText} units`
         )
       )
     ).toBeInTheDocument()

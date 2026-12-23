@@ -2,7 +2,8 @@ import {
   addMonths,
   formatAddress,
   formatCurrency,
-  formatDate
+  formatDate,
+  formatNumber
 } from '@defra/nrf-library'
 import { EDP_NAME } from '../../../shared/edp.js'
 import { getBoundaryMapMetadata } from '../../common/helpers/boundary-map-metadata/index.js'
@@ -36,7 +37,7 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  * @property {string} address
  * @property {string} dateOfIssue
  * @property {string} expiryDate
- * @property {number} units
+ * @property {string} units - the housing units, with a comma between thousands
  * @property {boolean} showMap - whether the quote has a boundary to draw
  * @property {string} [boundaryGeojson] - the boundary as GeoJSON text, when there is a map
  * @property {string} [existingBoundaryMetadata] - the bounds the map fits to as JSON text, when there is a map
@@ -92,7 +93,7 @@ export default function getViewModel(quote) {
     address: formatAddress(quote.address, { singleLine: true }),
     dateOfIssue: formatDate(issuedOn),
     expiryDate: formatDate(addMonths(issuedOn, certificateValidityMonths)),
-    units: edp.levyGbp.units,
+    units: formatNumber(edp.levyGbp.units),
     ...getMapViewModel(quote),
     provisionalAmount: formatCurrency(edp.levyGbp.amountExcludingVat, {
       hideZeroPence: true

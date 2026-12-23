@@ -3,6 +3,10 @@ import getViewModel from './get-view-model.js'
 import { findSummaryListRow } from '../../../test-utils/find-summary-list-row.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import {
+  housingUnitsInThousands,
+  housingUnitsInThousandsText
+} from '../../../test-utils/fixtures/quote.js'
+import {
   defraIdAccountEmail,
   mockUser,
   mockUserWithoutEmail
@@ -58,10 +62,21 @@ describe('Review and amend your quote details view model', () => {
     expect(view.rows.map((row) => row.value.text)).toEqual([
       'Full planning permission',
       'Yes',
-      42,
+      '42',
       'Added',
       'test@example.com'
     ])
+  })
+
+  it('shows housing units of a thousand or more with a comma between the thousands', () => {
+    const view = viewFor({
+      ...completeQuote,
+      housingUnits: housingUnitsInThousands
+    })
+
+    expect(findSummaryListRow(view, rowKeys.housingUnits).value.text).toBe(
+      housingUnitsInThousandsText
+    )
   })
 
   it('links the planning permission type change to the change planning type page', () => {

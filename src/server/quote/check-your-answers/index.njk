@@ -31,7 +31,7 @@
             },
             {
               key: { text: "Number of units" },
-              value: { text: formSubmitData.housingUnits },
+              value: { text: formSubmitData.housingUnits | formatNumber },
               actions: { items: [{ href: quoteRoutes.unitNumber + "?change=true", text: "Change", visuallyHiddenText: "number of units" }] }
             } if formSubmitData.housingUnits,
             {
