@@ -1,6 +1,1 @@
-export default {
-  tabWidth: 2,
-  semi: false,
-  singleQuote: true,
-  trailingComma: 'none'
-}
+export { default } from '@defra/nrf-library/prettier'

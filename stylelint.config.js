@@ -1,4 +1,1 @@
-export default {
-  extends: ['stylelint-config-gds/scss'],
-  ignoreFiles: ['**/public/**', '**/package/**', '**/vendor/**']
-}
+export { default } from '@defra/nrf-library/stylelint'
