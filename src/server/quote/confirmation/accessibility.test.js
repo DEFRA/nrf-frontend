@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -15,7 +14,7 @@ describe('Confirmation page accessibility checks', () => {
   it('should have no HTML accessibility issues', async () => {
     mockReadQuote(mswServer)
     const document = await loadPage({
-      requestUrl: `${routePath}?reference=${fullQuote.reference}`,
+      requestUrl: `/quote/confirmation?reference=${fullQuote.reference}`,
       server: getServer()
     })
     await runAxeChecks(document.documentElement)

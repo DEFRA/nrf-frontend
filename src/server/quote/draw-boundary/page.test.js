@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { getByRole } from '@testing-library/dom'
 import { config } from '../../../config/config.js'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
@@ -26,7 +25,7 @@ describe('Draw boundary page', () => {
   it('should render map page elements', async () => {
     const cookie = await withValidQuoteSession(getServer())
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/draw-boundary',
       server: getServer(),
       cookie
     })
@@ -94,13 +93,13 @@ describe('Draw boundary page', () => {
     ;({ cookie } = await saveDrawnBoundary({
       server: getServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/quote/draw-boundary',
       boundaryGeojson: boundaryGeojsonWithEdp,
       cookie
     }))
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/draw-boundary',
       server: getServer(),
       cookie
     })
@@ -123,7 +122,7 @@ describe('Draw boundary page', () => {
   it('keeps change mode in the back link and save URL when loaded with change=true', async () => {
     const cookie = await withValidQuoteSession(getServer())
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/draw-boundary?change=true',
       server: getServer(),
       cookie
     })
@@ -145,7 +144,7 @@ describe('Draw boundary page', () => {
    */
   const savedBoundaryAttribute = async (cookie) => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/draw-boundary',
       server: getServer(),
       cookie
     })
@@ -187,7 +186,7 @@ describe('Draw boundary page', () => {
       const { response, cookie } = await saveDrawnBoundary({
         server: getServer(),
         mswServer,
-        drawBoundaryPath: routePath,
+        drawBoundaryPath: '/quote/draw-boundary',
         boundaryGeojson: checkedBoundary,
         cookie: await withValidQuoteSession(getServer()),
         query
@@ -205,7 +204,7 @@ describe('Draw boundary page', () => {
     const { response, cookie } = await saveDrawnBoundary({
       server: getServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/quote/draw-boundary',
       boundaryGeojson: boundaryGeojsonWithEdp,
       cookie: await withValidQuoteSession(getServer()),
       formData: { boundaryGeojson: redrawnBoundaryGeojsonWithEdp }
@@ -236,7 +235,7 @@ describe('Draw boundary page', () => {
     const saved = await saveDrawnBoundary({
       server: getServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/quote/draw-boundary',
       boundaryGeojson: boundaryGeojsonWithEdp,
       cookie: await withValidQuoteSession(getServer())
     })
@@ -251,11 +250,22 @@ describe('Draw boundary page', () => {
     expect(response.headers.location).toBe('/quote/draw-boundary')
   })
 
+  it('rejects a save that posts anything but the boundary', async () => {
+    const { response } = await submitForm({
+      requestUrl: '/quote/draw-boundary/save',
+      server: getServer(),
+      formData: { somethingElse: 'x' },
+      cookie: await withValidQuoteSession(getServer())
+    })
+
+    expect(response.statusCode).toBe(400)
+  })
+
   it('returns to the draw page when the latest check failed', async () => {
     const saved = await saveDrawnBoundary({
       server: getServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/quote/draw-boundary',
       boundaryGeojson: boundaryGeojsonWithEdp,
       cookie: await withValidQuoteSession(getServer())
     })
@@ -292,7 +302,7 @@ describe('Draw boundary page', () => {
     const { response } = await saveDrawnBoundary({
       server: getServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/quote/draw-boundary',
       boundaryGeojson: {
         ...boundaryGeojson,
         intersectingEdps: [{ label: 'EDP 1', edpId }]
@@ -331,7 +341,7 @@ describe('Draw boundary page', () => {
       const saved = await saveDrawnBoundary({
         server: getServer(),
         mswServer,
-        drawBoundaryPath: routePath,
+        drawBoundaryPath: '/quote/draw-boundary',
         boundaryGeojson: { ...boundaryGeojson, ...override },
         cookie
       })

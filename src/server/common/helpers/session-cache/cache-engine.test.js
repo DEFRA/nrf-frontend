@@ -31,11 +31,14 @@ describe('#getCacheEngine', () => {
     getCacheEngine()
   })
 
-  test('Should setup Redis cache', () => {
+  it('Should setup Redis cache', () => {
     expect(CatboxRedis).toHaveBeenCalledWith(expect.any(Object))
   })
 
-  test('Should log expected Redis message', () => {
-    expect(mockLoggerInfo).toHaveBeenCalledWith('Using Redis session cache')
+  it('Should log expected Redis message', () => {
+    expect(mockLoggerInfo).toHaveBeenCalledWith(
+      { event: { action: 'session-cache-engine' } },
+      'Using Redis session cache'
+    )
   })
 })

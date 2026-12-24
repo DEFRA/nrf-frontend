@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { config } from '../../../../config/config.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
@@ -37,7 +36,7 @@ describe('Change upload boundary page', () => {
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/upload-boundary',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -50,7 +49,7 @@ describe('Change upload boundary page', () => {
 
     const cookie = await withCompleteQuoteSession(getSeededServer())
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/upload-boundary',
       server: getSeededServer(),
       cookie
     })
@@ -87,7 +86,7 @@ describe('Change upload boundary page', () => {
 
     const response = await getResponse({
       server: getSeededServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/upload-boundary',
       cookie
     })
 

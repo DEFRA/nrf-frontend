@@ -2,9 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { getByRole, queryByRole } from '@testing-library/dom'
 import { config } from '../../../config/config.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as emailConfirmationPath } from '../email-confirmation/route-path.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -77,13 +75,17 @@ describe('This link has expired page', () => {
   it.each([
     [
       'loading the page',
-      () => getResponse({ server: getServer(), requestUrl: routePath })
+      () =>
+        getResponse({
+          server: getServer(),
+          requestUrl: '/request-to-use/link-expired'
+        })
     ],
     [
       'requesting a new link',
       () =>
         submitForm({
-          requestUrl: routePath,
+          requestUrl: '/request-to-use/link-expired',
           server: getServer(),
           formData: {}
         }).then(({ response }) => response)
@@ -95,7 +97,7 @@ describe('This link has expired page', () => {
 
       const response = await makeRequest()
 
-      expect(response.statusCode).toBe(statusCodes.notFound)
+      expect(response.statusCode).toBe(404)
       expect(resendRequests).toEqual([])
     }
   )
@@ -106,8 +108,10 @@ describe('This link has expired page', () => {
 
       const { response } = await requestNewLink()
 
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(emailConfirmationPath)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/request-to-use/email-confirmation'
+      )
       expect(resendRequests).toEqual([{ token: expiredLinkToken }])
     })
 
@@ -116,7 +120,7 @@ describe('This link has expired page', () => {
       const { cookie } = await requestNewLink()
 
       const document = await loadPage({
-        requestUrl: emailConfirmationPath,
+        requestUrl: '/request-to-use/email-confirmation',
         server: getServer(),
         cookie
       })
@@ -132,11 +136,11 @@ describe('This link has expired page', () => {
 
       const response = await getResponse({
         server: getServer(),
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/link-expired',
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.notFound)
+      expect(response.statusCode).toBe(404)
     })
 
     it('should show the page not found page when the backend does not accept the token', async () => {
@@ -144,7 +148,7 @@ describe('This link has expired page', () => {
 
       const { response } = await requestNewLink()
 
-      expect(response.statusCode).toBe(statusCodes.notFound)
+      expect(response.statusCode).toBe(404)
     })
 
     it('should show the error page when the backend fails', async () => {
@@ -161,7 +165,7 @@ describe('This link has expired page', () => {
 
       const { response } = await requestNewLink()
 
-      expect(response.statusCode).toBe(statusCodes.internalServerError)
+      expect(response.statusCode).toBe(500)
     })
   })
 })

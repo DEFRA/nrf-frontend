@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -12,13 +11,13 @@ describe('Residential units page accessibility checks', () => {
   it('should have no HTML accessibility issues after an invalid form submission', async () => {
     const cookie = await withValidQuoteSession(getServer())
     const { cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       formData: {},
       cookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/unit-number',
       server: getServer(),
       cookie: updatedCookie
     })

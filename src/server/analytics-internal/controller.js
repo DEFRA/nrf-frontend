@@ -6,6 +6,7 @@ import {
 import { ANALYTICS_INTERNAL_ROUTE } from '../cookies/helpers/constants.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import joi from 'joi'
+import { CSRF_TOKEN_LENGTH } from '../common/helpers/csrf.js'
 
 const VIEW = 'analytics-internal/templates/index'
 const PAGE_TITLE = 'Enable analytics and audit events'
@@ -26,7 +27,7 @@ export const analyticsInternalSubmitController = {
     auth: false,
     validate: {
       payload: joi.object({
-        csrfToken: joi.string().allow(''),
+        csrfToken: joi.string().max(CSRF_TOKEN_LENGTH).allow(''),
         analyticsEnabled: joi.string().valid('yes', 'no').default('yes')
       })
     }

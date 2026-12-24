@@ -1,7 +1,4 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
-import { routePath as checkYourAnswersPath } from '../check-your-answers/routes.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -11,7 +8,7 @@ import { emailErrorMessages } from '../../../test-utils/fixtures/email-error-mes
 
 describe('Email page', () => {
   const getServer = setupTestServer()
-  const changeUrl = `${routePath}?change=true`
+  const changeUrl = '/quote/email?change=true'
   let sessionCookie
 
   beforeEach(
@@ -20,7 +17,7 @@ describe('Email page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/email',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -47,7 +44,7 @@ describe('Email page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
@@ -58,8 +55,8 @@ describe('Email page', () => {
       formData: { email: 'test@example.com' },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(checkYourAnswersPath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/check-your-answers')
   })
 
   it('should keep change mode when a change submission fails validation', async () => {
@@ -69,7 +66,7 @@ describe('Email page', () => {
       formData: {},
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(`${changeUrl}#`)
     const document = await loadPage({
       requestUrl: changeUrl,
@@ -83,19 +80,19 @@ describe('Email page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
   it("should remember the user's previously entered email", async () => {
     const { cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/email',
       server: getServer(),
       formData: { email: 'test@example.com' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/email',
       server: getServer(),
       cookie: updatedCookie
     })
@@ -106,15 +103,15 @@ describe('Email page', () => {
 
   it('should show a validation error when no email is submitted', async () => {
     const { response, cookie: updatedCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/email',
       server: getServer(),
       formData: {},
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.headers.location).toBe('/quote/email#')
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/email',
       server: getServer(),
       cookie: updatedCookie
     })
@@ -127,7 +124,7 @@ describe('Email page', () => {
 
   it('should redirect to the next page', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/email',
       server: getServer(),
       formData: { email: 'test@example.com' },
       cookie: sessionCookie

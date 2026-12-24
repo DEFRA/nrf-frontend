@@ -36,7 +36,17 @@ export const getOrganisationFromToken = (decodedToken) => {
   let userRelationshipType = relationshipRoleType
   if (!['Employee', 'Agent', 'Citizen'].includes(userRelationshipType)) {
     const logger = createLogger()
-    logger.error(`Invalid relationship type: ${userRelationshipType}`)
+    const message = `Invalid relationship type: ${userRelationshipType}`
+    logger.warn(
+      {
+        event: {
+          action: 'defra-id-relationship',
+          outcome: 'failure',
+          reason: 'invalid-relationship-type'
+        }
+      },
+      message
+    )
     userRelationshipType = defaultUserRelationshipType
   }
 

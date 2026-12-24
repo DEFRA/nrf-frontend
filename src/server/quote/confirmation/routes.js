@@ -9,7 +9,7 @@ export { routePath }
 
 // A missing or malformed reference can't correspond to a real quote, so fail
 // with a 404 before the backend is called — otherwise an empty reference would
-// request /quotes/ and fetch every quote (NRF2-1066).
+// request /quotes/ and fetch every quote.
 const invalidReferenceFailAction = () => {
   throw Boom.notFound()
 }

@@ -1,5 +1,4 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
 import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
@@ -28,7 +27,7 @@ describe('Change not in EDP page', () => {
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/not-in-edp',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -38,7 +37,7 @@ describe('Change not in EDP page', () => {
 
   it('should render the dropout page whenever the review quote session is valid', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/not-in-edp',
       server: getSeededServer(),
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
@@ -71,10 +70,10 @@ describe('Change not in EDP page', () => {
       boundaryGeojson,
       cookie
     })
-    expect(response.headers.location).toBe(routePath)
+    expect(response.headers.location).toBe('/request-to-use/change/not-in-edp')
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/not-in-edp',
       server: getServer(),
       cookie: postCookie
     })

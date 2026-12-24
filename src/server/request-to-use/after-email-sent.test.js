@@ -1,4 +1,3 @@
-import { statusCodes } from '../common/constants/status-codes.js'
 import { setupTestServer } from '../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 import { getResponse } from '../../test-utils/get-response.js'
@@ -10,36 +9,6 @@ import {
 import { withEmailAcceptedSession } from '../../test-utils/with-email-accepted-session.js'
 import { submitRequestNewLink } from '../../test-utils/with-expired-link-session.js'
 import { certificateQuote, fullQuote } from '../../test-utils/fixtures/quote.js'
-import { routePath as startPath } from '../manage/start-page/route-path.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../manage/what-would-you-like-to-do/route-path.js'
-import { routePath as haveNrlReferencePath } from './have-nrl-reference/route-path.js'
-import { routePath as enterNrlReferencePath } from './enter-nrl-reference/route-path.js'
-import { routePath as enterEmailPath } from './enter-email/route-path.js'
-import { routePath as noNrlReferencePath } from './no-nrl-reference/route-path.js'
-import { routePath as quoteNotMatchedPath } from './quote-not-matched/route-path.js'
-import { routePath as emailConfirmationPath } from './email-confirmation/route-path.js'
-import { routePath as reviewQuoteDetailsPath } from './review-quote-details/route-path.js'
-import { routePath as acceptLevyPath } from './accept-levy/route-path.js'
-import { routePath as deleteQuotePath } from './delete-quote/route-path.js'
-import { routePath as originalReferencePath } from './original-reference/route-path.js'
-import { routePath as defraAccountUserTypePath } from './defra-account-user-type/route-path.js'
-import { routePath as changePlanningTypePath } from './change/planning-type/route-path.js'
-import { routePath as changeConfirmHousingPath } from './change/confirm-housing/route-path.js'
-import { routePath as changeUnitNumberPath } from './change/unit-number/route-path.js'
-import { routePath as changeApplicationTypeNotAvailablePath } from './change/application-type-not-available/route-path.js'
-import { routePath as changeNotHousingPath } from './change/not-housing/route-path.js'
-import { routePath as changeBoundaryTypePath } from './change/boundary-type/route-path.js'
-import { routePath as changeDrawBoundaryPath } from './change/draw-boundary/route-path.js'
-import { routePath as changeUploadBoundaryPath } from './change/upload-boundary/route-path.js'
-import { routePath as changeCheckingFilePath } from './change/checking-file/route-path.js'
-import { routePath as changeFilePreviewPath } from './change/file-preview/route-path.js'
-import { routePath as changeNotInEdpPath } from './change/not-in-edp/route-path.js'
-import { routePath as changeExcludedAreaPath } from './change/excluded-area/route-path.js'
-import { routePath as changeEnterAddressPath } from './change/enter-address/route-path.js'
-import { routePath as changeAcceptLevyPath } from './change/accept-levy/route-path.js'
-import { routePath as changeDeleteQuotePath } from './change/delete-quote/route-path.js'
-import { routePath as changeDeleteQuoteDetailsPath } from './change/delete-quote-details/route-path.js'
-import { routePath as linkExpiredPath } from './link-expired/route-path.js'
 
 const mswServer = setupMswServer()
 
@@ -62,19 +31,19 @@ const emailSentSessions = [
 ]
 
 const unreachablePaths = [
-  whatWouldYouLikeToDoPath,
-  haveNrlReferencePath,
-  enterNrlReferencePath,
-  enterEmailPath,
-  noNrlReferencePath,
-  quoteNotMatchedPath,
+  '/manage/what-would-you-like-to-do',
+  '/request-to-use/have-nrl-reference',
+  '/request-to-use/enter-nrl-reference',
+  '/request-to-use/enter-email',
+  '/request-to-use/no-nrl-reference',
+  '/request-to-use/quote-not-matched',
   '/request-to-use/already-committed'
 ]
 
 const reachablePaths = [
-  startPath,
-  emailConfirmationPath,
-  `${enterNrlReferencePath}?nrlReference=${fullQuote.reference}`,
+  '/manage/start-page',
+  '/request-to-use/email-confirmation',
+  `/request-to-use/enter-nrl-reference?nrlReference=${fullQuote.reference}`,
   '/request-to-use/delete-quote-confirmation'
 ]
 
@@ -83,37 +52,37 @@ const reachablePaths = [
 const pathsWithOwnSessionChecks = [
   '/request-to-use/retrieve/{reference}/{token}',
   '/request-to-use/review-quote-details',
-  acceptLevyPath,
+  '/request-to-use/accept-levy',
   '/request-to-use/variation',
   '/request-to-use/original-committed',
-  originalReferencePath,
-  deleteQuotePath,
-  defraAccountUserTypePath,
+  '/request-to-use/original-reference',
+  '/request-to-use/delete-quote',
+  '/request-to-use/defra-account-user-type',
   '/request-to-use/defra-account-individual',
   '/request-to-use/defra-account-organisation',
   '/request-to-use/defra-account-agent',
   '/request-to-use/check-email',
-  changePlanningTypePath,
-  changeConfirmHousingPath,
-  changeUnitNumberPath,
-  changeApplicationTypeNotAvailablePath,
-  changeNotHousingPath,
-  changeBoundaryTypePath,
-  changeDrawBoundaryPath,
-  changeUploadBoundaryPath,
-  changeCheckingFilePath,
-  changeFilePreviewPath,
-  changeNotInEdpPath,
-  changeExcludedAreaPath,
-  changeEnterAddressPath,
-  changeAcceptLevyPath,
+  '/request-to-use/change/planning-type',
+  '/request-to-use/change/confirm-housing',
+  '/request-to-use/change/unit-number',
+  '/request-to-use/change/application-type-not-available',
+  '/request-to-use/change/not-housing',
+  '/request-to-use/change/boundary-type',
+  '/request-to-use/change/draw-boundary',
+  '/request-to-use/change/upload-boundary',
+  '/request-to-use/change/checking-file',
+  '/request-to-use/change/file-preview',
+  '/request-to-use/change/not-in-edp',
+  '/request-to-use/change/excluded-area',
+  '/request-to-use/change/enter-address',
+  '/request-to-use/change/accept-levy',
   '/request-to-use/change/variation',
   '/request-to-use/change/original-committed',
   '/request-to-use/change/original-reference',
   '/request-to-use/change/original-reference-not-matched',
   '/request-to-use/change/original-boundary-not-matched',
-  changeDeleteQuotePath,
-  changeDeleteQuoteDetailsPath,
+  '/request-to-use/change/delete-quote',
+  '/request-to-use/change/delete-quote-details',
   '/request-to-use/link-expired',
   '/request-to-use/enter-address',
   '/request-to-use/review-details',
@@ -141,8 +110,8 @@ describe('After the retrieve quote email is sent', () => {
           cookie
         })
 
-        expect(response.statusCode).toBe(statusCodes.found)
-        expect(response.headers.location).toBe(startPath)
+        expect(response.statusCode).toBe(302)
+        expect(response.headers.location).toBe('/manage/start-page')
       }
     )
 
@@ -169,7 +138,7 @@ describe('After the retrieve quote email is sent', () => {
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.statusCode).toBe(200)
     })
 
     it('should redirect the review quote details page to the start page', async () => {
@@ -177,12 +146,12 @@ describe('After the retrieve quote email is sent', () => {
 
       const response = await getResponse({
         server: getServer(),
-        requestUrl: reviewQuoteDetailsPath,
+        requestUrl: '/request-to-use/review-quote-details',
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.found)
-      expect(response.headers.location).toBe(startPath)
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/manage/start-page')
     })
 
     it('should redirect the accept levy page to the start page', async () => {
@@ -190,12 +159,12 @@ describe('After the retrieve quote email is sent', () => {
 
       const response = await getResponse({
         server: getServer(),
-        requestUrl: acceptLevyPath,
+        requestUrl: '/request-to-use/accept-levy',
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.found)
-      expect(response.headers.location).toBe(startPath)
+      expect(response.statusCode).toBe(302)
+      expect(response.headers.location).toBe('/manage/start-page')
     })
 
     it('should redirect the delete quote page to the start page', async () => {
@@ -203,7 +172,7 @@ describe('After the retrieve quote email is sent', () => {
 
       const response = await getResponse({
         server: getServer(),
-        requestUrl: deleteQuotePath,
+        requestUrl: '/request-to-use/delete-quote',
         cookie
       })
 
@@ -216,17 +185,17 @@ describe('After the retrieve quote email is sent', () => {
 
       const response = await getResponse({
         server: getServer(),
-        requestUrl: linkExpiredPath,
+        requestUrl: '/request-to-use/link-expired',
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.notFound)
+      expect(response.statusCode).toBe(404)
     })
 
     describe('after starting again from the start page', () => {
       it('should redirect the email confirmation page to the start page', async () => {
         const { cookie } = await submitForm({
-          requestUrl: startPath,
+          requestUrl: '/manage/start-page',
           server: getServer(),
           formData: {},
           cookie: await createSession(getServer())
@@ -234,24 +203,24 @@ describe('After the retrieve quote email is sent', () => {
 
         const response = await getResponse({
           server: getServer(),
-          requestUrl: emailConfirmationPath,
+          requestUrl: '/request-to-use/email-confirmation',
           cookie
         })
 
-        expect(response.statusCode).toBe(statusCodes.found)
-        expect(response.headers.location).toBe(startPath)
+        expect(response.statusCode).toBe(302)
+        expect(response.headers.location).toBe('/manage/start-page')
       })
 
       it('should redirect the email confirmation page to the start page once request to use is chosen again', async () => {
         const server = getServer()
         let { cookie } = await submitForm({
-          requestUrl: startPath,
+          requestUrl: '/manage/start-page',
           server,
           formData: {},
           cookie: await createSession(server)
         })
         ;({ cookie } = await submitForm({
-          requestUrl: whatWouldYouLikeToDoPath,
+          requestUrl: '/manage/what-would-you-like-to-do',
           server,
           formData: { whatWouldYouLikeToDo: 'request-to-use' },
           cookie
@@ -259,12 +228,12 @@ describe('After the retrieve quote email is sent', () => {
 
         const response = await getResponse({
           server,
-          requestUrl: emailConfirmationPath,
+          requestUrl: '/request-to-use/email-confirmation',
           cookie
         })
 
-        expect(response.statusCode).toBe(statusCodes.found)
-        expect(response.headers.location).toBe(startPath)
+        expect(response.statusCode).toBe(302)
+        expect(response.headers.location).toBe('/manage/start-page')
       })
     })
   })

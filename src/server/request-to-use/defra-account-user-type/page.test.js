@@ -1,5 +1,4 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import {
   seedRequestToUseSession,
   setupSeededRequestToUseServer
@@ -28,7 +27,11 @@ describe('Who are you requesting to use the nature restoration levy for page', (
   })
 
   const load = (cookie = sessionCookie) =>
-    loadPage({ requestUrl: routePath, server: getServer(), cookie })
+    loadPage({
+      requestUrl: '/request-to-use/defra-account-user-type',
+      server: getServer(),
+      cookie
+    })
 
   it('should render the heading, title and options', async () => {
     const document = await load()
@@ -147,7 +150,7 @@ describe('Who are you requesting to use the nature restoration levy for page', (
 
   it('should redirect to the individual Defra account page when "individual" is selected', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       server: getServer(),
       formData: { defraAccountUserType: 'individual' },
       cookie: sessionCookie
@@ -161,7 +164,7 @@ describe('Who are you requesting to use the nature restoration levy for page', (
 
   it('should redirect to the organisation Defra account page when "organisation" is selected', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       server: getServer(),
       formData: { defraAccountUserType: 'organisation' },
       cookie: sessionCookie
@@ -175,7 +178,7 @@ describe('Who are you requesting to use the nature restoration levy for page', (
 
   it('should redirect to the agent Defra account page when "agent" is selected', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       server: getServer(),
       formData: { defraAccountUserType: 'agent' },
       cookie: sessionCookie
@@ -197,7 +200,7 @@ describe('Who are you requesting to use the nature restoration levy for page', (
     'should redirect back with a validation error when $scenario',
     async ({ formData }) => {
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/defra-account-user-type',
         server: getServer(),
         formData,
         cookie: sessionCookie
@@ -233,7 +236,7 @@ describe('Who are you requesting to use the nature restoration levy for page', (
     'should show the previous answer of "$answer" when returning to the page',
     async ({ answer, label }) => {
       const { cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/defra-account-user-type',
         server: getServer(),
         formData: { defraAccountUserType: answer },
         cookie: sessionCookie
@@ -252,7 +255,7 @@ describe('Who are you requesting to use the nature restoration levy for page wit
   it('should redirect to the start page when there is no session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath
+      requestUrl: '/request-to-use/defra-account-user-type'
     })
 
     expect(response.statusCode).toBe(302)
@@ -277,7 +280,7 @@ describe('Who are you requesting to use the nature restoration levy for page whe
 
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       cookie
     })
 
@@ -289,7 +292,7 @@ describe('Who are you requesting to use the nature restoration levy for page whe
     const { cookie } = await signIn({ cookie: saveCookie })
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       server: getServer(),
       formData: { defraAccountUserType: 'individual' },
       cookie

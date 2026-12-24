@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupSeededRequestToUseServer } from '../../../test-utils/setup-seeded-request-to-use-server.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -11,13 +10,13 @@ describe('Who are you requesting to use the nature restoration levy for page acc
 
   it('should have no HTML accessibility issues after an invalid form submission', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       server: getServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getServer())
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/defra-account-user-type',
       server: getServer(),
       cookie
     })

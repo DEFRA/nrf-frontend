@@ -26,6 +26,39 @@ import {
   signOutThroughDefraId
 } from './sign-out.js'
 
+const signInCallbackAction = 'sign-in-callback'
+
+// The error codes OAuth 2.0 (RFC 6749 section 4.1.2.1) and OpenID Connect
+// define for the authorisation response. The callback's query string can be
+// set by anyone, so only these are logged.
+const KNOWN_OAUTH_ERRORS = new Set([
+  'invalid_request',
+  'unauthorized_client',
+  'access_denied',
+  'unsupported_response_type',
+  'invalid_scope',
+  'server_error',
+  'temporarily_unavailable',
+  'interaction_required',
+  'login_required',
+  'account_selection_required',
+  'consent_required',
+  'invalid_request_uri',
+  'invalid_request_object',
+  'request_not_supported',
+  'request_uri_not_supported',
+  'registration_not_supported'
+])
+
+/**
+ * @param {unknown} error - the error query parameter of the OAuth callback
+ * @returns {string} the error code if OAuth defines it, otherwise 'unrecognised'
+ */
+const toLoggableOauthError = (error) =>
+  typeof error === 'string' && KNOWN_OAUTH_ERRORS.has(error)
+    ? error
+    : 'unrecognised'
+
 const logger = createLogger()
 
 /**
@@ -121,10 +154,16 @@ export const signInOidcController = {
   async handler(request, h) {
     // Check for OAuth errors
     if (request.query.error) {
-      logger.error('OAuth error:', {
-        error: request.query.error,
-        description: request.query.error_description
-      })
+      logger.warn(
+        {
+          event: {
+            action: signInCallbackAction,
+            outcome: 'failure',
+            reason: 'oauth-error'
+          }
+        },
+        `OAuth error: ${toLoggableOauthError(request.query.error)}`
+      )
       return signInErrorView(
         h,
         request.query.error_description ||
@@ -135,7 +174,16 @@ export const signInOidcController = {
     // Verify state parameter for CSRF protection
     const expectedState = request.yar.get('oauth_state')
     if (!expectedState || request.query.state !== expectedState) {
-      logger.error('OAuth state mismatch')
+      logger.warn(
+        {
+          event: {
+            action: signInCallbackAction,
+            outcome: 'failure',
+            reason: 'state-mismatch'
+          }
+        },
+        'OAuth state mismatch'
+      )
       return signInErrorView(
         h,
         'Invalid authentication state. Please try again.'
@@ -145,7 +193,16 @@ export const signInOidcController = {
 
     // Check for authorization code
     if (!request.query.code) {
-      logger.warn('OAuth callback received without authorization code')
+      logger.warn(
+        {
+          event: {
+            action: signInCallbackAction,
+            outcome: 'failure',
+            reason: 'missing-authorization-code'
+          }
+        },
+        'OAuth callback received without authorization code'
+      )
       return signInErrorView(h, 'Authentication failed. Please try again.')
     }
 
@@ -222,6 +279,7 @@ export const signInOidcController = {
       request.yar.set('sessionId', userSession.sessionId)
 
       logger.info(
+        { event: { action: 'sign-in' } },
         `User ${userSession.profile.email || userSession.profile.crn} authenticated successfully`
       )
 
@@ -300,7 +358,10 @@ export const signOutOidcController = {
     const redirect = request.yar.get(SIGNED_OUT_REDIRECT_KEY) || startPath
     request.yar.clear(SIGNED_OUT_REDIRECT_KEY)
 
-    logger.info('Sign-out callback completed')
+    logger.info(
+      { event: { action: 'sign-out-callback' } },
+      'Sign-out callback completed'
+    )
     return h.redirect(getSafeRedirect(redirect))
   },
   options: {

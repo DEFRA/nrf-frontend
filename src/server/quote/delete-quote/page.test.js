@@ -1,5 +1,4 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -15,7 +14,7 @@ describe('Delete quote page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/delete-quote',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -35,7 +34,7 @@ describe('Delete quote page', () => {
 
   it('should redirect to the next page after form submission', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/delete-quote',
       server: getServer(),
       formData: { confirmDeleteQuote: 'Yes' },
       cookie: sessionCookie
@@ -46,7 +45,7 @@ describe('Delete quote page', () => {
 
   it('should return 400 if submitted without the hidden field', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/delete-quote',
       server: getServer(),
       formData: {},
       cookie: sessionCookie

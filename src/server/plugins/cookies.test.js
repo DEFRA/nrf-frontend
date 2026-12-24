@@ -58,11 +58,11 @@ describe('Cookies Plugin', () => {
   })
 
   describe('plugin registration', () => {
-    test('has correct plugin name', () => {
+    it('has correct plugin name', () => {
       expect(cookies.name).toBe('cookie-policy')
     })
 
-    test('registers cookie state with insecure config in development', () => {
+    it('registers cookie state with insecure config in development', () => {
       cookies.register(mockServer)
 
       expect(mockServer.state).toHaveBeenCalledWith(COOKIE_NAME_PREFERENCES, {
@@ -74,7 +74,7 @@ describe('Cookies Plugin', () => {
       })
     })
 
-    test('registers cookie state with secure config in production', () => {
+    it('registers cookie state with secure config in production', () => {
       config.get.mockReturnValue(true)
 
       cookies.register(mockServer)
@@ -85,7 +85,7 @@ describe('Cookies Plugin', () => {
       )
     })
 
-    test('registers only the onPreResponse extension', () => {
+    it('registers only the onPreResponse extension', () => {
       cookies.register(mockServer)
 
       expect(mockServer.ext).toHaveBeenCalledTimes(1)
@@ -108,7 +108,7 @@ describe('Cookies Plugin', () => {
       isCookiePolicyVersionStale.mockReturnValue(false)
     })
 
-    test('injects cookie context into view responses', () => {
+    it('injects cookie context into view responses', () => {
       mockRequest.response = mockResponse
 
       const result = onPreResponse(mockRequest, mockH)
@@ -123,7 +123,7 @@ describe('Cookies Plugin', () => {
       expect(result).toBe(mockH.continue)
     })
 
-    test('preserves existing context when injecting cookie context', () => {
+    it('preserves existing context when injecting cookie context', () => {
       mockResponse = createMockResponse('view', { pageTitle: 'Test' })
       mockRequest.response = mockResponse
 
@@ -136,7 +136,7 @@ describe('Cookies Plugin', () => {
       })
     })
 
-    test.each([true, false])(
+    it.each([true, false])(
       'hides banner when analytics preference is set (analytics=%s)',
       (analyticsValue) => {
         mockRequest.response = mockResponse
@@ -151,7 +151,7 @@ describe('Cookies Plugin', () => {
       }
     )
 
-    test('hides banner on the cookies page', () => {
+    it('hides banner on the cookies page', () => {
       mockRequest.response = mockResponse
       mockRequest.path = '/cookies'
 
@@ -160,7 +160,7 @@ describe('Cookies Plugin', () => {
       expect(mockResponse.source.context.showCookieBanner).toBe(false)
     })
 
-    test('shows banner on other pages when preferences not set', () => {
+    it('shows banner on other pages when preferences not set', () => {
       mockRequest.response = mockResponse
       mockRequest.path = '/quote/boundary-type'
 
@@ -169,7 +169,7 @@ describe('Cookies Plugin', () => {
       expect(mockResponse.source.context.showCookieBanner).toBe(true)
     })
 
-    test('shows confirmation banner when cookies_updated=1 query param is present', () => {
+    it('shows confirmation banner when cookies_updated=1 query param is present', () => {
       mockRequest.response = mockResponse
       mockRequest.query = { [CONFIRMATION_QUERY_PARAM]: '1' }
       mockRequest.url.search = `?${CONFIRMATION_QUERY_PARAM}=1`
@@ -181,7 +181,7 @@ describe('Cookies Plugin', () => {
       )
     })
 
-    test('strips the confirmation query param from currentUrl', () => {
+    it('strips the confirmation query param from currentUrl', () => {
       mockRequest.response = mockResponse
       mockRequest.path = '/quote/boundary-type'
       mockRequest.query = { [CONFIRMATION_QUERY_PARAM]: '1' }
@@ -194,7 +194,7 @@ describe('Cookies Plugin', () => {
       )
     })
 
-    test('preserves other query params in currentUrl while stripping confirmation', () => {
+    it('preserves other query params in currentUrl while stripping confirmation', () => {
       mockRequest.response = mockResponse
       mockRequest.path = '/quote/boundary-type'
       mockRequest.query = {
@@ -210,7 +210,7 @@ describe('Cookies Plugin', () => {
       )
     })
 
-    test('includes other query strings in currentUrl', () => {
+    it('includes other query strings in currentUrl', () => {
       mockRequest.response = mockResponse
       mockRequest.path = '/quote/boundary-type'
       mockRequest.url.search = '?ref=task-list'
@@ -222,7 +222,7 @@ describe('Cookies Plugin', () => {
       )
     })
 
-    test('handles missing query string', () => {
+    it('handles missing query string', () => {
       mockRequest.response = mockResponse
       mockRequest.path = '/quote/boundary-type'
       mockRequest.url.search = null
@@ -234,7 +234,7 @@ describe('Cookies Plugin', () => {
       )
     })
 
-    test('does not modify non-view responses', () => {
+    it('does not modify non-view responses', () => {
       const fileResponse = createMockResponse('file')
       mockRequest.response = fileResponse
 
@@ -244,7 +244,7 @@ describe('Cookies Plugin', () => {
       expect(fileResponse.source.context).toEqual({})
     })
 
-    test('clears cookie preferences when policy version is stale', () => {
+    it('clears cookie preferences when policy version is stale', () => {
       mockRequest.response = mockResponse
       isCookiePolicyVersionStale.mockReturnValue(true)
 
@@ -253,7 +253,7 @@ describe('Cookies Plugin', () => {
       expect(clearCookiePreferences).toHaveBeenCalledWith(mockResponse)
     })
 
-    test('shows cookie banner when policy version is stale', () => {
+    it('shows cookie banner when policy version is stale', () => {
       mockRequest.response = mockResponse
       isCookiePolicyVersionStale.mockReturnValue(true)
 
@@ -262,7 +262,7 @@ describe('Cookies Plugin', () => {
       expect(mockResponse.source.context.showCookieBanner).toBe(true)
     })
 
-    test('does not clear cookies when policy version is current', () => {
+    it('does not clear cookies when policy version is current', () => {
       mockRequest.response = mockResponse
 
       onPreResponse(mockRequest, mockH)

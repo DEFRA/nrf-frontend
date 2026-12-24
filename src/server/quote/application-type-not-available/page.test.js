@@ -1,5 +1,4 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -15,7 +14,7 @@ describe('Application type not available page', () => {
 
   it('should render the page heading, title and back link', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/application-type-not-available',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -32,7 +31,7 @@ describe('Application type not available page', () => {
 
   it('should carry change=true on the back link in change mode', async () => {
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/application-type-not-available?change=true',
       server: getServer(),
       cookie: sessionCookie
     })

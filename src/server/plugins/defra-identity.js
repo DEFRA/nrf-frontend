@@ -9,7 +9,7 @@ const logger = createLogger()
 /**
  * DEFRA Identity authentication plugin
  * Provides server-side session management via a custom Yar-based auth scheme.
- * The OAuth 2.0/OIDC sign-in handshake itself is hand-rolled in auth/controller.js,
+ * The OAuth 2.0/OIDC sign-in handshake itself is hand-rolled in the auth controller,
  * which fetches the OIDC discovery document on demand (memoised).
  * Based on the reference implementation: https://github.com/DEFRA/fcp-defra-id-example
  */
@@ -19,7 +19,10 @@ export const defraIdentity = {
     register(server, options) {
       const { sessionCache } = options
 
-      logger.info('Registering DEFRA Identity authentication plugin')
+      logger.info(
+        { event: { action: 'defra-identity-register' } },
+        'Registering DEFRA Identity authentication plugin'
+      )
 
       // Register custom session auth scheme that uses Yar
       server.auth.scheme('yar-session', yarSessionScheme(sessionCache))
@@ -33,7 +36,10 @@ export const defraIdentity = {
 
       server.ext('onPreHandler', redirectToSignIn)
 
-      logger.info('DEFRA Identity authentication strategy registered')
+      logger.info(
+        { event: { action: 'defra-identity-register' } },
+        'DEFRA Identity authentication strategy registered'
+      )
     }
   }
 }
@@ -58,7 +64,12 @@ function yarSessionScheme(sessionCache) {
         const userSession = await sessionCache.get(sessionId)
 
         if (!userSession) {
-          logger.debug(`Session ${sessionId} not found in cache`)
+          logger.debug(
+            {
+              event: { action: 'session-validate', reason: 'session-not-found' }
+            },
+            `Session ${sessionId} not found in cache`
+          )
           await sessionCache.drop(sessionId)
           request.yar.clear('sessionId')
           return h.unauthenticated()
@@ -93,7 +104,10 @@ function isTokenValid(token) {
     Jwt.token.verifyTime(decoded, { timeSkewSec: 60 })
     return true
   } catch (error) {
-    logger.debug(`Stored token invalid or expired: ${error.message}`)
+    logger.debug(
+      { event: { action: 'session-validate', reason: 'token-invalid' } },
+      `Stored token invalid or expired: ${error.message}`
+    )
     return false
   }
 }
@@ -114,7 +128,7 @@ function isTokenValid(token) {
 
 /**
  * Creates a new user session from the OAuth token exchange credentials
- * @param {{ profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, expiresIn: number }} credentials - Credentials built in auth/controller.js
+ * @param {{ profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, expiresIn: number }} credentials - Credentials built in the auth controller
  * @returns {UserSession} User session object
  */
 export function createUserSession(credentials) {

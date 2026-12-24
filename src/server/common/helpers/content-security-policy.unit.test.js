@@ -1,3 +1,4 @@
+import { getContentSecurityPolicy } from './content-security-policy.js'
 import { testGtmContainerId } from '../../../test-utils/fixtures/test-gtm-container-id.js'
 
 const mockConfigGet = vi.hoisted(() => vi.fn())
@@ -9,29 +10,21 @@ vi.mock('../../../config/config.js', () => ({
 }))
 
 describe('#contentSecurityPolicy config variations', () => {
-  beforeEach(() => {
-    vi.resetModules()
-  })
-
-  test('should always include base-uri self', async () => {
+  it('should always include base-uri self', () => {
     mockConfigGet.mockImplementation(() => null)
-
-    const { contentSecurityPolicy } =
-      await import('./content-security-policy.js')
+    const contentSecurityPolicy = getContentSecurityPolicy()
 
     expect(contentSecurityPolicy.options.baseUri).toEqual(['self'])
   })
 
-  test('should include cdpUploader url in formAction when configured', async () => {
+  it('should include cdpUploader url in formAction when configured', () => {
     mockConfigGet.mockImplementation((key) => {
       if (key === 'cdpUploader.url') {
         return 'https://uploader.example.com'
       }
       return null
     })
-
-    const { contentSecurityPolicy } =
-      await import('./content-security-policy.js')
+    const contentSecurityPolicy = getContentSecurityPolicy()
 
     expect(contentSecurityPolicy.options.connectSrc).toEqual([
       'self',
@@ -48,7 +41,7 @@ describe('#contentSecurityPolicy config variations', () => {
     )
   })
 
-  test('should include the Defra ID base URL and cspRedirectHosts in formAction', async () => {
+  it('should include the Defra ID base URL and cspRedirectHosts in formAction', () => {
     mockConfigGet.mockImplementation((key) => {
       if (key === 'defraId.baseUrl') return 'https://id.example.com'
       if (key === 'defraId.cspRedirectHosts') {
@@ -56,9 +49,7 @@ describe('#contentSecurityPolicy config variations', () => {
       }
       return null
     })
-
-    const { contentSecurityPolicy } =
-      await import('./content-security-policy.js')
+    const contentSecurityPolicy = getContentSecurityPolicy()
 
     expect(contentSecurityPolicy.options.formAction).toEqual([
       'self',
@@ -68,11 +59,9 @@ describe('#contentSecurityPolicy config variations', () => {
     ])
   })
 
-  test('should exclude optional origins when not configured', async () => {
+  it('should exclude optional origins when not configured', () => {
     mockConfigGet.mockImplementation(() => null)
-
-    const { contentSecurityPolicy } =
-      await import('./content-security-policy.js')
+    const contentSecurityPolicy = getContentSecurityPolicy()
 
     expect(contentSecurityPolicy.options.connectSrc).toEqual([
       'self',
@@ -87,14 +76,12 @@ describe('#contentSecurityPolicy config variations', () => {
     expect(contentSecurityPolicy.options.formAction).toEqual(['self'])
   })
 
-  test('should include googletagmanager.com in scriptSrc, frameSrc and connectSrc when gtmId is configured', async () => {
+  it('should include googletagmanager.com in scriptSrc, frameSrc and connectSrc when gtmId is configured', () => {
     mockConfigGet.mockImplementation((key) => {
       if (key === 'gtmId') return testGtmContainerId
       return null
     })
-
-    const { contentSecurityPolicy } =
-      await import('./content-security-policy.js')
+    const contentSecurityPolicy = getContentSecurityPolicy()
 
     expect(contentSecurityPolicy.options.scriptSrc).toContain(
       'https://*.googletagmanager.com'
@@ -110,11 +97,9 @@ describe('#contentSecurityPolicy config variations', () => {
     )
   })
 
-  test('should exclude googletagmanager.com from scriptSrc, frameSrc and connectSrc when gtmId is not configured', async () => {
+  it('should exclude googletagmanager.com from scriptSrc, frameSrc and connectSrc when gtmId is not configured', () => {
     mockConfigGet.mockImplementation(() => null)
-
-    const { contentSecurityPolicy } =
-      await import('./content-security-policy.js')
+    const contentSecurityPolicy = getContentSecurityPolicy()
 
     expect(contentSecurityPolicy.options.scriptSrc).not.toContain(
       'https://*.googletagmanager.com'

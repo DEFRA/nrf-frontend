@@ -32,11 +32,11 @@ describe('#metrics', () => {
       await metricsCounter(mockMetricsName, mockValue)
     })
 
-    test('Should not call metric', () => {
+    it('Should not call metric', () => {
       expect(mockPutMetric).not.toHaveBeenCalled()
     })
 
-    test('Should not call flush', () => {
+    it('Should not call flush', () => {
       expect(mockFlush).not.toHaveBeenCalled()
     })
   })
@@ -46,7 +46,7 @@ describe('#metrics', () => {
       config.set('isMetricsEnabled', true)
     })
 
-    test('Should send metric with default value', async () => {
+    it('Should send metric with default value', async () => {
       await metricsCounter(mockMetricsName)
 
       expect(mockPutMetric).toHaveBeenCalledWith(
@@ -57,7 +57,7 @@ describe('#metrics', () => {
       )
     })
 
-    test('Should send metric', async () => {
+    it('Should send metric', async () => {
       await metricsCounter(mockMetricsName, mockValue)
 
       expect(mockPutMetric).toHaveBeenCalledWith(
@@ -68,7 +68,7 @@ describe('#metrics', () => {
       )
     })
 
-    test('Should not call flush', async () => {
+    it('Should not call flush', async () => {
       await metricsCounter(mockMetricsName, mockValue)
       expect(mockFlush).toHaveBeenCalled()
     })
@@ -84,7 +84,7 @@ describe('#metrics', () => {
       await metricsCounter(mockMetricsName, mockValue)
     })
 
-    test('Should log expected error', () => {
+    it('Should log expected error', () => {
       expect(mockLoggerError).toHaveBeenCalledWith(Error(mockError), mockError)
     })
   })

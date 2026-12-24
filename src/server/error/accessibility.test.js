@@ -7,7 +7,6 @@ import { runAxeChecks } from '../../test-utils/axe-helper.js'
 import { mockGetQuoteError } from '../../test-utils/mock-get-quote.js'
 import { ANALYTICS_INTERNAL_ROUTE } from '../cookies/helpers/constants.js'
 import { statusCodes } from '../common/constants/status-codes.js'
-import { routePath as confirmationRoutePath } from '../quote/confirmation/routes.js'
 
 const mswServer = setupMswServer()
 
@@ -47,7 +46,7 @@ describe('Error page accessibility checks', () => {
 
       const { result } = await getServer().inject({
         method: 'GET',
-        url: `${confirmationRoutePath}?reference=${reference}`
+        url: `/quote/confirmation?reference=${reference}`
       })
 
       const { window } = new JSDOM(result)

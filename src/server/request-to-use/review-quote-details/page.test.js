@@ -1,11 +1,8 @@
 import { getByRole, getByText, queryByRole } from '@testing-library/dom'
-import { statusCodes } from '../../common/constants/status-codes.js'
-import { routePath } from './routes.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
 import { mockCapacityCheck } from '../../../test-utils/mock-capacity-check.js'
 import { CAPACITY_OUTCOMES } from '@defra/nrf-library'
-import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { setupSignedInTestServer } from '../../../test-utils/setup-signed-in-test-server.js'
 import {
   seedRequestToUseSessionWith,
@@ -65,22 +62,22 @@ describe('Review and amend the quote details page', () => {
   it('should redirect to the start page when there is no session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath
+      requestUrl: '/request-to-use/review-quote-details'
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should redirect to the start page when there is no quote session', async () => {
@@ -88,12 +85,12 @@ describe('Review and amend the quote details page', () => {
 
     const response = await getResponse({
       server: getSeededServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       cookie
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should redirect to the start page when the quote session is initialised but empty', async () => {
@@ -101,12 +98,12 @@ describe('Review and amend the quote details page', () => {
 
     const response = await getResponse({
       server: getSeededServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       cookie
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should show the saved quote details from the session without fetching the quote from the backend', async () => {
@@ -114,7 +111,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       cookie
     })
@@ -171,7 +168,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = mergeCookies(signedInCookie, headers['set-cookie'])
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getServer(),
       cookie
     })
@@ -184,7 +181,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       cookie
     })
@@ -218,7 +215,7 @@ describe('Review and amend the quote details page', () => {
   })
 
   it('should render a boundary filename containing HTML as escaped text', async () => {
-    // The real magic link flow (NRF2-1256) writes the session this page reads,
+    // The real magic link flow writes the session this page reads,
     // so it is used here to seed a hostile uploaded filename.
     const hostileFilename = 'x<script>alert(1)</script>.geojson'
     mockRedeemToken(mswServer)
@@ -234,7 +231,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = mergeCookies(null, headers['set-cookie'])
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getServer(),
       cookie
     })
@@ -245,6 +242,32 @@ describe('Review and amend the quote details page', () => {
     expect(boundaryValue).toBeDefined()
     expect(boundaryValue).toHaveTextContent(hostileFilename)
     expect(boundaryValue.querySelector('script')).toBeNull()
+  })
+
+  it('should show the quote details when the saved boundary has no WGS84 geometry', async () => {
+    // The backend returns a null geometry when it can't convert a stored
+    // boundary to WGS84.
+    mockRedeemToken(mswServer)
+    mockReadQuote(mswServer, {
+      ...savedQuote,
+      boundary: { ...savedQuote.boundary, geoJsonWgs84: null }
+    })
+
+    const { headers } = await getResponse({
+      server: getServer(),
+      requestUrl: magicLink
+    })
+    const cookie = mergeCookies(null, headers['set-cookie'])
+
+    const document = await loadPage({
+      requestUrl: reviewQuoteDetailsPath,
+      server: getServer(),
+      cookie
+    })
+
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      `Review and amend the quote details for ${savedQuote.reference}`
+    )
   })
 
   it('should keep showing the uploaded filename after an abandoned switch to drawing', async () => {
@@ -268,7 +291,7 @@ describe('Review and amend the quote details page', () => {
     }))
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getServer(),
       cookie
     })
@@ -284,13 +307,13 @@ describe('Review and amend the quote details page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       formData: {},
       cookie
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(acceptLevyPath)
     expect(requests.map(({ body }) => body)).toEqual([
       {
@@ -330,14 +353,22 @@ describe('Review and amend the quote details page', () => {
   it('should not check capacity when the page is shown or an answer is changed, only on continue', async () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
-    await loadPage({ requestUrl: routePath, server: getSeededServer(), cookie })
+    await loadPage({
+      requestUrl: '/request-to-use/review-quote-details',
+      server: getSeededServer(),
+      cookie
+    })
     await submitForm({
       requestUrl: changeUnitNumberPath,
       server: getSeededServer(),
       formData: { housingUnits: changedHousingUnits },
       cookie
     })
-    await loadPage({ requestUrl: routePath, server: getSeededServer(), cookie })
+    await loadPage({
+      requestUrl: '/request-to-use/review-quote-details',
+      server: getSeededServer(),
+      cookie
+    })
 
     expect(capacityRequests).toEqual([])
   })
@@ -351,7 +382,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       formData: {},
       cookie
@@ -376,7 +407,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       formData: {},
       cookie
@@ -404,7 +435,7 @@ describe('Review and amend the quote details page', () => {
     })
 
     await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       formData: {},
       cookie
@@ -460,7 +491,7 @@ describe('Review and amend the quote details page', () => {
       )
 
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/review-quote-details',
         server: getSeededServer(),
         formData: {},
         cookie
@@ -479,7 +510,7 @@ describe('Review and amend the quote details page', () => {
       const cookie = await withCompleteQuoteSession(getSeededServer())
 
       const { response, document } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/review-quote-details',
         server: getSeededServer(),
         formData: {},
         cookie
@@ -496,7 +527,7 @@ describe('Review and amend the quote details page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       cookie
     })

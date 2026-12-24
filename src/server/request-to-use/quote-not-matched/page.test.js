@@ -1,16 +1,10 @@
 import { getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as enterEmailPath } from '../enter-email/route-path.js'
-import { routePath as enterNrlReferencePath } from '../enter-nrl-reference/route-path.js'
-import { routePath as haveNrlReferencePath } from '../have-nrl-reference/route-path.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { withQuoteNotMatchedSession } from '../../../test-utils/with-quote-not-matched-session.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
-import { routePath as startPath } from '../../manage/start-page/route-path.js'
 
 const mswServer = setupMswServer()
 
@@ -19,7 +13,11 @@ describe('These details do not match our records page', () => {
 
   const loadNotMatchedPage = async () => {
     const cookie = await withQuoteNotMatchedSession(getServer(), mswServer)
-    return loadPage({ requestUrl: routePath, server: getServer(), cookie })
+    return loadPage({
+      requestUrl: '/request-to-use/quote-not-matched',
+      server: getServer(),
+      cookie
+    })
   }
 
   it('should render a page heading and title', async () => {
@@ -37,11 +35,15 @@ describe('These details do not match our records page', () => {
 
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      enterEmailPath
+      '/request-to-use/enter-email'
     )
   })
 
-  it.each([enterEmailPath, enterNrlReferencePath, haveNrlReferencePath])(
+  it.each([
+    '/request-to-use/enter-email',
+    '/request-to-use/enter-nrl-reference',
+    '/request-to-use/have-nrl-reference'
+  ])(
     'should load %s, not redirect, when going back from the page',
     async (requestUrl) => {
       const cookie = await withQuoteNotMatchedSession(getServer(), mswServer)
@@ -52,7 +54,7 @@ describe('These details do not match our records page', () => {
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.ok)
+      expect(response.statusCode).toBe(200)
     }
   )
 
@@ -67,10 +69,10 @@ describe('These details do not match our records page', () => {
   it('should redirect to the start page when no quote failed to match', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath
+      requestUrl: '/request-to-use/quote-not-matched'
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 })

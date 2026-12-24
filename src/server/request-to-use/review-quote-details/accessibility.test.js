@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
 import { setupSeededRequestToUseServer } from '../../../test-utils/setup-seeded-request-to-use-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { runAxeChecks } from '../../../test-utils/axe-helper.js'
@@ -11,7 +10,7 @@ describe('Review and amend the quote details page accessibility checks', () => {
   it('should have no HTML accessibility issues', async () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getSeededServer(),
       cookie
     })

@@ -1,6 +1,4 @@
 import { submitForm } from './submit-form.js'
-import { routePath as startPath } from '../server/manage/start-page/route-path.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../server/manage/what-would-you-like-to-do/route-path.js'
 
 /**
  * Prime a retrieve quote session by driving the real routes: start page, then
@@ -10,12 +8,12 @@ import { routePath as whatWouldYouLikeToDoPath } from '../server/manage/what-wou
  */
 export async function withValidRetrieveQuoteSession(server) {
   const { cookie } = await submitForm({
-    requestUrl: startPath,
+    requestUrl: '/manage/start-page',
     server,
     formData: {}
   })
   const { cookie: updatedCookie } = await submitForm({
-    requestUrl: whatWouldYouLikeToDoPath,
+    requestUrl: '/manage/what-would-you-like-to-do',
     server,
     formData: { whatWouldYouLikeToDo: 'request-to-use' },
     cookie

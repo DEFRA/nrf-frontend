@@ -1,5 +1,4 @@
 import { createServer } from '../server.js'
-import { statusCodes } from '../common/constants/status-codes.js'
 
 describe('#healthController', () => {
   let server
@@ -13,13 +12,13 @@ describe('#healthController', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test('Should provide expected response', async () => {
+  it('Should provide expected response', async () => {
     const { result, statusCode } = await server.inject({
       method: 'GET',
       url: '/health'
     })
 
     expect(result).toEqual({ message: 'success' })
-    expect(statusCode).toBe(statusCodes.ok)
+    expect(statusCode).toBe(200)
   })
 })

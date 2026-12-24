@@ -1,5 +1,4 @@
 import { getByLabelText, getByRole, getByText } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
 import { getResponse } from '../../../../test-utils/get-response.js'
@@ -16,7 +15,7 @@ describe('Change confirm housing page', () => {
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -28,7 +27,7 @@ describe('Change confirm housing page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       cookie
     })
@@ -47,7 +46,7 @@ describe('Change confirm housing page', () => {
 
   it('should return to the review page with the unchanged answer when housing is confirmed on a change', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       formData: { isHousing: 'yes' },
       cookie: await withCompleteQuoteSession(getSeededServer())
@@ -70,17 +69,19 @@ describe('Change confirm housing page', () => {
 
   it('should show a validation error and keep the review back link when a change is submitted with no answer', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.headers.location).toBe(
+      '/request-to-use/change/confirm-housing#'
+    )
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       cookie
     })
@@ -97,7 +98,7 @@ describe('Change confirm housing page', () => {
 
   it('should redirect to the not housing page when a change selects No', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       formData: { isHousing: 'no' },
       cookie: await withCompleteQuoteSession(getSeededServer())
@@ -117,7 +118,7 @@ describe('Change confirm housing page', () => {
     )
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      routePath
+      '/request-to-use/change/confirm-housing'
     )
   })
 
@@ -125,7 +126,7 @@ describe('Change confirm housing page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       formData: { isHousing: 'no' },
       cookie
@@ -136,7 +137,7 @@ describe('Change confirm housing page', () => {
     // The ineligible answer is not saved: the change page still shows the
     // answer from the quote, and the review page is unchanged.
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/confirm-housing',
       server: getSeededServer(),
       cookie
     })

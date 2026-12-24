@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { http, HttpResponse } from 'msw'
-import { routePath } from './routes.js'
-import { routePath as changeUploadBoundaryPath } from '../upload-boundary/route-path.js'
 import { config } from '../../../../config/config.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
 import { setupMswServer } from '../../../../test-utils/setup-msw-server.js'
@@ -33,11 +31,11 @@ describe('Change checking file page accessibility checks', () => {
 
     const cookie = await primeUploadSession({
       server: getSeededServer(),
-      uploadPagePath: changeUploadBoundaryPath,
+      uploadPagePath: '/request-to-use/change/upload-boundary',
       primeSession: withCompleteQuoteSession
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/checking-file',
       server: getSeededServer(),
       cookie
     })

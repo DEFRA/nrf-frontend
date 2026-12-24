@@ -49,6 +49,12 @@ describe('checkCertificateAccess logging', () => {
       await expect(checkCertificateAccess({ request, quote })).rejects.toThrow()
 
       expect(request.logger.info).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'commitment-certificate-access',
+            reason: 'not-quote-owner'
+          }
+        },
         expect.stringContaining(`access denied for ${reference}`)
       )
     }
@@ -60,6 +66,12 @@ describe('checkCertificateAccess logging', () => {
     await checkCertificateAccess({ request, quote: certificateQuote })
 
     expect(request.logger.warn).toHaveBeenCalledWith(
+      {
+        event: {
+          action: 'commitment-certificate-access',
+          reason: 'email-mismatch'
+        }
+      },
       expect.stringContaining(
         `does not match the email saved on quote ${reference}`
       )

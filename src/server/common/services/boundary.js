@@ -23,7 +23,10 @@ function resolveFailureReason(code) {
 export async function checkBoundary(uploadId) {
   const endpointPath = `/boundary/check/${uploadId}`
 
-  logger.info(`Checking boundary - uploadId: ${uploadId}`)
+  logger.info(
+    { event: { action: 'check-boundary' } },
+    `Checking boundary - uploadId: ${uploadId}`
+  )
 
   try {
     const { res, payload } = await postRequestToBackend({ endpointPath })

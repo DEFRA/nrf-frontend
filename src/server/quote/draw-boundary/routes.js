@@ -65,10 +65,10 @@ export const createDrawBoundaryApiRoutes = ({
       },
       validate: {
         // The browser only confirms the save: the boundary saved is the
-        // checked one held in session. Anything posted is ignored, so a
-        // page still running the previous script, which posted the
-        // boundary, saves the checked boundary too.
-        payload: joi.object().unknown(true).allow(null)
+        // checked one held in session. A page still running the previous
+        // script posts the boundary too, which is ignored, so it saves the
+        // checked boundary as well.
+        payload: joi.object({ boundaryGeojson: joi.any().strip() }).allow(null)
       }
     },
     handler: saveHandler

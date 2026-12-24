@@ -11,7 +11,7 @@ const namespace = createSessionNamespace({
   key,
   schema: joi.object({
     colour: joi.string().valid(RED, BLUE).optional().allow(null),
-    size: joi.string().optional().allow(null)
+    size: joi.string().max(20).optional().allow(null)
   })
 })
 

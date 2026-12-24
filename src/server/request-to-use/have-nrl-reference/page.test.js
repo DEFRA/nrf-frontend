@@ -1,11 +1,5 @@
 import { getByRole, getByLabelText, queryByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../../manage/what-would-you-like-to-do/route-path.js'
-import { routePath as noNrlReferencePath } from '../no-nrl-reference/route-path.js'
-import { routePath as startPagePath } from '../../manage/start-page/route-path.js'
-import { routePath as enterNrlReferencePath } from '../enter-nrl-reference/route-path.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -28,7 +22,7 @@ describe('Do you have an NRL reference page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/have-nrl-reference',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -55,19 +49,19 @@ describe('Do you have an NRL reference page', () => {
 
   it('should link back to the what would you like to do page', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/have-nrl-reference',
       server: getServer(),
       cookie: sessionCookie
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      whatWouldYouLikeToDoPath
+      '/manage/what-would-you-like-to-do'
     )
   })
 
   it('should not have a Cancel link', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/have-nrl-reference',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -78,7 +72,7 @@ describe('Do you have an NRL reference page', () => {
 
   it('should contain a CSRF token in the form', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/have-nrl-reference',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -87,18 +81,18 @@ describe('Do you have an NRL reference page', () => {
   })
 
   it.each([
-    { answer: yes, nextPage: enterNrlReferencePath },
-    { answer: 'no', nextPage: noNrlReferencePath }
+    { answer: yes, nextPage: '/request-to-use/enter-nrl-reference' },
+    { answer: 'no', nextPage: '/request-to-use/no-nrl-reference' }
   ])(
     'should redirect to $nextPage when "$answer" is selected',
     async ({ answer, nextPage }) => {
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/have-nrl-reference',
         server: getServer(),
         formData: { hasNrlReference: answer },
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe(nextPage)
     }
   )
@@ -113,15 +107,17 @@ describe('Do you have an NRL reference page', () => {
     'should redirect back with a validation error when $scenario',
     async ({ formData }) => {
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/have-nrl-reference',
         server: getServer(),
         formData,
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(`${routePath}#`)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/request-to-use/have-nrl-reference#'
+      )
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/have-nrl-reference',
         server: getServer(),
         cookie
       })
@@ -137,13 +133,13 @@ describe('Do you have an NRL reference page', () => {
     'should show the previous answer of "%s" when returning to the page',
     async (answer) => {
       const { cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/have-nrl-reference',
         server: getServer(),
         formData: { hasNrlReference: answer },
         cookie: sessionCookie
       })
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/have-nrl-reference',
         server: getServer(),
         cookie
       })
@@ -156,25 +152,25 @@ describe('Do you have an NRL reference page', () => {
   it('should forget a saved NRL reference when the answer is changed to no', async () => {
     const server = getServer()
     let { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/have-nrl-reference',
       server,
       formData: { hasNrlReference: yes },
       cookie: sessionCookie
     })
     ;({ cookie } = await submitForm({
-      requestUrl: enterNrlReferencePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server,
       formData: { nrlReference: fullQuote.reference },
       cookie
     }))
     ;({ cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/have-nrl-reference',
       server,
       formData: { hasNrlReference: 'no' },
       cookie
     }))
     const document = await loadPage({
-      requestUrl: enterNrlReferencePath,
+      requestUrl: '/request-to-use/enter-nrl-reference',
       server,
       cookie
     })
@@ -184,9 +180,9 @@ describe('Do you have an NRL reference page', () => {
   it('should redirect to the start page when there is no session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath
+      requestUrl: '/request-to-use/have-nrl-reference'
     })
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPagePath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 })

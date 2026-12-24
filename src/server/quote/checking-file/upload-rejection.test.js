@@ -1,6 +1,4 @@
 import { getAllByText, getByRole, within } from '@testing-library/dom'
-import { routePath } from './routes.js'
-import { routePath as uploadBoundaryPath } from '../upload-boundary/routes.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { config } from '../../../config/config.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
@@ -43,11 +41,11 @@ describe('Upload rejected before geometry parsing', () => {
 
       const redirect = await getServer().inject({
         method: 'GET',
-        url: routePath,
+        url: '/quote/checking-file',
         headers: { cookie }
       })
-      expect(redirect.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(redirect.headers.location).toBe(uploadBoundaryPath)
+      expect(redirect.statusCode).toBe(303)
+      expect(redirect.headers.location).toBe('/quote/upload-boundary')
 
       const document = await followUploadRejection({
         server: getServer(),

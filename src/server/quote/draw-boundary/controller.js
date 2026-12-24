@@ -109,6 +109,7 @@ function saveCheckedBoundaryToQuote(request, checkedBoundary) {
   request.yar.clear(DRAWN_BOUNDARY_SESSION_KEY)
 
   logger.info(
+    { event: { action: 'draw-boundary-save' } },
     `draw-boundary boundary saved to quote cache - intersectsEdp: ${intersectingEdps.length > 0}, intersectsExcludedArea: ${intersectingExcludedAreas.length > 0}`
   )
 }

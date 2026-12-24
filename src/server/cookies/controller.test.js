@@ -57,11 +57,11 @@ describe('cookiesController (GET)', () => {
     getValidationFlashFromCache.mockReturnValue(undefined)
   })
 
-  test('disables auth', () => {
+  it('disables auth', () => {
     expect(cookiesController.options.auth).toBe(false)
   })
 
-  test('renders the cookies view with default state', () => {
+  it('renders the cookies view with default state', () => {
     cookiesController.handler(mockRequest, mockH)
 
     expect(mockH.view).toHaveBeenCalledWith('cookies/index', {
@@ -74,7 +74,7 @@ describe('cookiesController (GET)', () => {
     })
   })
 
-  test('pre-selects "yes" when analytics is enabled', () => {
+  it('pre-selects "yes" when analytics is enabled', () => {
     getCookiePreferences.mockReturnValue({
       essential: true,
       analytics: true,
@@ -89,7 +89,7 @@ describe('cookiesController (GET)', () => {
     )
   })
 
-  test('pre-selects "no" when analytics is rejected', () => {
+  it('pre-selects "no" when analytics is rejected', () => {
     getCookiePreferences.mockReturnValue({
       essential: true,
       analytics: false,
@@ -104,7 +104,7 @@ describe('cookiesController (GET)', () => {
     )
   })
 
-  test('shows the success banner when ?success=true', () => {
+  it('shows the success banner when ?success=true', () => {
     mockRequest.query.success = 'true'
 
     cookiesController.handler(mockRequest, mockH)
@@ -115,7 +115,7 @@ describe('cookiesController (GET)', () => {
     )
   })
 
-  test('uses redirectUrl from the query as backUrl when safe', () => {
+  it('uses redirectUrl from the query as backUrl when safe', () => {
     mockRequest.query.redirectUrl = '/quote/boundary-type'
 
     cookiesController.handler(mockRequest, mockH)
@@ -143,7 +143,7 @@ describe('cookiesController (GET)', () => {
     )
   })
 
-  test('passes validation errors from the flash cache to the view', () => {
+  it('passes validation errors from the flash cache to the view', () => {
     const validationErrors = {
       summary: [{ href: '#analytics', text: 'Select…', field: 'analytics' }],
       messagesByFormField: { analytics: { text: 'Select…' } }
@@ -170,13 +170,13 @@ describe('cookiesSubmitController (POST)', () => {
     mockH = createMockH(mockResponse)
   })
 
-  test('disables auth and validates payload', () => {
+  it('disables auth and validates payload', () => {
     expect(cookiesSubmitController.options.auth).toBe(false)
     expect(cookiesSubmitController.options.validate.payload).toBeDefined()
   })
 
   describe('handler', () => {
-    test('persists analytics=yes and redirects to the success view', () => {
+    it('persists analytics=yes and redirects to the success view', () => {
       mockRequest.payload = { analytics: 'yes', source: 'page' }
 
       const result = cookiesSubmitController.handler(mockRequest, mockH)
@@ -187,7 +187,7 @@ describe('cookiesSubmitController (POST)', () => {
       expect(result).toBe(mockResponse)
     })
 
-    test('persists analytics=no and redirects to the success view', () => {
+    it('persists analytics=no and redirects to the success view', () => {
       mockRequest.payload = { analytics: 'no', source: 'page' }
 
       cookiesSubmitController.handler(mockRequest, mockH)
@@ -196,7 +196,7 @@ describe('cookiesSubmitController (POST)', () => {
       expect(mockH.redirect).toHaveBeenCalledWith(cookiesSuccessRedirect)
     })
 
-    test('preserves a safe redirectUrl through the success redirect', () => {
+    it('preserves a safe redirectUrl through the success redirect', () => {
       mockRequest.payload = {
         analytics: 'yes',
         source: 'page',
@@ -210,7 +210,7 @@ describe('cookiesSubmitController (POST)', () => {
       )
     })
 
-    test('redirects back to redirectUrl with cookies_updated=1 when source=banner', () => {
+    it('redirects back to redirectUrl with cookies_updated=1 when source=banner', () => {
       mockRequest.payload = {
         analytics: 'yes',
         source: 'banner',
@@ -224,7 +224,7 @@ describe('cookiesSubmitController (POST)', () => {
       )
     })
 
-    test('appends cookies_updated=1 with & when redirectUrl already has a query string', () => {
+    it('appends cookies_updated=1 with & when redirectUrl already has a query string', () => {
       mockRequest.payload = {
         analytics: 'yes',
         source: 'banner',
@@ -255,7 +255,7 @@ describe('cookiesSubmitController (POST)', () => {
       }
     )
 
-    test('drops an unsafe redirectUrl from the page submit success redirect', () => {
+    it('drops an unsafe redirectUrl from the page submit success redirect', () => {
       mockRequest.payload = {
         analytics: 'yes',
         source: 'page',
@@ -267,7 +267,7 @@ describe('cookiesSubmitController (POST)', () => {
       expect(mockH.redirect).toHaveBeenCalledWith(cookiesSuccessRedirect)
     })
 
-    test('wraps thrown errors as Boom internal and logs them', () => {
+    it('wraps thrown errors as Boom internal and logs them', () => {
       mockRequest.payload = { analytics: 'yes', source: 'page' }
       const error = new Error('boom')
       setCookiePreferences.mockImplementation(() => {
@@ -285,7 +285,7 @@ describe('cookiesSubmitController (POST)', () => {
   })
 
   describe('failAction', () => {
-    test('saves validation errors to flash and redirects back to the form', () => {
+    it('saves validation errors to flash and redirects back to the form', () => {
       const failAction = cookiesSubmitController.options.validate.failAction
       mockRequest.payload = { analytics: '' }
       const err = {
@@ -315,7 +315,7 @@ describe('cookiesSubmitController (POST)', () => {
       expect(mockResponse.takeover).toHaveBeenCalled()
     })
 
-    test('preserves redirectUrl through the failure redirect', () => {
+    it('preserves redirectUrl through the failure redirect', () => {
       const failAction = cookiesSubmitController.options.validate.failAction
       mockRequest.payload = {
         analytics: '',
@@ -338,7 +338,7 @@ describe('cookiesSubmitController (POST)', () => {
       )
     })
 
-    test('drops an unsafe redirectUrl from the failure redirect', () => {
+    it('drops an unsafe redirectUrl from the failure redirect', () => {
       const failAction = cookiesSubmitController.options.validate.failAction
       mockRequest.payload = {
         analytics: '',

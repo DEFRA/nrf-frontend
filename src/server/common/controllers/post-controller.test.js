@@ -5,7 +5,8 @@ import { redirectToFormWithValidationErrors } from '../helpers/redirect-to-form-
 import { statusCodes } from '../constants/status-codes.js'
 import { createMockRedirectToolkit } from '../../../test-utils/create-mock-redirect-toolkit.js'
 
-const formValidation = () => joi.object({ answer: joi.string().required() })
+const formValidation = () =>
+  joi.object({ answer: joi.string().max(100).required() })
 
 describe('createPostController', () => {
   it('validates the payload and redirects back to the form with errors on failure', () => {

@@ -1,8 +1,5 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as originalCommittedPath } from '../original-committed/route-path.js'
-import { routePath as defraAccountUserTypePath } from '../defra-account-user-type/route-path.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../test-utils/setup-seeded-request-to-use-server.js'
@@ -11,7 +8,6 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { expectInputError } from '../../../test-utils/assertions.js'
-import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockCompareBoundaries } from '../../../test-utils/mock-get-quote.js'
 import { boundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
@@ -45,7 +41,11 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
   })
 
   const loadForm = (cookie = sessionCookie) =>
-    loadPage({ requestUrl: routePath, server: getServer(), cookie })
+    loadPage({
+      requestUrl: '/request-to-use/original-reference',
+      server: getServer(),
+      cookie
+    })
 
   it('should render all page elements', async () => {
     const document = await loadForm()
@@ -67,7 +67,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
     const document = await loadForm()
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      originalCommittedPath
+      '/request-to-use/original-committed'
     )
   })
 
@@ -83,18 +83,20 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
     { scenario: 'a reference with whitespace', value: '  NRL-123456  ' }
   ])('should redirect to the next page for $scenario', async ({ value }) => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: value },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(defraAccountUserTypePath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(
+      '/request-to-use/defra-account-user-type'
+    )
   })
 
   it('should send the original reference, the session boundary and the housing units to the backend', async () => {
     await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'nrl-123456' },
       cookie: sessionCookie
@@ -110,7 +112,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
 
   it('should redirect to the start page without calling the backend when the session has no boundary', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'NRL-123456' },
       cookie: await withValidQuoteSession(getServer())
@@ -123,7 +125,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
   it('should redirect to the original reference not matched page when the original quote is not found', async () => {
     mockCompareBoundaries(mswServer, { status: statusCodes.notFound })
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'NRL-123456' },
       cookie: sessionCookie
@@ -137,7 +139,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
   it('should redirect to the original boundary not matched page when the boundaries differ', async () => {
     mockCompareBoundaries(mswServer, { boundariesMatch: false })
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'NRL-123456' },
       cookie: sessionCookie
@@ -152,7 +154,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
     mockCompareBoundaries(mswServer, { originalCoversUnits: true })
 
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: fullQuote.reference },
       cookie: sessionCookie
@@ -174,7 +176,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
     mockCompareBoundaries(mswServer, { boundariesMatch: false })
 
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: fullQuote.reference },
       cookie: sessionCookie
@@ -200,7 +202,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
   it('should show the error page when the backend request fails', async () => {
     mockCompareBoundaries(mswServer, { status: statusCodes.badGateway })
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'NRL-123456' },
       cookie: sessionCookie
@@ -210,7 +212,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
 
   it('should not call the backend when validation fails', async () => {
     await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'ABC-123' },
       cookie: sessionCookie
@@ -220,7 +222,7 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
 
   it('should show the saved reference when returning to the page', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'nrl-123456' },
       cookie: sessionCookie
@@ -241,15 +243,17 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
     'should redirect back with a validation error when the reference $scenario',
     async ({ formData, errorMessage }) => {
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/original-reference',
         server: getServer(),
         formData,
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(`${routePath}#`)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/request-to-use/original-reference#'
+      )
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/original-reference',
         server: getServer(),
         cookie
       })
@@ -260,13 +264,13 @@ describe(`${enterOriginalReferencePageHeading} page`, () => {
 
   it('should show the invalid value as typed after a format error', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       formData: { originalReference: 'ABC-123' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/original-reference',
       server: getServer(),
       cookie
     })
@@ -280,10 +284,10 @@ describe(`${enterOriginalReferencePageHeading} page without a session`, () => {
   it('should redirect to the start page when there is no session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath
+      requestUrl: '/request-to-use/original-reference'
     })
 
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 })

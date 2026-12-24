@@ -1,6 +1,4 @@
 import { submitForm } from './submit-form.js'
-import { routePath as startPath } from '../server/manage/start-page/routes.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../server/manage/what-would-you-like-to-do/route-path.js'
 
 /**
  * Starts a quote journey through the real routes, by choosing it on the what
@@ -11,13 +9,13 @@ import { routePath as whatWouldYouLikeToDoPath } from '../server/manage/what-wou
  */
 export const startQuoteJourney = async ({ server, cookie = null }) => {
   const { cookie: startCookie } = await submitForm({
-    requestUrl: startPath,
+    requestUrl: '/manage/start-page',
     server,
     formData: {},
     cookie
   })
   const started = await submitForm({
-    requestUrl: whatWouldYouLikeToDoPath,
+    requestUrl: '/manage/what-would-you-like-to-do',
     server,
     formData: { whatWouldYouLikeToDo: 'quote' },
     cookie: startCookie

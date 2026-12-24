@@ -1,5 +1,4 @@
 import { createServer } from '../server.js'
-import { statusCodes } from '../common/constants/status-codes.js'
 
 vi.mock('../plugins/cookies.js', () => ({
   cookies: {
@@ -20,14 +19,14 @@ describe('#versionController', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test('Should return version as unknown when GIT_HASH is not set', async () => {
+  it('Should return version as unknown when GIT_HASH is not set', async () => {
     const { result, statusCode } = await server.inject({
       method: 'GET',
       url: '/version'
     })
 
     expect(result).toEqual({ version: 'unknown' })
-    expect(statusCode).toBe(statusCodes.ok)
+    expect(statusCode).toBe(200)
   })
 })
 

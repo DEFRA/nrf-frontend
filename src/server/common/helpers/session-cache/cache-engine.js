@@ -7,7 +7,10 @@ import { config } from '../../../../config/config.js'
 export function getCacheEngine() {
   const logger = createLogger()
 
-  logger.info('Using Redis session cache')
+  logger.info(
+    { event: { action: 'session-cache-engine' } },
+    'Using Redis session cache'
+  )
   const client = buildRedisClient(config.get('redis'))
   return { engine: new CatboxRedis({ client }), client }
 }

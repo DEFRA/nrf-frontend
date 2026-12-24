@@ -9,47 +9,53 @@ import * as filters from './filters/filters.js'
 import * as globals from './globals/globals.js'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const nunjucksEnvironment = nunjucks.configure(
-  [
-    'node_modules/govuk-frontend/dist/',
-    path.resolve(dirname, '../../server/common/templates'),
-    path.resolve(dirname, '../../server/common/components')
-  ],
-  {
-    autoescape: true,
-    throwOnUndefined: false,
-    trimBlocks: false,
-    lstripBlocks: false,
-    watch: config.get('nunjucks.watch'),
-    noCache: config.get('nunjucks.noCache')
-  }
-)
+/**
+ * The vision plugin and its Nunjucks environment, configured when called.
+ * @returns {import('@hapi/hapi').ServerRegisterPluginObject<import('@hapi/vision').ServerViewsConfiguration>} The plugin to register
+ */
+export const getNunjucksConfig = () => {
+  const nunjucksEnvironment = nunjucks.configure(
+    [
+      'node_modules/govuk-frontend/dist/',
+      path.resolve(dirname, '../../server/common/templates'),
+      path.resolve(dirname, '../../server/common/components')
+    ],
+    {
+      autoescape: true,
+      throwOnUndefined: false,
+      trimBlocks: false,
+      lstripBlocks: false,
+      watch: config.get('nunjucks.watch'),
+      noCache: config.get('nunjucks.noCache')
+    }
+  )
 
-export const nunjucksConfig = {
-  plugin: hapiVision,
-  options: {
-    engines: {
-      njk: {
-        compile(src, options) {
-          const template = nunjucks.compile(src, options.environment)
-          return (ctx) => template.render(ctx)
+  Object.entries(globals).forEach(([name, global]) => {
+    nunjucksEnvironment.addGlobal(name, global)
+  })
+
+  Object.entries(filters).forEach(([name, filter]) => {
+    nunjucksEnvironment.addFilter(name, filter)
+  })
+
+  return {
+    plugin: hapiVision,
+    options: {
+      engines: {
+        njk: {
+          compile(src, options) {
+            const template = nunjucks.compile(src, options.environment)
+            return (ctx) => template.render(ctx)
+          }
         }
-      }
-    },
-    compileOptions: {
-      environment: nunjucksEnvironment
-    },
-    relativeTo: path.resolve(dirname, '../..'),
-    path: 'server',
-    isCached: config.get('isProduction'),
-    context
+      },
+      compileOptions: {
+        environment: nunjucksEnvironment
+      },
+      relativeTo: path.resolve(dirname, '../..'),
+      path: 'server',
+      isCached: config.get('isProduction'),
+      context
+    }
   }
 }
-
-Object.entries(globals).forEach(([name, global]) => {
-  nunjucksEnvironment.addGlobal(name, global)
-})
-
-Object.entries(filters).forEach(([name, filter]) => {
-  nunjucksEnvironment.addFilter(name, filter)
-})

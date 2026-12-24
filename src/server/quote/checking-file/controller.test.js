@@ -1,12 +1,17 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { handler, checkBoundaryHandler } from './controller.js'
 import { getUploadStatus } from '../../common/services/uploader.js'
 import { checkBoundary } from '../../common/services/boundary.js'
-import { routePath as uploadBoundaryPath } from '../upload-boundary/routes.js'
-import { routePath as filePreviewPath } from '../file-preview/routes.js'
+
+const { mockLogger } = vi.hoisted(() => ({
+  mockLogger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() }
+}))
 
 vi.mock('../../common/services/uploader.js')
 vi.mock('../../common/services/boundary.js')
+vi.mock('../../common/helpers/logging/logger.js', () => ({
+  createLogger: () => mockLogger
+}))
 
 describe('upload-received controller', () => {
   const createMockH = () => {
@@ -33,7 +38,7 @@ describe('upload-received controller', () => {
 
     await handler(request, h)
 
-    expect(h.redirect).toHaveBeenCalledWith(uploadBoundaryPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/upload-boundary')
   })
 
   it('should call checkBoundary and redirect to map when status is ready', async () => {
@@ -51,7 +56,7 @@ describe('upload-received controller', () => {
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadId')
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadUrl')
     expect(request.yar.clear).toHaveBeenCalledWith('boundaryFailureReason')
-    expect(h.redirect).toHaveBeenCalledWith(filePreviewPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/file-preview')
     expect(h.view).not.toHaveBeenCalled()
   })
 
@@ -73,8 +78,18 @@ describe('upload-received controller', () => {
     )
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadId')
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadUrl')
-    expect(h.redirect).toHaveBeenCalledWith(filePreviewPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/file-preview')
     expect(h.view).not.toHaveBeenCalled()
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      {
+        event: {
+          action: 'check-boundary',
+          outcome: 'failure',
+          reason: 'self_intersecting_geometry'
+        }
+      },
+      'check-boundary failed - uploadId: test-upload-id, failureReason: self_intersecting_geometry'
+    )
   })
 
   it('should render view with processing state when status is pending', async () => {
@@ -116,7 +131,7 @@ describe('upload-received controller', () => {
     await handler(request, h)
 
     expect(h.view).not.toHaveBeenCalled()
-    expect(h.redirect).toHaveBeenCalledWith(uploadBoundaryPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/upload-boundary')
     expect(request.yar.set).toHaveBeenCalledWith(
       'uploadRejectionReason',
       'upload_status_check_failed'
@@ -153,10 +168,6 @@ describe('checkBoundaryHandler', () => {
     }
   })
 
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
-
   it('should store geojson, clear pending upload, and redirect on success', async () => {
     const mockGeojson = { type: 'FeatureCollection', features: [] }
     vi.mocked(checkBoundary).mockResolvedValue({ geojson: mockGeojson })
@@ -171,7 +182,7 @@ describe('checkBoundaryHandler', () => {
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadId')
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadUrl')
     expect(request.yar.clear).toHaveBeenCalledWith('boundaryFailureReason')
-    expect(h.redirect).toHaveBeenCalledWith(filePreviewPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/file-preview')
   })
 
   it('should store failureReason and geojson and redirect to map when boundary check fails with geojson', async () => {
@@ -195,7 +206,7 @@ describe('checkBoundaryHandler', () => {
       'self_intersecting_geometry'
     )
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadId')
-    expect(h.redirect).toHaveBeenCalledWith(filePreviewPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/file-preview')
   })
 
   it('should redirect to the upload page for a service failure without geojson', async () => {
@@ -218,7 +229,7 @@ describe('checkBoundaryHandler', () => {
     )
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadId')
     expect(request.yar.clear).toHaveBeenCalledWith('pendingUploadUrl')
-    expect(h.redirect).toHaveBeenCalledWith(uploadBoundaryPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/upload-boundary')
   })
 
   it('should store the raw failureReason code in a dedicated session key for an upload rejection', async () => {
