@@ -3,7 +3,7 @@ const REDUCED_FILL_OPACITY = 0.3
 const DEFAULT_FILL_OPACITY = 1
 
 /**
- * @param {import('./map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {{ fillLayerIds: string[] }} params
  */
 export function wireFillOpacityOnZoom(interactiveMap, { fillLayerIds }) {

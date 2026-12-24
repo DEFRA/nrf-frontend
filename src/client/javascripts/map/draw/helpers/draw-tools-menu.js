@@ -1,5 +1,5 @@
 /**
- * @param {{ interactiveMap: import('../../shared-helpers/map-types.js').InteractiveMap, interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, startDrawPolygon: Function, getSelectedFeatureIds: Function, setBoundaryState: Function }} params
+ * @param {{ interactiveMap: import('@defra/interactive-map').InteractiveMap, interactPlugin: import('@defra/interactive-map/plugins/interact').InteractPlugin, drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, startDrawPolygon: Function, getSelectedFeatureIds: Function, setBoundaryState: Function }} params
  */
 export function buildDrawToolsMenuItems({
   interactiveMap,

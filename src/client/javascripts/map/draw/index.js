@@ -39,7 +39,7 @@ const STYLES_PANEL_TOP_RIGHT = {
 const TOP_LEFT_SEARCH_SECOND = { slot: 'top-left', showLabel: false, order: 2 }
 
 /**
- * @param {{ datasetsPlugin: import('../shared-helpers/map-types.js').MapPlugin, mapKeyPlugin: import('../shared-helpers/map-types.js').MapPlugin, mapStylesPlugin: import('../shared-helpers/map-types.js').MapPlugin, scaleBarPlugin: import('../shared-helpers/map-types.js').MapPlugin, interactPlugin: import('../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../shared-helpers/map-types.js').DrawPlugin, searchPlugin: import('../shared-helpers/map-types.js').MapPlugin }} params
+ * @param {Omit<ReturnType<typeof createCommonMapPlugins>, 'mapStyles'> & ReturnType<typeof createDrawToolsPlugins> & { searchPlugin: ReturnType<typeof createSearchPlugin> }} params
  */
 function buildMapPlugins({
   datasetsPlugin,
@@ -93,8 +93,8 @@ function buildMapPlugins({
 }
 
 /**
- * @param {import('../shared-helpers/map-types.js').InteractiveMap} interactiveMap
- * @param {{ mapElement: HTMLElement, interactPlugin: import('../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../shared-helpers/map-types.js').DrawPlugin, initialFeature: import('geojson').Feature|null, bounds: number[]|null }} params
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
+ * @param {{ mapElement: HTMLElement, interactPlugin: import('@defra/interactive-map/plugins/interact').InteractPlugin, drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, initialFeature: import('geojson').Feature|null, bounds: import('../shared-helpers/common-map-plugins.js').MapBounds|null }} params
  */
 function wireDrawBoundaryMap(
   interactiveMap,

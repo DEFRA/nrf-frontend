@@ -8,7 +8,7 @@ import { transformRequest } from '../../shared-helpers/transform-request.js'
 
 /**
  * @param {string} mapElementId
- * @param {import('../../shared-helpers/map-types.js').BoundaryMapParams & { overrides?: Record<string, unknown> }} params - overrides replace any of the options below, e.g. the default style or the controls shown
+ * @param {import('../../shared-helpers/common-map-plugins.js').BoundaryMapParams & { overrides?: Record<string, unknown> }} params - overrides replace any of the options below, e.g. the default style or the controls shown
  */
 export function createInteractiveMap(
   mapElementId,

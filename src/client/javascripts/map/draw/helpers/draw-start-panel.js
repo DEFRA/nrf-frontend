@@ -8,7 +8,7 @@ const BUTTON_ID = 'drawStart'
 const ACTIONS_SLOT = { slot: 'actions' }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {{ startDraw: Function, hasExistingBoundary: boolean, getHasBoundary: Function }} params
  */
 export function wireDrawStartPanel(

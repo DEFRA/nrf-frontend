@@ -10,7 +10,7 @@ const DEFAULT_ZOOM = 8.5
 
 /**
  * @param {string} mapElementId
- * @param {import('../../shared-helpers/map-types.js').BoundaryMapParams} params
+ * @param {import('../../shared-helpers/common-map-plugins.js').BoundaryMapParams} params
  */
 export function createInteractiveMap(
   mapElementId,
