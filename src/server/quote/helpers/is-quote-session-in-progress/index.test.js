@@ -1,13 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { checkForValidQuoteSession } from './index.js'
-import { routePath as applicationTypeNotAvailablePath } from '../../application-type-not-available/route-path.js'
-import { routePath as planningTypePath } from '../../planning-type/route-path.js'
-import { routePath as confirmationPath } from '../../confirmation/routes.js'
-import { routePath as startPath } from '../../../manage/start-page/routes.js'
 import { getQuoteDataFromCache } from '../quote-session-cache/index.js'
-import { routePath as deleteConfirmationPath } from '../../delete-quote-confirmation/routes.js'
-import { routePath as confirmHousingPath } from '../../confirm-housing/route-path.js'
-import { routePath as notHousingPath } from '../../not-housing/route-path.js'
 import { createMockYar } from '../../../../test-utils/create-mock-yar.js'
 import {
   quoteJourneySession,
@@ -69,7 +62,7 @@ describe('checkForValidQuoteSession', () => {
 
     checkForValidQuoteSession(request, h)
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   it.each([
@@ -82,12 +75,12 @@ describe('checkForValidQuoteSession', () => {
     'redirects to start when the quote journey is not selected because $scenario',
     ({ session }) => {
       vi.mocked(getQuoteDataFromCache).mockReturnValue({})
-      const request = makeRequest({ path: planningTypePath, session })
+      const request = makeRequest({ path: '/quote/planning-type', session })
       const h = makeH()
 
       checkForValidQuoteSession(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     }
   )
 
@@ -108,7 +101,9 @@ describe('checkForValidQuoteSession', () => {
 
     checkForValidQuoteSession(request, h)
 
-    expect(h.redirect).toHaveBeenCalledWith(applicationTypeNotAvailablePath)
+    expect(h.redirect).toHaveBeenCalledWith(
+      '/quote/application-type-not-available'
+    )
   })
 
   it('carries change=true to application-type-not-available when the intercepted request had it', () => {
@@ -122,13 +117,13 @@ describe('checkForValidQuoteSession', () => {
     checkForValidQuoteSession(request, h)
 
     expect(h.redirect).toHaveBeenCalledWith(
-      `${applicationTypeNotAvailablePath}?change=true`
+      '/quote/application-type-not-available?change=true'
     )
   })
 
   it('continues on planning-type when planningType is "other"', () => {
     vi.mocked(getQuoteDataFromCache).mockReturnValue({ planningType: 'other' })
-    const request = makeRequest({ path: planningTypePath })
+    const request = makeRequest({ path: '/quote/planning-type' })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)
@@ -139,7 +134,9 @@ describe('checkForValidQuoteSession', () => {
 
   it('continues on application-type-not-available when planningType is "other"', () => {
     vi.mocked(getQuoteDataFromCache).mockReturnValue({ planningType: 'other' })
-    const request = makeRequest({ path: applicationTypeNotAvailablePath })
+    const request = makeRequest({
+      path: '/quote/application-type-not-available'
+    })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)
@@ -149,7 +146,7 @@ describe('checkForValidQuoteSession', () => {
   })
 
   it('continues without session check for confirmation page', () => {
-    const request = makeRequest({ path: confirmationPath })
+    const request = makeRequest({ path: '/quote/confirmation' })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)
@@ -159,7 +156,7 @@ describe('checkForValidQuoteSession', () => {
   })
 
   it('continues without session check for delete quote confirmation page', () => {
-    const request = makeRequest({ path: deleteConfirmationPath })
+    const request = makeRequest({ path: '/quote/delete-quote-confirmation' })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)
@@ -175,7 +172,7 @@ describe('checkForValidQuoteSession', () => {
 
     checkForValidQuoteSession(request, h)
 
-    expect(h.redirect).toHaveBeenCalledWith(notHousingPath)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/not-housing')
   })
 
   it('carries change=true to not-housing when the intercepted request had it', () => {
@@ -188,12 +185,12 @@ describe('checkForValidQuoteSession', () => {
 
     checkForValidQuoteSession(request, h)
 
-    expect(h.redirect).toHaveBeenCalledWith(`${notHousingPath}?change=true`)
+    expect(h.redirect).toHaveBeenCalledWith('/quote/not-housing?change=true')
   })
 
   it('continues on not-housing when isHousing is "no"', () => {
     vi.mocked(getQuoteDataFromCache).mockReturnValue({ isHousing: 'no' })
-    const request = makeRequest({ path: notHousingPath })
+    const request = makeRequest({ path: '/quote/not-housing' })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)
@@ -204,7 +201,7 @@ describe('checkForValidQuoteSession', () => {
 
   it('continues on confirm-housing when isHousing is "no"', () => {
     vi.mocked(getQuoteDataFromCache).mockReturnValue({ isHousing: 'no' })
-    const request = makeRequest({ path: confirmHousingPath })
+    const request = makeRequest({ path: '/quote/confirm-housing' })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)
@@ -215,7 +212,7 @@ describe('checkForValidQuoteSession', () => {
 
   it('continues on planning-type when isHousing is "no"', () => {
     vi.mocked(getQuoteDataFromCache).mockReturnValue({ isHousing: 'no' })
-    const request = makeRequest({ path: planningTypePath })
+    const request = makeRequest({ path: '/quote/planning-type' })
     const h = makeH()
 
     const result = checkForValidQuoteSession(request, h)

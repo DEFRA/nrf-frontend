@@ -1,9 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { routePath as applicationTypeNotAvailablePath } from '../../../quote/application-type-not-available/route-path.js'
-import { routePath as notHousingPath } from '../../../quote/not-housing/route-path.js'
-import { routePath as notInEdpPath } from '../../../quote/not-in-edp/route-path.js'
-import { routePath as excludedAreaPath } from '../../../quote/excluded-area/route-path.js'
-import { routePath as quotePlanningTypePath } from '../../../quote/planning-type/route-path.js'
 import {
   dropoutPaths,
   isChangeMode
@@ -56,29 +51,29 @@ describe('change answer helpers', () => {
   describe('redirectToReviewPageUnlessDropout', () => {
     it('returns the review and amend page for a journey next step', () => {
       expect(
-        redirectToReviewPageUnlessDropout({ nextPage: quotePlanningTypePath })
+        redirectToReviewPageUnlessDropout({ nextPage: '/quote/planning-type' })
       ).toBe('/request-to-use/review-quote-details')
     })
 
     it('returns the change alias of a dropout page', () => {
       expect(
-        redirectToReviewPageUnlessDropout({ nextPage: notHousingPath })
+        redirectToReviewPageUnlessDropout({ nextPage: '/quote/not-housing' })
       ).toBe('/request-to-use/change/not-housing')
 
       expect(
         redirectToReviewPageUnlessDropout({
-          nextPage: applicationTypeNotAvailablePath
+          nextPage: '/quote/application-type-not-available'
         })
       ).toBe('/request-to-use/change/application-type-not-available')
     })
 
     it('returns the change alias of the boundary dropout pages', () => {
       expect(
-        redirectToReviewPageUnlessDropout({ nextPage: notInEdpPath })
+        redirectToReviewPageUnlessDropout({ nextPage: '/quote/not-in-edp' })
       ).toBe('/request-to-use/change/not-in-edp')
 
       expect(
-        redirectToReviewPageUnlessDropout({ nextPage: excludedAreaPath })
+        redirectToReviewPageUnlessDropout({ nextPage: '/quote/excluded-area' })
       ).toBe('/request-to-use/change/excluded-area')
     })
   })

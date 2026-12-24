@@ -2,7 +2,7 @@ import joi from 'joi'
 
 import { createPlainIntegerValidator } from '../../common/helpers/number-validators.js'
 
-// Committed capacity of the Norfolk EDP (NRF2-1263)
+// Committed capacity of the Norfolk EDP
 const MAX_RESIDENTIAL_UNITS = 15780
 
 const requiredErrorMessage = 'Enter the number of housing units'

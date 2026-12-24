@@ -30,13 +30,17 @@ vi.mock('./get-oidc-config.js', () => ({
   }))
 }))
 
-vi.mock('../common/helpers/logging/logger.js', () => ({
-  createLogger: () => ({
+const { mockLogger } = vi.hoisted(() => ({
+  mockLogger: {
     error: vi.fn(),
     warn: vi.fn(),
     info: vi.fn(),
     debug: vi.fn()
-  })
+  }
+}))
+
+vi.mock('../common/helpers/logging/logger.js', () => ({
+  createLogger: () => mockLogger
 }))
 
 vi.mock('../common/helpers/safe-redirect.js', () => ({
@@ -222,6 +226,28 @@ describe('Auth Controllers', () => {
         error: 'User denied access'
       })
       expect(h.view.mock.results[0].value.statusCode).toBe(400)
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'sign-in-callback',
+            outcome: 'failure',
+            reason: 'oauth-error'
+          }
+        },
+        'OAuth error: access_denied'
+      )
+    })
+
+    it('should log an OAuth error code it does not recognise, and no description, as unrecognised', async () => {
+      request.query.error = 'made-up text'
+      request.query.error_description = 'more made-up text'
+
+      await signInOidcController.handler(request, h)
+
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        expect.any(Object),
+        'OAuth error: unrecognised'
+      )
     })
 
     it('should render error view with default message when OAuth error has no description', async () => {
@@ -265,6 +291,16 @@ describe('Auth Controllers', () => {
         signInPath: '/auth/sign-in',
         error: 'Invalid authentication state. Please try again.'
       })
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'sign-in-callback',
+            outcome: 'failure',
+            reason: 'state-mismatch'
+          }
+        },
+        'OAuth state mismatch'
+      )
     })
 
     it('should render error view when authorization code is missing', async () => {
@@ -280,6 +316,16 @@ describe('Auth Controllers', () => {
         signInPath: '/auth/sign-in',
         error: 'Authentication failed. Please try again.'
       })
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'sign-in-callback',
+            outcome: 'failure',
+            reason: 'missing-authorization-code'
+          }
+        },
+        'OAuth callback received without authorization code'
+      )
     })
 
     it('should render error view when token exchange fails', async () => {

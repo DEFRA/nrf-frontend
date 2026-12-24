@@ -9,9 +9,9 @@ import {
   singleOrgEmployeeClaims
 } from '../../test-utils/fixtures/defra-id-org-claims.js'
 
-const errorLogger = vi.fn()
+const warnLogger = vi.fn()
 vi.mock('../common/helpers/logging/logger.js', () => ({
-  createLogger: vi.fn(() => ({ error: errorLogger }))
+  createLogger: vi.fn(() => ({ warn: warnLogger }))
 }))
 
 const defaultCitizen = {
@@ -165,7 +165,7 @@ describe('#getOrganisationFromToken', () => {
       })
     })
 
-    it('falls back to Citizen and logs an error when the relationship type is invalid', () => {
+    it('falls back to Citizen and logs a warning when the relationship type is invalid', () => {
       const result = getOrganisationFromToken({
         ...singleOrgEmployeeClaims,
         relationships: [
@@ -178,7 +178,14 @@ describe('#getOrganisationFromToken', () => {
         organisationName: firstOrgName,
         ...defaultCitizen
       })
-      expect(errorLogger).toHaveBeenCalledWith(
+      expect(warnLogger).toHaveBeenCalledWith(
+        {
+          event: {
+            action: 'defra-id-relationship',
+            outcome: 'failure',
+            reason: 'invalid-relationship-type'
+          }
+        },
         'Invalid relationship type: InvalidRole'
       )
     })

@@ -4,7 +4,6 @@ import { magicLinkToken } from './fixtures/magic-link-token.js'
 import { mergeCookies } from './merge-cookies.js'
 import { loadPage } from './load-page.js'
 import { submitForm } from './submit-form.js'
-import { routePath as linkExpiredPath } from '../server/request-to-use/link-expired/route-path.js'
 
 export const expiredLinkReference = fullQuote.reference
 export const expiredLinkToken = magicLinkToken
@@ -38,7 +37,7 @@ export async function withExpiredLinkSession({ server, mswServer }) {
 export async function loadExpiredLinkPage({ server, mswServer }) {
   const cookie = await withExpiredLinkSession({ server, mswServer })
   const document = await loadPage({
-    requestUrl: linkExpiredPath,
+    requestUrl: '/request-to-use/link-expired',
     server,
     cookie
   })
@@ -55,7 +54,7 @@ export async function loadExpiredLinkPage({ server, mswServer }) {
 export async function submitRequestNewLink({ server, mswServer }) {
   const cookie = await withExpiredLinkSession({ server, mswServer })
   return submitForm({
-    requestUrl: linkExpiredPath,
+    requestUrl: '/request-to-use/link-expired',
     server,
     formData: {},
     cookie

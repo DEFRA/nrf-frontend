@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import getViewModel, { pageHeading } from './get-view-model.js'
-import { routePath as haveNrlReferencePath } from '../have-nrl-reference/route-path.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
 
 const validReference = fullQuote.reference
@@ -10,7 +9,7 @@ describe('enter-nrl-reference getViewModel', () => {
     const viewModel = getViewModel()
     expect(viewModel.pageHeading).toBe(pageHeading)
     expect(viewModel.pageTitle).toContain(pageHeading)
-    expect(viewModel.backLinkPath).toBe(haveNrlReferencePath)
+    expect(viewModel.backLinkPath).toBe('/request-to-use/have-nrl-reference')
   })
 
   it.each([

@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { getByRole } from '@testing-library/dom'
-import { routePath, checkPath } from './routes.js'
 import { config } from '../../../../config/config.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
@@ -27,7 +26,7 @@ describe('Change draw boundary page', () => {
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/draw-boundary',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -39,7 +38,7 @@ describe('Change draw boundary page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/draw-boundary',
       server: getSeededServer(),
       cookie
     })
@@ -72,7 +71,7 @@ describe('Change draw boundary page', () => {
     const { response } = await saveDrawnBoundary({
       server: getSeededServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
       boundaryGeojson: boundaryGeojsonWithEdp,
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
@@ -85,7 +84,7 @@ describe('Change draw boundary page', () => {
     const { response } = await saveDrawnBoundary({
       server: getSeededServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
       boundaryGeojson: boundaryGeojsonWithExcludedArea,
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
@@ -100,7 +99,7 @@ describe('Change draw boundary page', () => {
     const { response } = await saveDrawnBoundary({
       server: getSeededServer(),
       mswServer,
-      drawBoundaryPath: routePath,
+      drawBoundaryPath: '/request-to-use/change/draw-boundary',
       boundaryGeojson,
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
@@ -134,7 +133,7 @@ describe('Change draw boundary page', () => {
 
     const response = await getSeededServer().inject({
       method: 'POST',
-      url: checkPath,
+      url: '/request-to-use/change/draw-boundary/check',
       headers: { cookie },
       payload: { geometry: drawnPolygon }
     })

@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { routePath } from './routes.js'
-import { routePath as reviewQuoteDetailsPath } from '../review-quote-details/route-path.js'
 import { setupSeededRequestToUseServer } from '../../../test-utils/setup-seeded-request-to-use-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
@@ -17,19 +15,19 @@ describe('Do you accept this nature restoration levy amount page accessibility c
   it('should have no HTML accessibility issues after an invalid form submission', async () => {
     mockRecalculateLevy(mswServer)
     const { cookie: levyCookie } = await submitForm({
-      requestUrl: reviewQuoteDetailsPath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getServer())
     })
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/accept-levy',
       server: getServer(),
       formData: {},
       cookie: levyCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/accept-levy',
       server: getServer(),
       cookie
     })

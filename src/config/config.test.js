@@ -15,11 +15,11 @@ describe('#config', () => {
       vi.unstubAllEnvs()
     })
 
-    test('log.format is ecs', () => {
+    it('log.format is ecs', () => {
       expect(prodConfig.get('log.format')).toBe('ecs')
     })
 
-    test('log.redact contains production paths', () => {
+    it('log.redact contains production paths', () => {
       expect(prodConfig.get('log.redact')).toEqual([
         'req.headers.authorization',
         'req.headers.cookie',
@@ -27,7 +27,7 @@ describe('#config', () => {
       ])
     })
 
-    test('session.cookie.secure is true', () => {
+    it('session.cookie.secure is true', () => {
       expect(prodConfig.get('session.cookie.secure')).toBe(true)
     })
 
@@ -39,37 +39,37 @@ describe('#config', () => {
       expect(prodConfig.get('privateBeta.rateLimit.points')).toBe(3)
     })
 
-    test('redis.port is 6379', () => {
+    it('redis.port is 6379', () => {
       expect(prodConfig.get('redis.port')).toBe('6379')
     })
 
-    test('redis.useTLS is true', () => {
+    it('redis.useTLS is true', () => {
       expect(prodConfig.get('redis.useTLS')).toBe(true)
     })
   })
 
   describe('in test environment (NODE_ENV=test)', () => {
-    test('log.enabled is false', () => {
+    it('log.enabled is false', () => {
       expect(config.get('log.enabled')).toBe(false)
     })
 
-    test('log.format is pino-pretty', () => {
+    it('log.format is pino-pretty', () => {
       expect(config.get('log.format')).toBe('pino-pretty')
     })
 
-    test('log.redact is empty', () => {
+    it('log.redact is empty', () => {
       expect(config.get('log.redact')).toEqual([])
     })
 
-    test('isSecureContextEnabled is false', () => {
+    it('isSecureContextEnabled is false', () => {
       expect(config.get('isSecureContextEnabled')).toBe(false)
     })
 
-    test('isMetricsEnabled is false', () => {
+    it('isMetricsEnabled is false', () => {
       expect(config.get('isMetricsEnabled')).toBe(false)
     })
 
-    test('session.cache.name is session', () => {
+    it('session.cache.name is session', () => {
       expect(config.get('session.cache.name')).toBe('session')
     })
 
@@ -106,41 +106,41 @@ describe('#config', () => {
       expect(config.get('privateBeta.rateLimit.points')).toBe(3)
     })
 
-    test('redis.port is 6380', () => {
+    it('redis.port is 6380', () => {
       expect(config.get('redis.port')).toBe('6380')
     })
 
-    test('redis.useSingleInstanceCache is true', () => {
+    it('redis.useSingleInstanceCache is true', () => {
       expect(config.get('redis.useSingleInstanceCache')).toBe(true)
     })
 
-    test('redis.useTLS is false', () => {
+    it('redis.useTLS is false', () => {
       expect(config.get('redis.useTLS')).toBe(false)
     })
 
-    test('nunjucks.watch is false', () => {
+    it('nunjucks.watch is false', () => {
       expect(config.get('nunjucks.watch')).toBe(false)
     })
 
-    test('nunjucks.noCache is false', () => {
+    it('nunjucks.noCache is false', () => {
       expect(config.get('nunjucks.noCache')).toBe(false)
     })
 
-    test('cookie.isSecure is false', () => {
+    it('cookie.isSecure is false', () => {
       expect(config.get('cookie.isSecure')).toBe(false)
     })
 
-    test('map.defaultStyleUrl is set', () => {
+    it('map.defaultStyleUrl is set', () => {
       expect(config.get('map.defaultStyleUrl')).toBe(
         '/public/data/vts/OS_VTS_3857_Outdoor.json'
       )
     })
 
-    test('impactAssessor.baseUrl is set', () => {
+    it('impactAssessor.baseUrl is set', () => {
       expect(config.get('impactAssessor.baseUrl')).toBe('http://localhost:8085')
     })
 
-    test('map.impactAssessorLayers is set', () => {
+    it('map.impactAssessorLayers is set', () => {
       expect(config.get('map.impactAssessorLayers')).toBe(
         'edp_boundaries,lpa_boundaries,nn_catchments,subcatchments,wwtw_catchments'
       )

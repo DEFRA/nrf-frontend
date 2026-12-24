@@ -1,7 +1,6 @@
 import { config } from '../../../config/config.js'
 
-const serviceName = config.get('serviceName')
-const suffix = `${serviceName} - GOV.UK`
-
-export const getPageTitle = (prefix) =>
-  prefix ? `${prefix} - ${suffix}` : suffix
+export const getPageTitle = (prefix) => {
+  const suffix = `${config.get('serviceName')} - GOV.UK`
+  return prefix ? `${prefix} - ${suffix}` : suffix
+}

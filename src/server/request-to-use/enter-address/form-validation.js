@@ -60,12 +60,12 @@ export default function formValidation() {
       })
       .when('formVariant', {
         is: 'agent',
-        then: joi.string().min(1).required().messages({
+        then: joi.string().min(1).max(maxFullNameLength).required().messages({
           'string.empty': fullNameErrorMessage,
           'string.min': fullNameErrorMessage,
           'any.required': fullNameErrorMessage
         }),
-        otherwise: joi.string().allow('').optional()
+        otherwise: joi.string().max(maxFullNameLength).allow('').optional()
       }),
     addressLine1: requiredLine({
       key: 'addressLine1',

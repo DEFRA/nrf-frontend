@@ -1,6 +1,4 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
-import { routePath } from './routes.js'
-import { routePath as checkYourAnswersPath } from '../check-your-answers/route-path.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -18,7 +16,7 @@ describe('Boundary type page', () => {
 
   it('should render all page elements', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -40,13 +38,13 @@ describe('Boundary type page', () => {
 
   it("should remember the user's previous selection", async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       formData: { boundaryEntryType: 'draw' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       cookie
     })
@@ -56,15 +54,15 @@ describe('Boundary type page', () => {
 
   it('should show a validation error, after an invalid form submission', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       formData: {},
       cookie: sessionCookie
     })
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.headers.location).toBe('/quote/boundary-type#')
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       cookie
     })
@@ -76,7 +74,7 @@ describe('Boundary type page', () => {
 
   it('should redirect to the next page', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       formData: { boundaryEntryType: 'draw' },
       cookie: sessionCookie
@@ -87,7 +85,7 @@ describe('Boundary type page', () => {
 
   it('should redirect to the upload boundary page if upload is selected', async () => {
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/boundary-type',
       server: getServer(),
       formData: { boundaryEntryType: 'upload' },
       cookie: sessionCookie
@@ -98,19 +96,19 @@ describe('Boundary type page', () => {
 
   it('should link back to check-your-answers when loaded with change=true', async () => {
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       cookie: await withCompleteQuoteSession(getServer())
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 
   it('should continue to the map page carrying change=true when a change keeps Draw', async () => {
     const { response } = await submitForm({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       formData: { boundaryEntryType: 'draw' },
       cookie: await withCompleteQuoteSession(getServer())
@@ -121,7 +119,7 @@ describe('Boundary type page', () => {
 
   it('should continue to the upload page carrying change=true when a change selects Upload', async () => {
     const { response } = await submitForm({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       formData: { boundaryEntryType: 'upload' },
       cookie: await withCompleteQuoteSession(getServer())
@@ -132,13 +130,13 @@ describe('Boundary type page', () => {
 
   it('should keep the check-your-answers back link after switching entry type in change mode', async () => {
     const { cookie } = await submitForm({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       formData: { boundaryEntryType: 'upload' },
       cookie: await withCompleteQuoteSession(getServer())
     })
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       cookie
     })
@@ -150,7 +148,7 @@ describe('Boundary type page', () => {
 
   it('should fall back to the unit-number back link in change mode when there is no boundary in the cache', async () => {
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -162,15 +160,15 @@ describe('Boundary type page', () => {
 
   it('should keep change mode when a change submission fails validation', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getServer())
     })
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}?change=true#`)
+    expect(response.headers.location).toBe('/quote/boundary-type?change=true#')
     const document = await loadPage({
-      requestUrl: `${routePath}?change=true`,
+      requestUrl: '/quote/boundary-type?change=true',
       server: getServer(),
       cookie
     })
@@ -180,7 +178,7 @@ describe('Boundary type page', () => {
     })
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      checkYourAnswersPath
+      '/quote/check-your-answers'
     )
   })
 })

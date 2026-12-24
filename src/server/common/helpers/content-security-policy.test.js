@@ -1,5 +1,4 @@
 import { createServer } from '../../server.js'
-import { routePath as startPath } from '../../manage/start-page/routes.js'
 
 describe('#contentSecurityPolicy', () => {
   let server
@@ -13,17 +12,20 @@ describe('#contentSecurityPolicy', () => {
     await server.stop({ timeout: 0 })
   })
 
-  test('Should set the CSP policy header', async () => {
+  it('Should set the CSP policy header', async () => {
     const resp = await server.inject({
       method: 'GET',
-      url: startPath
+      url: '/manage/start-page'
     })
 
     expect(resp.headers['content-security-policy']).toBeDefined()
   })
 
-  test('Should include base-uri self', async () => {
-    const resp = await server.inject({ method: 'GET', url: startPath })
+  it('Should include base-uri self', async () => {
+    const resp = await server.inject({
+      method: 'GET',
+      url: '/manage/start-page'
+    })
     expect(resp.headers['content-security-policy']).toContain("base-uri 'self'")
   })
 })

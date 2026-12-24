@@ -1,6 +1,4 @@
 import { getByRole, queryByRole, within } from '@testing-library/dom'
-import { routePath } from './routes.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { config } from '../../../config/config.js'
 
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
@@ -9,7 +7,6 @@ import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-sess
 import { loadPage } from '../../../test-utils/load-page.js'
 import { mockCheckBoundary } from '../../../test-utils/mock-check-boundary.js'
 import { getBoundaryErrorMessage } from '../../common/constants/boundary-error-messages.js'
-import { checkBoundaryPath } from '../checking-file/routes.js'
 import {
   boundaryGeojson,
   boundaryGeojsonWithEdp,
@@ -20,7 +17,7 @@ import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-coo
 
 vi.mock('../../common/services/boundary.js')
 
-const boundaryCheckPath = checkBoundaryPath.replace('{id}', 'test-upload-id')
+const boundaryCheckPath = '/quote/check-boundary/test-upload-id'
 const retryLinkText = 'Upload a new file or draw on a map'
 
 describe('Boundary map page', () => {
@@ -35,24 +32,24 @@ describe('Boundary map page', () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const response = await getServer().inject({
         method: 'GET',
-        url: routePath,
+        url: '/quote/file-preview',
         headers: { cookie }
       })
 
-      expect(response.statusCode).toBe(statusCodes.found)
+      expect(response.statusCode).toBe(302)
       expect(response.headers.location).toBe('/quote/not-in-edp')
     })
 
     it('redirects the form post to the no-edp page', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         formData: {},
         cookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe('/quote/not-in-edp')
     })
   })
@@ -61,10 +58,10 @@ describe('Boundary map page', () => {
     const sessionCookie = await withValidQuoteSession(getServer())
     const response = await getServer().inject({
       method: 'GET',
-      url: routePath,
+      url: '/quote/file-preview',
       headers: { cookie: sessionCookie }
     })
-    expect(response.statusCode).toBe(statusCodes.found)
+    expect(response.statusCode).toBe(302)
     expect(response.headers.location).toBe('/quote/upload-boundary')
   })
 
@@ -76,7 +73,7 @@ describe('Boundary map page', () => {
     it('populates map element dataset attributes from cached boundaryGeojson session data', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -99,7 +96,7 @@ describe('Boundary map page', () => {
     it('should display EDP information', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -111,7 +108,7 @@ describe('Boundary map page', () => {
     it('should display the EDP overlap area and percentage', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -123,7 +120,7 @@ describe('Boundary map page', () => {
     it('includes the map key plugin stylesheet', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -137,7 +134,7 @@ describe('Boundary map page', () => {
     it('should show save and continue button', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -150,7 +147,7 @@ describe('Boundary map page', () => {
     it('should link back to the boundary type page to retry', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -162,19 +159,19 @@ describe('Boundary map page', () => {
     it('should redirect to email on save and continue', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         formData: {},
         cookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe('/quote/email')
     })
 
     it('should link back to the upload page carrying change=true when loaded with change=true', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: `${routePath}?change=true`,
+        requestUrl: '/quote/file-preview?change=true',
         server: getServer(),
         cookie
       })
@@ -188,7 +185,7 @@ describe('Boundary map page', () => {
     it('should carry change=true in the retry link when loaded with change=true', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: `${routePath}?change=true`,
+        requestUrl: '/quote/file-preview?change=true',
         server: getServer(),
         cookie
       })
@@ -209,7 +206,7 @@ describe('Boundary map page', () => {
     it('should display the error message', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -222,7 +219,7 @@ describe('Boundary map page', () => {
     it('should not show validated successfully message', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -233,7 +230,7 @@ describe('Boundary map page', () => {
     it('should link back to the boundary type page to retry', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -245,7 +242,7 @@ describe('Boundary map page', () => {
     it('does not show a save and continue button on error', async () => {
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -262,7 +259,7 @@ describe('Boundary map page', () => {
       })
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -274,7 +271,7 @@ describe('Boundary map page', () => {
       mockCheckBoundary({ failureReason: 'unsupported_crs' })
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -305,7 +302,7 @@ describe('Boundary map page', () => {
         cookie: sessionCookie
       })
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -332,7 +329,7 @@ describe('Boundary map page', () => {
         cookie: sessionCookie
       })
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -357,7 +354,7 @@ describe('Boundary map page', () => {
         cookie: sessionCookie
       })
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })
@@ -374,7 +371,7 @@ describe('Boundary map page', () => {
       mockCheckBoundary({ geojson: boundaryGeojsonWithEdp })
       const cookie = await withValidQuoteSession(getServer(), boundaryCheckPath)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/file-preview',
         server: getServer(),
         cookie
       })

@@ -1,4 +1,4 @@
-@use "../../../../node_modules/govuk-frontend/dist/govuk/index" as *;
+@use '../../../../node_modules/govuk-frontend/dist/govuk/index' as *;
 
 // Full-bleed layout for the draw-boundary page: rather than guessing the
 // viewport height left over for the map with a magic-number calc(), each

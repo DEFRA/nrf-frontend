@@ -9,7 +9,6 @@ import { assertInlineScriptsAllowed } from '../../test-utils/assert-inline-scrip
 import { getResponse } from '../../test-utils/get-response.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { ANALYTICS_INTERNAL_ROUTE } from '../cookies/helpers/constants.js'
-import { routePath as confirmationRoutePath } from '../quote/confirmation/routes.js'
 
 const mswServer = setupMswServer()
 
@@ -55,7 +54,7 @@ describe('Error pages', () => {
       payload: 'analyticsEnabled=banana'
     })
 
-    expect(statusCode).toBe(statusCodes.badRequest)
+    expect(statusCode).toBe(400)
 
     const { window } = new JSDOM(result)
     expect(window.document.title).toBe(
@@ -95,7 +94,7 @@ describe('Error pages', () => {
 
       const response = await getServer().inject({
         method: 'GET',
-        url: `${confirmationRoutePath}?reference=${reference}`
+        url: `/quote/confirmation?reference=${reference}`
       })
 
       expect(response.statusCode).toBe(backendStatus)

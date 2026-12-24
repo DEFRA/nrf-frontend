@@ -1,6 +1,3 @@
-import { routePath } from './routes.js'
-import { routePath as filePreviewPath } from '../file-preview/routes.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { primeUploadSession } from '../../../test-utils/prime-upload-session.js'
@@ -19,12 +16,12 @@ describe('Upload checked successfully', () => {
 
     const response = await getServer().inject({
       method: 'GET',
-      url: routePath,
+      url: '/quote/checking-file',
       headers: { cookie }
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(filePreviewPath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/file-preview')
   })
 
   it('carries change=true on the redirect in change mode', async () => {
@@ -33,11 +30,11 @@ describe('Upload checked successfully', () => {
 
     const response = await getServer().inject({
       method: 'GET',
-      url: `${routePath}?change=true`,
+      url: '/quote/checking-file?change=true',
       headers: { cookie }
     })
 
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(`${filePreviewPath}?change=true`)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/quote/file-preview?change=true')
   })
 })

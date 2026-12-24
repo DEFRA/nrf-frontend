@@ -13,10 +13,17 @@ export const osBaseMap = {
       const osApiKey = config.get('map.osApiKey')
       if (osApiKey) {
         logger.info(
+          { event: { action: 'map-proxy-register' } },
           `Map proxy registered at ${routePath} → api.os.uk (API key: ${osApiKey.slice(0, 4)}...)`
         )
       } else {
         logger.warn(
+          {
+            event: {
+              action: 'map-proxy-register',
+              reason: 'missing-os-api-key'
+            }
+          },
           'OS API key (OS_API_KEY) is not set — map proxy requests will fail'
         )
       }

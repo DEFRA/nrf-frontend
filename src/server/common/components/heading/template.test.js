@@ -11,17 +11,17 @@ describe('Heading Component', () => {
       })
     })
 
-    test('Should render app heading component', () => {
+    it('Should render app heading component', () => {
       expect($heading('[data-testid="app-heading"]')).toHaveLength(1)
     })
 
-    test('Should contain expected heading', () => {
+    it('Should contain expected heading', () => {
       expect($heading('[data-testid="app-heading-title"]').text().trim()).toBe(
         'Services'
       )
     })
 
-    test('Should have expected heading caption', () => {
+    it('Should have expected heading caption', () => {
       expect(
         $heading('[data-testid="app-heading-caption"]').text().trim()
       ).toBe('A page showing available services')

@@ -1,10 +1,6 @@
 import { getByRole, getByLabelText } from '@testing-library/dom'
 import { JSDOM } from 'jsdom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as enterNrlReferencePath } from '../enter-nrl-reference/route-path.js'
-import { routePath as emailConfirmationPath } from '../email-confirmation/route-path.js'
-import { routePath as quoteNotMatchedPath } from '../quote-not-matched/route-path.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
@@ -18,7 +14,6 @@ import {
 } from '../../../test-utils/fixtures/quote.js'
 import { followBackLink } from '../../../test-utils/follow-back-link.js'
 import { getResponse } from '../../../test-utils/get-response.js'
-import { routePath as startPath } from '../../manage/start-page/route-path.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import {
   mockEmailQuoteLink,
@@ -45,7 +40,7 @@ describe('Enter your email address page', () => {
 
   const loadForm = () =>
     loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -71,7 +66,7 @@ describe('Enter your email address page', () => {
     const document = await loadForm()
     expect(getByRole(document, 'link', { name: 'Back' })).toHaveAttribute(
       'href',
-      enterNrlReferencePath
+      '/request-to-use/enter-nrl-reference'
     )
   })
 
@@ -88,13 +83,15 @@ describe('Enter your email address page', () => {
     'should redirect to the email confirmation page when a quote matches $scenario',
     async ({ value }) => {
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-email',
         server: getServer(),
         formData: { email: value },
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(emailConfirmationPath)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/request-to-use/email-confirmation'
+      )
     }
   )
 
@@ -118,16 +115,18 @@ describe('Enter your email address page', () => {
     async ({ arrange, email }) => {
       arrange()
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-email',
         server: getServer(),
         formData: { email },
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(quoteNotMatchedPath)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe(
+        '/request-to-use/quote-not-matched'
+      )
 
       const enterNrlReferenceDocument = await loadPage({
-        requestUrl: enterNrlReferencePath,
+        requestUrl: '/request-to-use/enter-nrl-reference',
         server: getServer(),
         cookie
       })
@@ -140,12 +139,12 @@ describe('Enter your email address page', () => {
   it('should go to the already committed page when the quote is committed, then back to the entered NRL reference', async () => {
     mockEmailQuoteLink(mswServer, committedQuote)
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       formData: { email: validEmail },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+    expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(alreadyCommittedPath)
 
     const alreadyCommittedDocument = await loadPage({
@@ -176,13 +175,13 @@ describe('Enter your email address page', () => {
 
   it('should show the submitted email when returning from the quote not matched page', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       formData: { email: otherEmail },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       cookie
     })
@@ -192,24 +191,24 @@ describe('Enter your email address page', () => {
   it('should redirect to the start page when there is no saved NRL reference', async () => {
     const cookie = await withValidRetrieveQuoteSession(getServer())
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       formData: { email: validEmail },
       cookie
     })
-    expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 
   it('should show the error page when the backend fails, not the quote not matched page', async () => {
     mockEmailQuoteLinkError(mswServer, statusCodes.internalServerError)
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       formData: { email: validEmail },
       cookie: sessionCookie
     })
-    expect(response.statusCode).toBe(statusCodes.internalServerError)
+    expect(response.statusCode).toBe(500)
     expect(response.headers.location).toBeUndefined()
     const { window } = new JSDOM(response.result)
     expect(
@@ -243,15 +242,15 @@ describe('Enter your email address page', () => {
     'should redirect back with a validation error when the email address $scenario',
     async ({ formData, errorMessage }) => {
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-email',
         server: getServer(),
         formData,
         cookie: sessionCookie
       })
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
-      expect(response.headers.location).toBe(`${routePath}#`)
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe('/request-to-use/enter-email#')
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/enter-email',
         server: getServer(),
         cookie
       })
@@ -262,13 +261,13 @@ describe('Enter your email address page', () => {
 
   it('should show the invalid value as typed after a format error', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       formData: { email: 'testemail.com' },
       cookie: sessionCookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/enter-email',
       server: getServer(),
       cookie
     })
@@ -278,9 +277,9 @@ describe('Enter your email address page', () => {
   it('should redirect to the start page when there is no session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath
+      requestUrl: '/request-to-use/enter-email'
     })
-    expect(response.statusCode).toBe(statusCodes.found)
-    expect(response.headers.location).toBe(startPath)
+    expect(response.statusCode).toBe(302)
+    expect(response.headers.location).toBe('/manage/start-page')
   })
 })

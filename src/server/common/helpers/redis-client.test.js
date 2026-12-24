@@ -27,7 +27,7 @@ describe('#buildRedisClient', () => {
       buildRedisClient(config.get('redis'))
     })
 
-    test('Should instantiate a single Redis client', () => {
+    it('Should instantiate a single Redis client', () => {
       expect(Redis).toHaveBeenCalledWith({
         db: 0,
         host: '127.0.0.1',
@@ -48,7 +48,7 @@ describe('#buildRedisClient', () => {
       })
     })
 
-    test('Should instantiate a Redis Cluster client', () => {
+    it('Should instantiate a Redis Cluster client', () => {
       expect(Cluster).toHaveBeenCalledWith(
         [{ host: '127.0.0.1', port: config.get('redis.port') }],
         {
@@ -65,20 +65,20 @@ describe('#buildRedisClient', () => {
 describe('#waitForRedisClientReady', () => {
   const createClient = (status) => Object.assign(new EventEmitter(), { status })
 
-  test('resolves immediately when the client is already ready', async () => {
+  it('resolves immediately when the client is already ready', async () => {
     await expect(
       waitForRedisClientReady(createClient('ready'))
     ).resolves.toBeUndefined()
   })
 
-  test('resolves once the client emits ready', async () => {
+  it('resolves once the client emits ready', async () => {
     const client = createClient('connecting')
     const promise = waitForRedisClientReady(client)
     client.emit('ready')
     await expect(promise).resolves.toBeUndefined()
   })
 
-  test('rejects when the client is not ready within the timeout', async () => {
+  it('rejects when the client is not ready within the timeout', async () => {
     vi.useFakeTimers()
     try {
       const client = createClient('connecting')

@@ -1,10 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
 import { handler, postHandler } from './controller.js'
-import { routePath as uploadBoundaryPath } from '../upload-boundary/routes.js'
-import { routePath as excludedAreaPath } from '../excluded-area/route-path.js'
-import { routePath as notInEdpPath } from '../not-in-edp/route-path.js'
-import { routePath as emailPath } from '../email/routes.js'
-import { routePath as checkYourAnswersPath } from '../check-your-answers/route-path.js'
 
 vi.mock('../helpers/quote-session-cache/index.js', () => ({
   saveQuoteDataToCache: vi.fn(),
@@ -78,7 +73,7 @@ describe('map controller', () => {
 
       handler(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith(uploadBoundaryPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/upload-boundary')
     })
 
     it('should carry change=true on the upload-boundary redirect in change mode', () => {
@@ -92,7 +87,7 @@ describe('map controller', () => {
       handler(request, h)
 
       expect(h.redirect).toHaveBeenCalledWith(
-        `${uploadBoundaryPath}?change=true`
+        '/quote/upload-boundary?change=true'
       )
     })
 
@@ -113,7 +108,7 @@ describe('map controller', () => {
       })
       expect(request.yar.clear).toHaveBeenCalledWith('boundaryGeojson')
       expect(request.yar.clear).toHaveBeenCalledWith('boundaryFailureReason')
-      expect(h.redirect).toHaveBeenCalledWith(excludedAreaPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/excluded-area')
     })
 
     it('should save the boundary and its filename to the quote cache and redirect to not-in-edp when no EDP intersects', () => {
@@ -230,7 +225,7 @@ describe('map controller', () => {
 
       postHandler(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith(uploadBoundaryPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/upload-boundary')
     })
 
     it('should save the boundary and redirect to email', () => {
@@ -246,7 +241,7 @@ describe('map controller', () => {
       })
       expect(request.yar.clear).toHaveBeenCalledWith('boundaryGeojson')
       expect(request.yar.clear).toHaveBeenCalledWith('boundaryFailureReason')
-      expect(h.redirect).toHaveBeenCalledWith(emailPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/email')
     })
 
     it('should save the boundary and redirect to excluded-area when it intersects an excluded area', () => {
@@ -262,7 +257,7 @@ describe('map controller', () => {
       })
       expect(request.yar.clear).toHaveBeenCalledWith('boundaryGeojson')
       expect(request.yar.clear).toHaveBeenCalledWith('boundaryFailureReason')
-      expect(h.redirect).toHaveBeenCalledWith(excludedAreaPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/excluded-area')
     })
 
     it('should redirect to excluded-area with the param in change mode', () => {
@@ -273,7 +268,9 @@ describe('map controller', () => {
 
       postHandler(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith(`${excludedAreaPath}?change=true`)
+      expect(h.redirect).toHaveBeenCalledWith(
+        '/quote/excluded-area?change=true'
+      )
     })
 
     it('should redirect to not-in-edp with the param in change mode when there is no EDP intersection', () => {
@@ -286,7 +283,7 @@ describe('map controller', () => {
 
       postHandler(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith(`${notInEdpPath}?change=true`)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/not-in-edp?change=true')
     })
 
     it('should lift boundaryFilename from boundaryGeojson when saving to cache', () => {
@@ -311,7 +308,7 @@ describe('map controller', () => {
 
       expect(saveQuoteDataToCache).not.toHaveBeenCalled()
       expect(request.yar.clear).not.toHaveBeenCalled()
-      expect(h.redirect).toHaveBeenCalledWith(emailPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/email')
     })
 
     it('should redirect to check-your-answers when change=true and not re-save a cache-only boundary', () => {
@@ -323,7 +320,7 @@ describe('map controller', () => {
       postHandler(request, h)
 
       expect(saveQuoteDataToCache).not.toHaveBeenCalled()
-      expect(h.redirect).toHaveBeenCalledWith(checkYourAnswersPath)
+      expect(h.redirect).toHaveBeenCalledWith('/quote/check-your-answers')
     })
   })
 })

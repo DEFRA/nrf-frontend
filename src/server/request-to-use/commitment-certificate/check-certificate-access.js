@@ -40,6 +40,12 @@ export async function checkCertificateAccess({ request, quote }) {
     })
   ) {
     request.logger.warn(
+      {
+        event: {
+          action: 'commitment-certificate-access',
+          reason: 'email-mismatch'
+        }
+      },
       `Commitment certificate owner's Defra ID email does not match the email saved on quote ${reference}`
     )
   }
@@ -78,6 +84,12 @@ async function checkNonOwnerAccess({ request, quote }) {
   }
 
   request.logger.info(
+    {
+      event: {
+        action: 'commitment-certificate-access',
+        reason: 'not-quote-owner'
+      }
+    },
     `Commitment certificate access denied for ${reference}: signed-in user is not the quote owner`
   )
   if (quote.user?.defraId) {

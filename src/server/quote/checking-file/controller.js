@@ -83,8 +83,16 @@ async function processBoundaryCheck({
   const result = await checkBoundary(uploadId)
 
   if (result.failureReason) {
-    logger.error(
-      `check-boundary failed - uploadId: ${uploadId}, failureReason: ${result.failureReason}`
+    const message = `check-boundary failed - uploadId: ${uploadId}, failureReason: ${result.failureReason}`
+    logger.warn(
+      {
+        event: {
+          action: 'check-boundary',
+          outcome: 'failure',
+          reason: result.failureReason
+        }
+      },
+      message
     )
 
     if (UPLOAD_REJECTION_CODES.has(result.failureReason)) {

@@ -1,5 +1,4 @@
 import { withValidQuoteSession } from './with-valid-quote-session.js'
-import { routePath as uploadBoundaryPath } from '../server/quote/upload-boundary/route-path.js'
 
 /**
  * Prime a session and visit an upload page so a CDP Uploader session is
@@ -14,7 +13,7 @@ import { routePath as uploadBoundaryPath } from '../server/quote/upload-boundary
  */
 export async function primeUploadSession({
   server,
-  uploadPagePath = uploadBoundaryPath,
+  uploadPagePath = '/quote/upload-boundary',
   primeSession = withValidQuoteSession
 }) {
   const cookie = await primeSession(server)

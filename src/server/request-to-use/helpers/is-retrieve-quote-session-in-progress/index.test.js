@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { checkForValidRetrieveQuoteSession } from './index.js'
-import { routePath as startPath } from '../../../manage/start-page/route-path.js'
-import { routePath as whatWouldYouLikeToDoPath } from '../../../manage/what-would-you-like-to-do/route-path.js'
-import { routePath as haveNrlReferencePath } from '../../have-nrl-reference/route-path.js'
-import { routePath as enterNrlReferencePath } from '../../enter-nrl-reference/route-path.js'
-import { routePath as enterEmailPath } from '../../enter-email/route-path.js'
-import { routePath as noNrlReferencePath } from '../../no-nrl-reference/route-path.js'
-import { routePath as emailConfirmationPath } from '../../email-confirmation/route-path.js'
-import { routePath as quoteNotMatchedPath } from '../../quote-not-matched/route-path.js'
-import { routePath as planningTypePath } from '../../../quote/planning-type/route-path.js'
 import { createRetrieveQuoteRequest } from '../../../../test-utils/create-retrieve-quote-request.js'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
 import { fullQuote } from '../../../../test-utils/fixtures/quote.js'
@@ -21,10 +12,10 @@ const validReference = fullQuote.reference
 const validEmail = fullQuote.email.address
 const alreadyCommittedPath = '/request-to-use/already-committed'
 const guardedPaths = [
-  haveNrlReferencePath,
-  enterNrlReferencePath,
-  enterEmailPath,
-  noNrlReferencePath,
+  '/request-to-use/have-nrl-reference',
+  '/request-to-use/enter-nrl-reference',
+  '/request-to-use/enter-email',
+  '/request-to-use/no-nrl-reference',
   alreadyCommittedPath
 ]
 
@@ -57,7 +48,7 @@ describe('checkForValidRetrieveQuoteSession', () => {
         h
       )
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     }
   )
 
@@ -81,17 +72,20 @@ describe('checkForValidRetrieveQuoteSession', () => {
     const h = createMockRedirectToolkit()
 
     checkForValidRetrieveQuoteSession(
-      createRetrieveQuoteRequest({ path: enterEmailPath, session }),
+      createRetrieveQuoteRequest({
+        path: '/request-to-use/enter-email',
+        session
+      }),
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   it.each([
-    haveNrlReferencePath,
-    enterNrlReferencePath,
-    noNrlReferencePath,
+    '/request-to-use/have-nrl-reference',
+    '/request-to-use/enter-nrl-reference',
+    '/request-to-use/no-nrl-reference',
     alreadyCommittedPath
   ])(
     'redirects %s to the start page when only an email remains after it was accepted',
@@ -109,11 +103,15 @@ describe('checkForValidRetrieveQuoteSession', () => {
         h
       )
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     }
   )
 
-  it.each([haveNrlReferencePath, enterNrlReferencePath, alreadyCommittedPath])(
+  it.each([
+    '/request-to-use/have-nrl-reference',
+    '/request-to-use/enter-nrl-reference',
+    alreadyCommittedPath
+  ])(
     'continues on %s after a dropout, when the email sits alongside other answers',
     (path) => {
       const h = createMockRedirectToolkit()
@@ -142,7 +140,7 @@ describe('checkForValidRetrieveQuoteSession', () => {
 
     const result = checkForValidRetrieveQuoteSession(
       createRetrieveQuoteRequest({
-        path: quoteNotMatchedPath,
+        path: '/request-to-use/quote-not-matched',
         session: {
           manage: requestToUseJourneySession.manage,
           retrieveQuote: {
@@ -180,11 +178,14 @@ describe('checkForValidRetrieveQuoteSession', () => {
       const h = createMockRedirectToolkit()
 
       checkForValidRetrieveQuoteSession(
-        createRetrieveQuoteRequest({ path: quoteNotMatchedPath, session }),
+        createRetrieveQuoteRequest({
+          path: '/request-to-use/quote-not-matched',
+          session
+        }),
         h
       )
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     }
   )
 
@@ -213,11 +214,11 @@ describe('checkForValidRetrieveQuoteSession', () => {
         h
       )
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     }
   )
 
-  it.each([whatWouldYouLikeToDoPath, planningTypePath])(
+  it.each(['/manage/what-would-you-like-to-do', '/quote/planning-type'])(
     'does not guard %s',
     (path) => {
       const h = createMockRedirectToolkit()
@@ -236,7 +237,7 @@ describe('checkForValidRetrieveQuoteSession', () => {
 
     const result = checkForValidRetrieveQuoteSession(
       createRetrieveQuoteRequest({
-        path: enterEmailPath,
+        path: '/request-to-use/enter-email',
         method: 'post',
         session: {}
       }),
@@ -250,7 +251,7 @@ describe('checkForValidRetrieveQuoteSession', () => {
     it('starts the request to use journey and continues for a valid reference', () => {
       const h = createMockRedirectToolkit()
       const request = createRetrieveQuoteRequest({
-        path: enterNrlReferencePath,
+        path: '/request-to-use/enter-nrl-reference',
         query: { nrlReference: validReference },
         session: {}
       })
@@ -267,7 +268,7 @@ describe('checkForValidRetrieveQuoteSession', () => {
     it('clears the quote and keeps saved retrieve quote answers', () => {
       const saved = { hasNrlReference: 'yes' }
       const request = createRetrieveQuoteRequest({
-        path: enterNrlReferencePath,
+        path: '/request-to-use/enter-nrl-reference',
         query: { nrlReference: validReference },
         session: { quote: { planningType: 'other' }, retrieveQuote: saved }
       })
@@ -287,14 +288,14 @@ describe('checkForValidRetrieveQuoteSession', () => {
       ({ query }) => {
         const h = createMockRedirectToolkit()
         const request = createRetrieveQuoteRequest({
-          path: enterNrlReferencePath,
+          path: '/request-to-use/enter-nrl-reference',
           query,
           session: {}
         })
 
         checkForValidRetrieveQuoteSession(request, h)
 
-        expect(h.redirect).toHaveBeenCalledWith(startPath)
+        expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
         expect(request.yar.get('manage')).toBeNull()
       }
     )
@@ -302,14 +303,14 @@ describe('checkForValidRetrieveQuoteSession', () => {
     it('ignores the reference on other guarded pages', () => {
       const h = createMockRedirectToolkit()
       const request = createRetrieveQuoteRequest({
-        path: enterEmailPath,
+        path: '/request-to-use/enter-email',
         query: { nrlReference: validReference },
         session: {}
       })
 
       checkForValidRetrieveQuoteSession(request, h)
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     })
   })
 })
@@ -320,7 +321,7 @@ describe('checkForValidRetrieveQuoteSession on the confirmation page', () => {
 
     const result = checkForValidRetrieveQuoteSession(
       createRetrieveQuoteRequest({
-        path: emailConfirmationPath,
+        path: '/request-to-use/email-confirmation',
         session: {
           manage: requestToUseJourneySession.manage,
           retrieveQuote: { email: validEmail }
@@ -345,10 +346,13 @@ describe('checkForValidRetrieveQuoteSession on the confirmation page', () => {
     const h = createMockRedirectToolkit()
 
     checkForValidRetrieveQuoteSession(
-      createRetrieveQuoteRequest({ path: emailConfirmationPath, session }),
+      createRetrieveQuoteRequest({
+        path: '/request-to-use/email-confirmation',
+        session
+      }),
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 })

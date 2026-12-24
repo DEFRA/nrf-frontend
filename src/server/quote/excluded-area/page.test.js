@@ -1,13 +1,10 @@
 import { getByRole, within } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { config } from '../../../config/config.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { followGetRedirect } from '../../../test-utils/follow-get-redirect.js'
 import { mockCheckBoundary } from '../../../test-utils/mock-check-boundary.js'
-import { checkBoundaryPath } from '../checking-file/routes.js'
-import { routePath as filePreviewPath } from '../file-preview/routes.js'
 import {
   boundaryGeojsonWithExcludedArea,
   boundaryGeojsonWithExcludedAreaAndCatchments
@@ -17,7 +14,7 @@ import { acceptAnalyticsCookies } from '../../../test-utils/accept-analytics-coo
 
 vi.mock('../../common/services/boundary.js')
 
-const boundaryCheckUrl = checkBoundaryPath.replace('{id}', 'test-upload-id')
+const boundaryCheckUrl = '/quote/check-boundary/test-upload-id'
 
 describe('Excluded area page', () => {
   const getServer = setupTestServer()
@@ -33,14 +30,14 @@ describe('Excluded area page', () => {
     // session cache (the handler redirects away before it would render).
     sessionCookie = await followGetRedirect({
       server: getServer(),
-      url: filePreviewPath,
+      url: '/quote/file-preview',
       cookie: checkCookie
     })
   })
 
   it('should render a page heading and a title', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/excluded-area',
       server: getServer(),
       cookie: sessionCookie
     })
@@ -70,7 +67,7 @@ describe('Excluded area page', () => {
 
     it('pushes rlb_intersection_areas event with the excluded area names', async () => {
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/excluded-area',
         server: getServer(),
         cookie: cookiePreferences
       })
@@ -83,7 +80,7 @@ describe('Excluded area page', () => {
 
     it('pushes the event after the GTM init snippet', async () => {
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/excluded-area',
         server: getServer(),
         cookie: cookiePreferences
       })
@@ -110,7 +107,7 @@ describe('Excluded area page', () => {
         )
         const catchmentsSessionCookie = await followGetRedirect({
           server: getServer(),
-          url: filePreviewPath,
+          url: '/quote/file-preview',
           cookie: checkCookie
         })
         const { cookie } = await acceptAnalyticsCookies({
@@ -122,7 +119,7 @@ describe('Excluded area page', () => {
 
       it('pushes rlb_catchment2 and rlb_catchment3 to the dataLayer', async () => {
         const document = await loadPage({
-          requestUrl: routePath,
+          requestUrl: '/quote/excluded-area',
           server: getServer(),
           cookie: catchmentsCookiePreferences
         })
@@ -137,7 +134,7 @@ describe('Excluded area page', () => {
     it('does not push when GTM is disabled', async () => {
       config.set('gtmId', null)
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/excluded-area',
         server: getServer(),
         cookie: cookiePreferences
       })

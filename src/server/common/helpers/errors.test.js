@@ -31,7 +31,7 @@ describe('#errors', () => {
         'Page not found - Nature restoration levy - GOV.UK'
       )
     )
-    expect(statusCode).toBe(statusCodes.notFound)
+    expect(statusCode).toBe(404)
   })
 })
 

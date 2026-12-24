@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
 import { redirectToSignIn } from './redirect-to-sign-in.js'
-import { routePath as startPath } from '../manage/start-page/routes.js'
 
 const DEFRA_SESSION = 'defra-session'
 const PROFILE_PATH = '/profile'
@@ -132,6 +131,6 @@ describe('redirectToSignIn', () => {
       })
     })
 
-    expect(yar.set).toHaveBeenCalledWith('redirectTo', startPath)
+    expect(yar.set).toHaveBeenCalledWith('redirectTo', '/manage/start-page')
   })
 })

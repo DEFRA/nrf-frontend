@@ -1,21 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { checkForValidReviewQuoteSession } from './index.js'
-import { routePath as startPath } from '../../../manage/start-page/route-path.js'
-import { routePath as reviewQuoteDetailsPath } from '../../review-quote-details/route-path.js'
-import { routePath as acceptLevyPath } from '../../accept-levy/route-path.js'
-import { routePath as deleteQuotePath } from '../../delete-quote/route-path.js'
-import { routePath as defraAccountUserTypePath } from '../../defra-account-user-type/route-path.js'
-import { routePath as changePlanningTypePath } from '../../change/planning-type/route-path.js'
-import { routePath as changeConfirmHousingPath } from '../../change/confirm-housing/route-path.js'
-import { routePath as changeUnitNumberPath } from '../../change/unit-number/route-path.js'
-import { routePath as changeApplicationTypeNotAvailablePath } from '../../change/application-type-not-available/route-path.js'
-import { routePath as changeNotHousingPath } from '../../change/not-housing/route-path.js'
-import { routePath as changeBoundaryTypeAliasPath } from '../../change/boundary-type/route-path.js'
-import { routePath as changeUploadBoundaryPath } from '../../change/upload-boundary/route-path.js'
-import { routePath as changeNotInEdpPath } from '../../change/not-in-edp/route-path.js'
-import { routePath as changeExcludedAreaPath } from '../../change/excluded-area/route-path.js'
-import { routePath as enterEmailPath } from '../../enter-email/route-path.js'
-import { routePath as planningTypePath } from '../../../quote/planning-type/route-path.js'
 import { createReviewQuoteRequest } from '../../../../test-utils/create-review-quote-request.js'
 import { createMockRedirectToolkit } from '../../../../test-utils/create-mock-redirect-toolkit.js'
 import {
@@ -51,7 +35,9 @@ describe('checkForValidReviewQuoteSession', () => {
     const h = createMockRedirectToolkit()
 
     const result = checkForValidReviewQuoteSession(
-      createReviewQuoteRequest({ path: reviewQuoteDetailsPath }),
+      createReviewQuoteRequest({
+        path: '/request-to-use/review-quote-details'
+      }),
       h
     )
 
@@ -77,35 +63,39 @@ describe('checkForValidReviewQuoteSession', () => {
     const h = createMockRedirectToolkit()
 
     checkForValidReviewQuoteSession(
-      createReviewQuoteRequest({ path: reviewQuoteDetailsPath, session }),
+      createReviewQuoteRequest({
+        path: '/request-to-use/review-quote-details',
+        session
+      }),
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
-  it.each([enterEmailPath, planningTypePath, startPath])(
-    'does not guard %s',
-    (path) => {
-      const h = createMockRedirectToolkit()
+  it.each([
+    '/request-to-use/enter-email',
+    '/quote/planning-type',
+    '/manage/start-page'
+  ])('does not guard %s', (path) => {
+    const h = createMockRedirectToolkit()
 
-      const result = checkForValidReviewQuoteSession(
-        createReviewQuoteRequest({ path, session: {} }),
-        h
-      )
+    const result = checkForValidReviewQuoteSession(
+      createReviewQuoteRequest({ path, session: {} }),
+      h
+    )
 
-      expect(result).toBe(h.continue)
-    }
-  )
+    expect(result).toBe(h.continue)
+  })
 
   it.each([
-    changePlanningTypePath,
-    changeConfirmHousingPath,
-    changeUnitNumberPath,
-    changeApplicationTypeNotAvailablePath,
-    changeNotHousingPath,
-    changeNotInEdpPath,
-    changeExcludedAreaPath
+    '/request-to-use/change/planning-type',
+    '/request-to-use/change/confirm-housing',
+    '/request-to-use/change/unit-number',
+    '/request-to-use/change/application-type-not-available',
+    '/request-to-use/change/not-housing',
+    '/request-to-use/change/not-in-edp',
+    '/request-to-use/change/excluded-area'
   ])('continues on %s when the session is valid', (path) => {
     const h = createMockRedirectToolkit()
 
@@ -119,13 +109,13 @@ describe('checkForValidReviewQuoteSession', () => {
   })
 
   it.each([
-    changePlanningTypePath,
-    changeConfirmHousingPath,
-    changeUnitNumberPath,
-    changeApplicationTypeNotAvailablePath,
-    changeNotHousingPath,
-    changeNotInEdpPath,
-    changeExcludedAreaPath
+    '/request-to-use/change/planning-type',
+    '/request-to-use/change/confirm-housing',
+    '/request-to-use/change/unit-number',
+    '/request-to-use/change/application-type-not-available',
+    '/request-to-use/change/not-housing',
+    '/request-to-use/change/not-in-edp',
+    '/request-to-use/change/excluded-area'
   ])('redirects %s to the start page when the session is missing', (path) => {
     const h = createMockRedirectToolkit()
 
@@ -134,7 +124,7 @@ describe('checkForValidReviewQuoteSession', () => {
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   // Mid-edit state: choosing a different boundary entry type clears the saved
@@ -144,21 +134,21 @@ describe('checkForValidReviewQuoteSession', () => {
   it.each([
     {
       scenario: 'the upload page, reached by switching from a drawn boundary',
-      path: changeUploadBoundaryPath
+      path: '/request-to-use/change/upload-boundary'
     },
     {
       scenario: 'the boundary type page, reached with the browser back button',
-      path: changeBoundaryTypeAliasPath
+      path: '/request-to-use/change/boundary-type'
     },
     {
       scenario:
         'the not housing dropout page, reached by an ineligible housing change',
-      path: changeNotHousingPath
+      path: '/request-to-use/change/not-housing'
     },
     {
       scenario:
         'the application type not available dropout page, reached by an ineligible planning type change',
-      path: changeApplicationTypeNotAvailablePath
+      path: '/request-to-use/change/application-type-not-available'
     }
   ])('continues on $scenario while the boundary is cleared', ({ path }) => {
     const h = createMockRedirectToolkit()
@@ -183,7 +173,7 @@ describe('checkForValidReviewQuoteSession', () => {
 
     const result = checkForValidReviewQuoteSession(
       createReviewQuoteRequest({
-        path: acceptLevyPath,
+        path: '/request-to-use/accept-levy',
         session: acceptLevySession
       }),
       h
@@ -196,8 +186,8 @@ describe('checkForValidReviewQuoteSession', () => {
   it.each([
     variationPath,
     originalCommittedPath,
-    deleteQuotePath,
-    defraAccountUserTypePath,
+    '/request-to-use/delete-quote',
+    '/request-to-use/defra-account-user-type',
     defraAccountIndividualPath,
     defraAccountOrganisationPath,
     defraAccountAgentPath,
@@ -232,8 +222,8 @@ describe('checkForValidReviewQuoteSession', () => {
   it.each([
     variationPath,
     originalCommittedPath,
-    deleteQuotePath,
-    defraAccountUserTypePath,
+    '/request-to-use/delete-quote',
+    '/request-to-use/defra-account-user-type',
     defraAccountIndividualPath,
     defraAccountOrganisationPath,
     defraAccountAgentPath,
@@ -262,7 +252,7 @@ describe('checkForValidReviewQuoteSession', () => {
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   it('redirects the review page to the start page when the boundary is cleared mid-edit', () => {
@@ -270,7 +260,7 @@ describe('checkForValidReviewQuoteSession', () => {
 
     checkForValidReviewQuoteSession(
       createReviewQuoteRequest({
-        path: reviewQuoteDetailsPath,
+        path: '/request-to-use/review-quote-details',
         session: {
           quote: { ...reviewQuoteSession.quote, boundaryGeojson: null },
           requestToUse: reviewQuoteSession.requestToUse
@@ -279,7 +269,7 @@ describe('checkForValidReviewQuoteSession', () => {
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   it.each([
@@ -294,11 +284,14 @@ describe('checkForValidReviewQuoteSession', () => {
       const h = createMockRedirectToolkit()
 
       checkForValidReviewQuoteSession(
-        createReviewQuoteRequest({ path: acceptLevyPath, session }),
+        createReviewQuoteRequest({
+          path: '/request-to-use/accept-levy',
+          session
+        }),
         h
       )
 
-      expect(h.redirect).toHaveBeenCalledWith(startPath)
+      expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
     }
   )
 
@@ -307,14 +300,14 @@ describe('checkForValidReviewQuoteSession', () => {
 
     checkForValidReviewQuoteSession(
       createReviewQuoteRequest({
-        path: reviewQuoteDetailsPath,
+        path: '/request-to-use/review-quote-details',
         method: 'head',
         session: {}
       }),
       h
     )
 
-    expect(h.redirect).toHaveBeenCalledWith(startPath)
+    expect(h.redirect).toHaveBeenCalledWith('/manage/start-page')
   })
 
   it('does not guard non-GET requests', () => {
@@ -322,7 +315,7 @@ describe('checkForValidReviewQuoteSession', () => {
 
     const result = checkForValidReviewQuoteSession(
       createReviewQuoteRequest({
-        path: reviewQuoteDetailsPath,
+        path: '/request-to-use/review-quote-details',
         method: 'post',
         session: {}
       }),

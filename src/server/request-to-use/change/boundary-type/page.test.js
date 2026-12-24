@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { getByLabelText, getByRole } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import { config } from '../../../../config/config.js'
 import { setupTestServer } from '../../../../test-utils/setup-test-server.js'
 import { setupSeededRequestToUseServer } from '../../../../test-utils/setup-seeded-request-to-use-server.js'
@@ -29,7 +28,7 @@ describe('Change boundary type page', () => {
   it('should redirect to the start page when there is no request to use session', async () => {
     const response = await getResponse({
       server: getServer(),
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/boundary-type',
       cookie: await withCompleteQuoteSession(getServer())
     })
 
@@ -41,7 +40,7 @@ describe('Change boundary type page', () => {
     const cookie = await withCompleteQuoteSession(getSeededServer())
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/boundary-type',
       server: getSeededServer(),
       cookie
     })
@@ -66,7 +65,7 @@ describe('Change boundary type page', () => {
     'should continue to the change %s boundary page when %s is submitted',
     async (boundaryEntryType, expectedLocation) => {
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/change/boundary-type',
         server: getSeededServer(),
         formData: { boundaryEntryType },
         cookie: await withCompleteQuoteSession(getSeededServer())
@@ -101,7 +100,7 @@ describe('Change boundary type page', () => {
     const cookie = getYarCookie(redeem)
 
     const { response } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/boundary-type',
       server: getServer(),
       formData: { boundaryEntryType: 'upload' },
       cookie
@@ -132,7 +131,7 @@ describe('Change boundary type page', () => {
 
     for (const boundaryEntryType of ['upload', 'draw']) {
       await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/change/boundary-type',
         server: getSeededServer(),
         formData: { boundaryEntryType },
         cookie
@@ -154,17 +153,19 @@ describe('Change boundary type page', () => {
 
   it('should show a validation error and keep the review back link when a change is submitted with no answer', async () => {
     const { response, cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/boundary-type',
       server: getSeededServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getSeededServer())
     })
 
     expect(response.statusCode).toBe(303)
-    expect(response.headers.location).toBe(`${routePath}#`)
+    expect(response.headers.location).toBe(
+      '/request-to-use/change/boundary-type#'
+    )
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/change/boundary-type',
       server: getSeededServer(),
       cookie
     })

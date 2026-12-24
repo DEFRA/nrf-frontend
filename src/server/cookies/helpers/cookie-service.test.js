@@ -37,7 +37,7 @@ describe('cookie-service', () => {
   })
 
   describe('createCookiePolicy', () => {
-    test('returns a JSON string with analytics enabled', () => {
+    it('returns a JSON string with analytics enabled', () => {
       expect(JSON.parse(createCookiePolicy(true))).toEqual({
         essential: true,
         analytics: true,
@@ -46,7 +46,7 @@ describe('cookie-service', () => {
       })
     })
 
-    test('returns a JSON string with analytics disabled', () => {
+    it('returns a JSON string with analytics disabled', () => {
       expect(JSON.parse(createCookiePolicy(false))).toEqual({
         essential: true,
         analytics: false,
@@ -55,14 +55,14 @@ describe('cookie-service', () => {
       })
     })
 
-    test('uses an ISO UTC datetime for createdAt', () => {
+    it('uses an ISO UTC datetime for createdAt', () => {
       vi.setSystemTime(new Date('2021-10-18T14:58:10.123Z'))
       expect(JSON.parse(createCookiePolicy(true)).createdAt).toBe(
         '2021-10-18T14:58:10.123Z'
       )
     })
 
-    test('embeds the current cookie policy version', () => {
+    it('embeds the current cookie policy version', () => {
       expect(JSON.parse(createCookiePolicy(true)).version).toBe(
         COOKIE_POLICY_VERSION
       )
@@ -70,7 +70,7 @@ describe('cookie-service', () => {
   })
 
   describe('setCookiePreferences', () => {
-    test('sets the policy cookie in development', () => {
+    it('sets the policy cookie in development', () => {
       setCookiePreferences(mockResponse, true)
 
       expect(mockResponse.state).toHaveBeenCalledTimes(1)
@@ -91,7 +91,7 @@ describe('cookie-service', () => {
       )
     })
 
-    test('sets isSecure when in production', () => {
+    it('sets isSecure when in production', () => {
       config.get.mockReturnValue(true)
 
       setCookiePreferences(mockResponse, false)
@@ -103,7 +103,7 @@ describe('cookie-service', () => {
       )
     })
 
-    test('persists analytics=false in the policy cookie', () => {
+    it('persists analytics=false in the policy cookie', () => {
       setCookiePreferences(mockResponse, false)
 
       expect(mockResponse.state).toHaveBeenCalledWith(
@@ -127,7 +127,7 @@ describe('cookie-service', () => {
       createdAt: null
     }
 
-    test('returns parsed policy when cookie_policy cookie exists', () => {
+    it('returns parsed policy when cookie_policy cookie exists', () => {
       const policy = {
         essential: true,
         analytics: true,
@@ -140,17 +140,17 @@ describe('cookie-service', () => {
       )
     })
 
-    test('returns default preferences when cookie_policy is absent', () => {
+    it('returns default preferences when cookie_policy is absent', () => {
       expect(getCookiePreferences(createMockRequest({}))).toEqual(
         defaultPreferences
       )
     })
 
-    test('returns default preferences when request has no state', () => {
+    it('returns default preferences when request has no state', () => {
       expect(getCookiePreferences({})).toEqual(defaultPreferences)
     })
 
-    test('preserves additional properties on the policy', () => {
+    it('preserves additional properties on the policy', () => {
       const policy = {
         essential: true,
         analytics: false,
@@ -164,7 +164,7 @@ describe('cookie-service', () => {
       )
     })
 
-    test('returns default preferences when policy version is older', () => {
+    it('returns default preferences when policy version is older', () => {
       const policy = {
         essential: true,
         analytics: true,
@@ -177,7 +177,7 @@ describe('cookie-service', () => {
       )
     })
 
-    test('returns default preferences when policy has no version', () => {
+    it('returns default preferences when policy has no version', () => {
       const policy = {
         essential: true,
         analytics: true,
@@ -189,13 +189,13 @@ describe('cookie-service', () => {
       )
     })
 
-    test('returns default preferences when cookie_policy is invalid JSON', () => {
+    it('returns default preferences when cookie_policy is invalid JSON', () => {
       const request = createMockRequest({ cookie_policy: 'not-json{' })
 
       expect(getCookiePreferences(request)).toEqual(defaultPreferences)
     })
 
-    test('returns default preferences when cookie_policy is a JSON string (not an object)', () => {
+    it('returns default preferences when cookie_policy is a JSON string (not an object)', () => {
       const request = createMockRequest({
         cookie_policy: JSON.stringify('a string')
       })
@@ -203,7 +203,7 @@ describe('cookie-service', () => {
       expect(getCookiePreferences(request)).toEqual(defaultPreferences)
     })
 
-    test('returns default preferences when cookie_policy is a JSON array', () => {
+    it('returns default preferences when cookie_policy is a JSON array', () => {
       const request = createMockRequest({
         cookie_policy: JSON.stringify([])
       })
@@ -211,7 +211,7 @@ describe('cookie-service', () => {
       expect(getCookiePreferences(request)).toEqual(defaultPreferences)
     })
 
-    test('returns default preferences when required fields have wrong types', () => {
+    it('returns default preferences when required fields have wrong types', () => {
       const policy = {
         essential: 'yes',
         analytics: 'yes',
@@ -226,7 +226,7 @@ describe('cookie-service', () => {
       ).toEqual(defaultPreferences)
     })
 
-    test.each([
+    it.each([
       { version: 0, createdAt: '2009-02-13T23:31:30.000Z' },
       { version: -1, createdAt: '2009-02-13T23:31:30.000Z' },
       { version: 1.5, createdAt: '2009-02-13T23:31:30.000Z' },
@@ -248,11 +248,11 @@ describe('cookie-service', () => {
   })
 
   describe('isCookiePolicyVersionStale', () => {
-    test('returns false when no policy cookie is present', () => {
+    it('returns false when no policy cookie is present', () => {
       expect(isCookiePolicyVersionStale(createMockRequest({}))).toBe(false)
     })
 
-    test('returns false when policy version matches', () => {
+    it('returns false when policy version matches', () => {
       const request = createMockRequestWithPolicy({
         essential: true,
         analytics: true,
@@ -263,7 +263,7 @@ describe('cookie-service', () => {
       expect(isCookiePolicyVersionStale(request)).toBe(false)
     })
 
-    test('returns true when policy version is different', () => {
+    it('returns true when policy version is different', () => {
       const request = createMockRequestWithPolicy({
         essential: true,
         analytics: true,
@@ -274,7 +274,7 @@ describe('cookie-service', () => {
       expect(isCookiePolicyVersionStale(request)).toBe(true)
     })
 
-    test('returns true when policy has no version', () => {
+    it('returns true when policy has no version', () => {
       const request = createMockRequestWithPolicy({
         essential: true,
         analytics: true,
@@ -286,7 +286,7 @@ describe('cookie-service', () => {
   })
 
   describe('clearCookiePreferences', () => {
-    test('unsets the policy cookie', () => {
+    it('unsets the policy cookie', () => {
       clearCookiePreferences(mockResponse)
 
       expect(mockResponse.unstate).toHaveBeenCalledTimes(1)
@@ -300,7 +300,7 @@ describe('cookie-service', () => {
   })
 
   describe('areAnalyticsCookiesAccepted', () => {
-    test('returns true when analytics is true', () => {
+    it('returns true when analytics is true', () => {
       const request = createMockRequestWithPolicy({
         essential: true,
         analytics: true,
@@ -311,7 +311,7 @@ describe('cookie-service', () => {
       expect(areAnalyticsCookiesAccepted(request)).toBe(true)
     })
 
-    test('returns false when analytics is false', () => {
+    it('returns false when analytics is false', () => {
       const request = createMockRequestWithPolicy({
         essential: true,
         analytics: false,
@@ -322,11 +322,11 @@ describe('cookie-service', () => {
       expect(areAnalyticsCookiesAccepted(request)).toBe(false)
     })
 
-    test('returns false when no cookie_policy cookie exists', () => {
+    it('returns false when no cookie_policy cookie exists', () => {
       expect(areAnalyticsCookiesAccepted(createMockRequest({}))).toBe(false)
     })
 
-    test('returns false when policy version is stale', () => {
+    it('returns false when policy version is stale', () => {
       const request = createMockRequestWithPolicy({
         essential: true,
         analytics: true,

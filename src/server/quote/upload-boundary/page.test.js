@@ -1,6 +1,4 @@
 import { getByRole, getByText, within } from '@testing-library/dom'
-import { routePath } from './routes.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
@@ -33,7 +31,7 @@ describe('Upload boundary page', () => {
 
   it('should render a page heading, title and back link', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/upload-boundary',
       server: getServer(),
       cookie
     })
@@ -51,7 +49,7 @@ describe('Upload boundary page', () => {
 
   it('should render a form with action pointing to upload endpoint', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/upload-boundary',
       server: getServer(),
       cookie
     })
@@ -63,7 +61,7 @@ describe('Upload boundary page', () => {
 
   it('should render the different-format guidance in a collapsed details component', async () => {
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/upload-boundary',
       server: getServer(),
       cookie
     })
@@ -82,7 +80,7 @@ describe('Upload boundary page', () => {
 
   it('should call initiateUpload with correct parameters', async () => {
     await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/upload-boundary',
       server: getServer(),
       cookie
     })
@@ -97,7 +95,7 @@ describe('Upload boundary page', () => {
     })
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/upload-boundary',
       server: getServer(),
       cookie
     })
@@ -115,7 +113,7 @@ describe('Upload boundary page', () => {
     vi.mocked(initiateUpload).mockResolvedValue({})
 
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/upload-boundary',
       server: getServer(),
       cookie
     })
@@ -140,7 +138,7 @@ describe('Upload boundary page', () => {
 
     it('does not push on a normal page load with no upload rejection', async () => {
       const document = await loadPage({
-        requestUrl: routePath,
+        requestUrl: '/quote/upload-boundary',
         server: getServer(),
         cookie
       })
@@ -154,16 +152,16 @@ describe('Upload boundary page', () => {
     for (let i = 0; i < MAX; i++) {
       await getServer().inject({
         method: 'GET',
-        url: routePath,
+        url: '/quote/upload-boundary',
         headers: { cookie }
       })
     }
 
     const response = await getServer().inject({
       method: 'GET',
-      url: routePath,
+      url: '/quote/upload-boundary',
       headers: { cookie }
     })
-    expect(response.statusCode).toBe(statusCodes.tooManyRequests)
+    expect(response.statusCode).toBe(429)
   })
 })

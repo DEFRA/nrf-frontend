@@ -1,9 +1,6 @@
 import { getByRole, getByLabelText, getByText } from '@testing-library/dom'
-import { routePath } from './routes.js'
 import getViewModel from './get-view-model.js'
-import { routePath as reviewQuoteDetailsPath } from '../review-quote-details/route-path.js'
 import { acceptLevySession } from '../../../test-utils/fixtures/session.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 import {
   setupSeededRequestToUseServer,
   seedRequestToUseSessionWith
@@ -30,7 +27,7 @@ describe('Do you accept this nature restoration levy amount page', () => {
   beforeEach(async () => {
     mockRecalculateLevy(mswServer)
     const { cookie } = await submitForm({
-      requestUrl: reviewQuoteDetailsPath,
+      requestUrl: '/request-to-use/review-quote-details',
       server: getServer(),
       formData: {},
       cookie: await withCompleteQuoteSession(getServer())
@@ -39,7 +36,11 @@ describe('Do you accept this nature restoration levy amount page', () => {
   })
 
   const load = (cookie = sessionCookie) =>
-    loadPage({ requestUrl: routePath, server: getServer(), cookie })
+    loadPage({
+      requestUrl: '/request-to-use/accept-levy',
+      server: getServer(),
+      cookie
+    })
 
   it('should render the heading, title and content', async () => {
     const document = await load()
@@ -137,20 +138,20 @@ describe('Do you accept this nature restoration levy amount page', () => {
     'should redirect to $nextPage when "$answer" is selected',
     async ({ answer, nextPage }) => {
       const { response } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/accept-levy',
         server: getServer(),
         formData: { acceptLevy: answer },
         cookie: sessionCookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe(nextPage)
     }
   )
 
   it('should reselect an accepted amount when the user returns to the page', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/accept-levy',
       server: getServer(),
       formData: { acceptLevy: 'yes' },
       cookie: sessionCookie
@@ -163,7 +164,7 @@ describe('Do you accept this nature restoration levy amount page', () => {
 
   it('should not save a declined amount', async () => {
     const { cookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/request-to-use/accept-levy',
       server: getServer(),
       formData: { acceptLevy: 'no' },
       cookie: sessionCookie
@@ -189,13 +190,13 @@ describe('Do you accept this nature restoration levy amount page', () => {
     'should redirect back with a validation error when $scenario',
     async ({ formData }) => {
       const { response, cookie } = await submitForm({
-        requestUrl: routePath,
+        requestUrl: '/request-to-use/accept-levy',
         server: getServer(),
         formData,
         cookie: sessionCookie
       })
 
-      expect(response.statusCode).toBe(statusCodes.redirectAfterPost)
+      expect(response.statusCode).toBe(303)
       expect(response.headers.location).toBe('/request-to-use/accept-levy#')
 
       const document = await load(cookie)

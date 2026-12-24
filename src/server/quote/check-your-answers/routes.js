@@ -68,7 +68,7 @@ export default [
       // The Confirm-and-submit form posts no fields (the crumb plugin strips
       // csrfToken before validation), so the schema is an empty object.
       validate: {
-        payload: joi.object()
+        payload: joi.object({})
       },
       pre: [quoteSubmitRateLimitPre, completeQuotePre]
     },

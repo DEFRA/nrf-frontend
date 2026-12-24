@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { checkBoundary } from '../../common/services/boundary.js'
-import { routePath } from './routes.js'
-import { checkBoundaryPath } from '../checking-file/routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -37,18 +35,18 @@ describe('Boundary map page accessibility checks', () => {
     vi.mocked(checkBoundary).mockResolvedValue({ geojson: mockGeojson })
 
     const { cookie } = await submitForm({
-      requestUrl: checkBoundaryPath.replace('{id}', 'test-upload-id'),
+      requestUrl: '/quote/check-boundary/test-upload-id',
       server: getServer(),
       formData: {}
     })
     const { cookie: postCookie } = await submitForm({
-      requestUrl: routePath,
+      requestUrl: '/quote/file-preview',
       server: getServer(),
       formData: {},
       cookie
     })
     const document = await loadPage({
-      requestUrl: routePath,
+      requestUrl: '/quote/file-preview',
       server: getServer(),
       cookie: postCookie
     })

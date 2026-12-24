@@ -1,18 +1,16 @@
 import { getByRole } from '@testing-library/dom'
 import { JSDOM } from 'jsdom'
-import { routePath } from './routes.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { mockReadQuote } from '../../../test-utils/mock-get-quote.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
 import { failIfBackendCalled } from '../../../test-utils/fail-if-backend-called.js'
-import { statusCodes } from '../../common/constants/status-codes.js'
 
 const mswServer = setupMswServer()
 
 const reference = 'NRL-123456'
-const requestUrl = `${routePath}?reference=${reference}`
+const requestUrl = `/quote/confirmation?reference=${reference}`
 
 describe('Confirmation page', () => {
   const getServer = setupTestServer()
@@ -52,13 +50,13 @@ describe('Confirmation page', () => {
   })
 
   describe('invalid reference', () => {
-    // The page must reject the reference before calling the backend (NRF2-1066)
+    // The page must reject the reference before calling the backend
     // — an empty reference would otherwise request /quotes/, the
     // list-all-quotes endpoint.
     it.each([
-      ['empty', `${routePath}?reference=`],
-      ['malformed', `${routePath}?reference=not-a-reference`],
-      ['missing', routePath]
+      ['empty', '/quote/confirmation?reference='],
+      ['malformed', '/quote/confirmation?reference=not-a-reference'],
+      ['missing', '/quote/confirmation']
     ])(
       'should return the 404 page and not call the backend for a %s reference',
       async (_label, url) => {
@@ -66,7 +64,7 @@ describe('Confirmation page', () => {
 
         const response = await getServer().inject({ method: 'GET', url })
 
-        expect(response.statusCode).toBe(statusCodes.notFound)
+        expect(response.statusCode).toBe(404)
 
         const { window } = new JSDOM(response.result)
         expect(
