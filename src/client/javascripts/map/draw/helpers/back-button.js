@@ -1,7 +1,7 @@
 const TOP_LEFT_FIRST = { slot: 'top-left', order: 1 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {{ backLinkPath: string }} params
  */
 export function wireBackButton(interactiveMap, { backLinkPath }) {

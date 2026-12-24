@@ -57,7 +57,7 @@ function getExistingBoundaryBounds(bounds) {
 
 /**
  * @param {HTMLElement} mapElement
- * @returns {{ initialFeature: import('geojson').Feature|null, bounds: number[]|null, center: number[]|null }}
+ * @returns {{ initialFeature: import('geojson').Feature|null, bounds: import('./common-map-plugins.js').MapBounds|null, center: import('./common-map-plugins.js').MapCenter|null }}
  */
 export function readExistingBoundary(mapElement) {
   const existingBoundaryGeojson = parseDatasetJson({
