@@ -12,6 +12,7 @@ import {
   boundaryGeojsonWithEdp,
   edpId
 } from '../../../test-utils/fixtures/boundary-geojson.js'
+import { notEnoughCapacityOutcome } from '../../../test-utils/fixtures/capacity-outcome.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
 import {
   changedHousingUnits,
@@ -393,6 +394,22 @@ describe('nrf-backend service', () => {
           payload: { createCommitmentCertificate: true, levy: recalculatedLevy }
         })
       )
+    })
+
+    it('should report not enough capacity when the backend refuses the units', async () => {
+      vi.mocked(Wreck.patch).mockRejectedValue(
+        new Boom.Boom('Unprocessable Entity', {
+          statusCode: 422,
+          data: { payload: { outcome: notEnoughCapacityOutcome } }
+        })
+      )
+
+      expect(
+        await createCommitmentCertificateInBackend({
+          reference: 'NRL-000001',
+          levy: recalculatedLevy
+        })
+      ).toBe(notEnoughCapacityOutcome)
     })
 
     it('should log the quote reference and throw an internal error when the request fails', async () => {

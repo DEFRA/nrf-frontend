@@ -6,6 +6,7 @@ import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quot
 import { withValidQuoteSession } from '../../../test-utils/with-valid-quote-session.js'
 import { setupChangePlanningPageTest } from '../../../test-utils/setup-change-planning-page-test.js'
 import { fullQuote } from '../../../test-utils/fixtures/quote.js'
+import { notEnoughCapacityPageHeading as expectedHeading } from '../../../test-utils/fixtures/page-titles.js'
 import { habitatsRegulationsAssessmentUrl } from '../../../test-utils/fixtures/habitats-regulations-assessment-url.js'
 
 const pagePath = '/request-to-use/not-enough-capacity'
@@ -15,7 +16,6 @@ const reviewQuoteDetailsHeading = `Review and amend the quote details for ${full
 const checkYourAnswersBackLinkPath =
   '/request-to-use/check-your-answers?change=true'
 const checkYourAnswersHeading = 'Check your answers'
-const expectedHeading = 'Not enough capacity remaining'
 
 describe('Not enough capacity remaining page', () => {
   const { getServer, signedInCookie, seedSession, load } =

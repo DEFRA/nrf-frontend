@@ -33,8 +33,12 @@ import {
 } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
 import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
+import { notEnoughCapacityOutcome } from '../../../test-utils/fixtures/capacity-outcome.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
-import { requestToUseCheckYourAnswersTitle } from '../../../test-utils/fixtures/page-titles.js'
+import {
+  notEnoughCapacityPageHeading,
+  requestToUseCheckYourAnswersTitle
+} from '../../../test-utils/fixtures/page-titles.js'
 import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import { redrawnBoundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
@@ -56,7 +60,6 @@ const incompleteAnswersHeading = 'Your details are incomplete'
 const acceptLevyPath = '/request-to-use/accept-levy'
 const notEnoughCapacityFromHerePath =
   '/request-to-use/not-enough-capacity?change=true'
-const NOT_ENOUGH_CAPACITY = 'not_enough_capacity'
 
 // The summary rows come from the persona snapshot and the signed-in user's
 // own name, so the page tests sign in as each persona. The backend mocks are
@@ -760,7 +763,7 @@ describe('Check your answers page', () => {
   it('should show the not enough capacity page, with a Back link to this page, when the backend refuses the units', async () => {
     mockCommitmentCertificate(mswServer, {
       status: 422,
-      body: { outcome: NOT_ENOUGH_CAPACITY }
+      body: { outcome: notEnoughCapacityOutcome }
     })
     const cookie = await signInWithAnswers({
       claims: singleOrgEmployeeClaims,
@@ -777,7 +780,7 @@ describe('Check your answers page', () => {
       cookie
     })
     expect(getByRole(refusedPage, 'heading', { level: 1 })).toHaveTextContent(
-      'Not enough capacity remaining'
+      notEnoughCapacityPageHeading
     )
     expect(getByRole(refusedPage, 'link', { name: 'Back' })).toHaveAttribute(
       'href',

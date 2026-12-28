@@ -18,4 +18,6 @@ export const useOriginalCommitmentPageHeading =
 export const enterOriginalReferencePageHeading =
   'Enter the NRL reference for the original planning permission'
 
+export const notEnoughCapacityPageHeading = 'Not enough capacity remaining'
+
 export const errorPageHeading = 'Sorry, there is a problem with the service'
