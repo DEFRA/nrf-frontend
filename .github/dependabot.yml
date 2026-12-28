@@ -20,6 +20,10 @@ updates:
     ignore:
       - dependency-name: 'eslint-*'
       - dependency-name: 'eslint'
+      # stylelint-config-gds does not support stylelint 18 yet:
+      # https://github.com/alphagov/stylelint-config-gds/issues/175
+      - dependency-name: 'stylelint'
+        update-types: ['version-update:semver-major']
 
     # Schedule run every Monday, local time
     schedule:
