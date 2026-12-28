@@ -378,14 +378,15 @@ describe('nrf-backend service', () => {
   })
 
   describe('createCommitmentCertificateInBackend', () => {
-    it('should send the levy calculation with the commitment', async () => {
+    it('should send the levy calculation with the commitment and report the certificate created', async () => {
       vi.mocked(Wreck.patch).mockResolvedValue({ payload: {} })
 
-      await createCommitmentCertificateInBackend({
+      const outcome = await createCommitmentCertificateInBackend({
         reference: 'NRL-000001',
         levy: recalculatedLevy
       })
 
+      expect(outcome).toBe('created')
       expect(Wreck.patch).toHaveBeenCalledWith(
         `${backendUrl}/quotes/NRL-000001/commitment-certificate`,
         expect.objectContaining({
