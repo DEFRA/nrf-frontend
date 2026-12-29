@@ -48,6 +48,7 @@ function normalizeInitialDrawFeature(value) {
 
 /**
  * @param {import('../../../../server/common/types/boundary.js').BoundaryCorners|null} bounds
+ * @returns {import('./common-map-plugins.js').MapBounds|null}
  */
 function getExistingBoundaryBounds(bounds) {
   return bounds

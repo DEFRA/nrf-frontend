@@ -94,7 +94,7 @@ function buildMapPlugins({
 
 /**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ mapElement: HTMLElement, interactPlugin: import('@defra/interactive-map/plugins/interact').InteractPlugin, drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, initialFeature: import('geojson').Feature|null, bounds: import('../shared-helpers/common-map-plugins.js').MapBounds|null }} params
+ * @param {import('./helpers/draw-tools.js').DrawToolsPlugins & { mapElement: HTMLElement, initialFeature: import('geojson').Feature|null, bounds: import('../shared-helpers/common-map-plugins.js').MapBounds|null }} params
  */
 function wireDrawBoundaryMap(
   interactiveMap,

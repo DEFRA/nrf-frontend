@@ -1,7 +1,7 @@
 const EMPTY_FEATURE_PROPERTIES = Object.freeze({})
 
 /**
- * @param {{ drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, initialFeature: import('geojson').Feature|null }} params
+ * @param {Pick<import('./draw-tools.js').DrawToolsPlugins, 'drawPlugin'> & { initialFeature: import('geojson').Feature|null }} params
  * @returns {boolean}
  */
 export function hydrateInitialDrawFeature({ drawPlugin, initialFeature }) {
@@ -24,7 +24,7 @@ export function hydrateInitialDrawFeature({ drawPlugin, initialFeature }) {
 
 /**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, initialFeature: import('geojson').Feature|null, bounds: import('../../shared-helpers/common-map-plugins.js').MapBounds|null, boundaryInfoPanel: { checkExistingBoundary: (feature: import('geojson').Feature) => void } }} params - bounds is [west, south, east, north], with the room around the boundary the server added
+ * @param {Pick<import('./draw-tools.js').DrawToolsPlugins, 'drawPlugin'> & { initialFeature: import('geojson').Feature|null, bounds: import('../../shared-helpers/common-map-plugins.js').MapBounds|null, boundaryInfoPanel: { checkExistingBoundary: (feature: import('geojson').Feature) => void } }} params - bounds includes the room around the boundary the server added
  */
 export function wireSavedBoundary(
   interactiveMap,

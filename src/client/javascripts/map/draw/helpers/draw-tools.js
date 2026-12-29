@@ -34,11 +34,13 @@ export function createDrawToolsPlugins() {
   return { interactPlugin, drawPlugin }
 }
 
+/** @typedef {ReturnType<typeof createDrawToolsPlugins>} DrawToolsPlugins */
+
 function noop() {}
 
 /**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ interactPlugin: import('@defra/interactive-map/plugins/interact').InteractPlugin }} params
+ * @param {Pick<DrawToolsPlugins, 'interactPlugin'>} params
  */
 function wireDrawStateEvents(interactiveMap, { interactPlugin }) {
   function onDrawStarted() {
@@ -97,7 +99,7 @@ function wireSelectionEvents(
  * since the panel has no direct reference to the drawn feature itself.
  *
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ interactPlugin: import('@defra/interactive-map/plugins/interact').InteractPlugin, drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, initialBoundaryFeatureId: string|null, setBoundaryState: Function }} params
+ * @param {DrawToolsPlugins & { initialBoundaryFeatureId: string|null, setBoundaryState: Function }} params
  */
 function wireBoundaryInfoEdit(
   interactiveMap,
@@ -158,7 +160,7 @@ function wireBoundaryInfoEdit(
 
 /**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ interactPlugin: import('@defra/interactive-map/plugins/interact').InteractPlugin, drawPlugin: import('@defra/interactive-map/plugins/draw').DrawPlugin, mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
+ * @param {DrawToolsPlugins & { mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
  */
 export function wireDrawTools(
   interactiveMap,
