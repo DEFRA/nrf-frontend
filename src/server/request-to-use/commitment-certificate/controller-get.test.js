@@ -3,7 +3,6 @@ import { createMockRequest } from '../../../test-utils/create-mock-request.js'
 import { mockReadQuote } from '../../../test-utils/mock-get-quote.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import {
-  certificateQuote,
   certificateQuoteWithoutEdp,
   uncommittedQuote
 } from '../../../test-utils/fixtures/quote.js'
@@ -34,7 +33,7 @@ describe('commitment certificate not found logging', () => {
           reason: 'no-committed-edp'
         }
       },
-      expect.stringContaining(certificateQuote.reference)
+      expect.stringContaining(certificateQuoteWithoutEdp.reference)
     )
   })
 

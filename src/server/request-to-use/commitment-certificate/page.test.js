@@ -335,14 +335,13 @@ describe('Commitment certificate page', () => {
   it('should show an agent or employee the full name, business name and address', async () => {
     const document = await load(agent)
 
-    const details = document.body
-    expect(details).toHaveTextContent(
+    expect(document.body).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
-    expect(details).toHaveTextContent(
+    expect(document.body).toHaveTextContent(
       `Business name: ${commitmentCertificate.organisationName}`
     )
-    expect(details).toHaveTextContent(
+    expect(document.body).toHaveTextContent(
       'Address: Development Road, Development, DV1 6RP'
     )
   })
@@ -350,12 +349,11 @@ describe('Commitment certificate page', () => {
   it('should show an individual the full name and address without a business name', async () => {
     const document = await load(individual)
 
-    const details = document.body
-    expect(details).toHaveTextContent(
+    expect(document.body).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
-    expect(details).not.toHaveTextContent('Business name')
-    expect(details).toHaveTextContent('Address:')
+    expect(document.body).not.toHaveTextContent('Business name')
+    expect(document.body).toHaveTextContent('Address:')
   })
 
   it('should show the reference, date of issue and the expiry date saved with the certificate', async () => {
@@ -369,12 +367,11 @@ describe('Commitment certificate page', () => {
       }
     })
 
-    const details = document.body
-    expect(details).toHaveTextContent(`NRL reference: ${reference}`)
-    expect(details).toHaveTextContent(
+    expect(document.body).toHaveTextContent(`NRL reference: ${reference}`)
+    expect(document.body).toHaveTextContent(
       `Date of issue: ${certificateIssueDateText}`
     )
-    expect(details).toHaveTextContent('Expiry date: 15 April 2027')
+    expect(document.body).toHaveTextContent('Expiry date: 15 April 2027')
   })
 
   it('should date the certificate by the UK day, not the UTC day', async () => {
@@ -386,8 +383,7 @@ describe('Commitment certificate page', () => {
       }
     })
 
-    const details = document.body
-    expect(details).toHaveTextContent(
+    expect(document.body).toHaveTextContent(
       `Date of issue: ${certificateIssueDateText}`
     )
   })
