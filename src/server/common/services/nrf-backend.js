@@ -15,6 +15,13 @@ const logger = createLogger()
 const COMMITMENT_CERTIFICATE_CREATED = 'created'
 
 /**
+ * What Wreck resolves with.
+ * @typedef {object} WreckResponse
+ * @property {import('http').IncomingMessage} res
+ * @property {unknown} payload
+ */
+
+/**
  * Build headers for backend calls: trace header, any extra headers, and the
  * service-to-service x-api-key when configured.
  * @param {Record<string, string>} [extraHeaders]
@@ -250,20 +257,18 @@ export const isInvitedToPrivateBeta = async ({ email }) => {
   return payload.hasAccess === true
 }
 
-export const patchRequestToBackend = async ({ endpointPath, payload }) => {
-  try {
-    const url = `${config.get('backend').apiUrl}${endpointPath}`
-    const response = await Wreck.patch(url, {
-      payload,
-      json: true,
-      headers: backendHeaders()
-    })
-    return response
-  } catch (error) {
-    logger.error(error, 'PATCH request to backend failed')
-    throw error
-  }
-}
+/**
+ * Sends a PATCH request to the backend. A failure is thrown but not logged, as
+ * only the caller knows whether the backend's refusal is an expected outcome.
+ * @param {{ endpointPath: string, payload: Record<string, unknown> }} params
+ * @returns {Promise<WreckResponse>} the backend's response
+ */
+export const patchRequestToBackend = async ({ endpointPath, payload }) =>
+  Wreck.patch(`${config.get('backend').apiUrl}${endpointPath}`, {
+    payload,
+    json: true,
+    headers: backendHeaders()
+  })
 
 /**
  * Sends a DELETE request to the backend. Whatever went wrong upstream — the
@@ -271,7 +276,7 @@ export const patchRequestToBackend = async ({ endpointPath, payload }) => {
  * the user sees the 500 error page, so every failure is wrapped as an internal
  * error rather than rethrown (a rethrown Wreck 404 would render the 404 page).
  * @param {{ endpointPath: string }} params
- * @returns {Promise<{ res: import('http').IncomingMessage, payload: unknown }>} the Wreck response ({ res, payload })
+ * @returns {Promise<WreckResponse>} the backend's response
  */
 export const deleteRequestToBackend = async ({ endpointPath }) => {
   try {
@@ -326,6 +331,10 @@ export const createCommitmentCertificateInBackend = async ({
     return COMMITMENT_CERTIFICATE_CREATED
   } catch (error) {
     if (isNotEnoughCapacity(error)) {
+      logger.info(
+        { event: { action: 'commitment-certificate-refused' } },
+        `Commitment certificate refused for ${reference}: not enough capacity`
+      )
       return CAPACITY_OUTCOMES.notEnoughCapacity
     }
     logger.error(

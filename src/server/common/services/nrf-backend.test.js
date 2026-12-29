@@ -12,10 +12,14 @@ import {
   boundaryGeojsonWithEdp,
   edpId
 } from '../../../test-utils/fixtures/boundary-geojson.js'
-import { notEnoughCapacityOutcome } from '../../../test-utils/fixtures/capacity-outcome.js'
+import {
+  notEnoughCapacityOutcome,
+  notEnoughCapacityResponse
+} from '../../../test-utils/fixtures/capacity-outcome.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
 import {
   changedHousingUnits,
+  fullQuote,
   originalHousingUnits,
   originalNrlReference
 } from '../../../test-utils/fixtures/quote.js'
@@ -58,7 +62,7 @@ describe('nrf-backend service', () => {
       })
 
       const result = await compareQuoteBoundariesInBackend({
-        originalReference: 'NRL-000001',
+        originalReference: originalNrlReference,
         currentBoundaryGeoJson,
         currentHousingUnits: changedHousingUnits
       })
@@ -67,7 +71,7 @@ describe('nrf-backend service', () => {
         `${backendUrl}/quotes/compare-boundaries`,
         {
           payload: {
-            originalReference: 'NRL-000001',
+            originalReference: originalNrlReference,
             currentBoundaryGeoJson,
             currentHousingUnits: changedHousingUnits
           },
@@ -105,7 +109,7 @@ describe('nrf-backend service', () => {
       vi.mocked(Wreck.post).mockRejectedValue(Boom.notFound())
 
       const result = await compareQuoteBoundariesInBackend({
-        originalReference: 'NRL-000001',
+        originalReference: originalNrlReference,
         currentBoundaryGeoJson
       })
 
@@ -117,7 +121,7 @@ describe('nrf-backend service', () => {
 
       await expect(
         compareQuoteBoundariesInBackend({
-          originalReference: 'NRL-000001',
+          originalReference: originalNrlReference,
           currentBoundaryGeoJson
         })
       ).rejects.toThrow()
@@ -185,19 +189,19 @@ describe('nrf-backend service', () => {
   describe('getQuoteFromBackend', () => {
     it('should call getRequestFromBackend with the quote endpoint', async () => {
       vi.mocked(Wreck.get).mockResolvedValue({
-        payload: { reference: 'NRL-123' }
+        payload: { reference: fullQuote.reference }
       })
-      await getQuoteFromBackend({ reference: 'NRL-123' })
+      await getQuoteFromBackend({ reference: fullQuote.reference })
 
       expect(Wreck.get).toHaveBeenCalledWith(
-        `${backendUrl}/quotes/NRL-123`,
+        `${backendUrl}/quotes/${fullQuote.reference}`,
         expect.objectContaining({ json: true })
       )
     })
 
     it('should not include Authorization header when bearerToken is not provided', async () => {
       vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
-      await getQuoteFromBackend({ reference: 'NRL-123' })
+      await getQuoteFromBackend({ reference: fullQuote.reference })
 
       const callArgs = vi.mocked(Wreck.get).mock.calls[0][1]
       expect(callArgs.headers).not.toHaveProperty('Authorization')
@@ -364,32 +368,31 @@ describe('nrf-backend service', () => {
       expect(result).toBe(mockResponse)
     })
 
-    it('should log and rethrow errors when the request fails', async () => {
+    it('should rethrow errors for the caller to log when the request fails', async () => {
       const error = new Error('Network error')
       vi.mocked(Wreck.patch).mockRejectedValue(error)
       await expect(
         patchRequestToBackend({ endpointPath: '/users/user-123', payload: {} })
       ).rejects.toThrow('Network error')
 
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        error,
-        'PATCH request to backend failed'
-      )
+      expect(mockLogger.error).not.toHaveBeenCalled()
     })
   })
 
   describe('createCommitmentCertificateInBackend', () => {
+    const { reference } = fullQuote
+
     it('should send the levy calculation with the commitment and report the certificate created', async () => {
       vi.mocked(Wreck.patch).mockResolvedValue({ payload: {} })
 
       const outcome = await createCommitmentCertificateInBackend({
-        reference: 'NRL-000001',
+        reference,
         levy: recalculatedLevy
       })
 
       expect(outcome).toBe('created')
       expect(Wreck.patch).toHaveBeenCalledWith(
-        `${backendUrl}/quotes/NRL-000001/commitment-certificate`,
+        `${backendUrl}/quotes/${reference}/commitment-certificate`,
         expect.objectContaining({
           payload: { createCommitmentCertificate: true, levy: recalculatedLevy }
         })
@@ -398,18 +401,23 @@ describe('nrf-backend service', () => {
 
     it('should report not enough capacity when the backend refuses the units', async () => {
       vi.mocked(Wreck.patch).mockRejectedValue(
-        new Boom.Boom('Unprocessable Entity', {
+        new Boom.Boom(notEnoughCapacityResponse.message, {
           statusCode: 422,
-          data: { payload: { outcome: notEnoughCapacityOutcome } }
+          data: { payload: notEnoughCapacityResponse }
         })
       )
 
       expect(
         await createCommitmentCertificateInBackend({
-          reference: 'NRL-000001',
+          reference,
           levy: recalculatedLevy
         })
       ).toBe(notEnoughCapacityOutcome)
+      expect(mockLogger.error).not.toHaveBeenCalled()
+      expect(mockLogger.info).toHaveBeenCalledWith(
+        { event: { action: 'commitment-certificate-refused' } },
+        `Commitment certificate refused for ${reference}: not enough capacity`
+      )
     })
 
     it('should log the quote reference and throw an internal error when the request fails', async () => {
@@ -418,14 +426,14 @@ describe('nrf-backend service', () => {
 
       await expect(
         createCommitmentCertificateInBackend({
-          reference: 'NRL-000001',
+          reference,
           levy: recalculatedLevy
         })
       ).rejects.toThrow('Commitment certificate request to backend failed')
 
       expect(mockLogger.error).toHaveBeenCalledWith(
         error,
-        'Commitment certificate request to backend failed for NRL-000001'
+        `Commitment certificate request to backend failed for ${reference}`
       )
     })
   })

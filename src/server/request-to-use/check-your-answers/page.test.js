@@ -33,7 +33,7 @@ import {
 } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
 import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
-import { notEnoughCapacityOutcome } from '../../../test-utils/fixtures/capacity-outcome.js'
+import { notEnoughCapacityResponse } from '../../../test-utils/fixtures/capacity-outcome.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
 import {
   notEnoughCapacityPageHeading,
@@ -759,11 +759,10 @@ describe('Check your answers page', () => {
     return cookie
   }
 
-  // The 422 body is what the backend's commitment certificate endpoint sends
   it('should show the not enough capacity page, with a Back link to this page, when the backend refuses the units', async () => {
     mockCommitmentCertificate(mswServer, {
       status: 422,
-      body: { outcome: notEnoughCapacityOutcome }
+      body: notEnoughCapacityResponse
     })
     const cookie = await signInWithAnswers({
       claims: singleOrgEmployeeClaims,
