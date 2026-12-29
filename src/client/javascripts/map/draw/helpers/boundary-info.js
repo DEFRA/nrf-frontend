@@ -85,7 +85,7 @@ async function submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }) {
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {{ checkUrl: string, csrfToken: string, state: BoundaryInfoState }} params
  * @param {import('geojson').Feature} feature
  */
@@ -140,7 +140,7 @@ async function runBoundaryCheck(
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  */
 function onDrawModeStarted(interactiveMap) {
   setSaveButtonDisabled(true)
@@ -148,7 +148,7 @@ function onDrawModeStarted(interactiveMap) {
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  */
 function addBoundaryInfoPanel(interactiveMap) {
   interactiveMap.addPanel(PANEL_ID, {
@@ -221,7 +221,7 @@ function onSaveClick(state, { saveAndContinueUrl, csrfToken }, clickEvent) {
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {BoundaryInfoState} state
  */
 function onDrawCancelled(interactiveMap, state) {
@@ -232,7 +232,7 @@ function onDrawCancelled(interactiveMap, state) {
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {BoundaryInfoState} state
  */
 function onDrawDelete(interactiveMap, state) {
@@ -242,7 +242,7 @@ function onDrawDelete(interactiveMap, state) {
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {{ checkUrl: string, csrfToken: string, saveAndContinueUrl: string }} params
  */
 export function wireBoundaryInfoPanel(

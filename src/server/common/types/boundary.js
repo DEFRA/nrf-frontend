@@ -7,7 +7,7 @@
 
 /**
  * The south-west and north-east corners of a boundary, each as [longitude, latitude].
- * @typedef {{ bottomLeft: number[], topRight: number[] }} BoundaryCorners
+ * @typedef {{ bottomLeft: [number, number], topRight: [number, number] }} BoundaryCorners
  */
 
 /**
@@ -19,7 +19,7 @@
  * @property {GeoJson} boundaryGeometryWgs84
  * @property {Array<{ label: string, edpId: number, overlapAreaHa?: number }>} intersectingEdps
  * @property {string[]} [intersectingExcludedAreas]
- * @property {{ area: { hectares: number, acres: number }, perimeter: { kilometres: number, miles: number }, centre: number[], bounds: Record<'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft', number[]> }} [boundaryMetadata]
+ * @property {{ area: { hectares: number, acres: number }, perimeter: { kilometres: number, miles: number }, centre: [number, number], bounds: Record<'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft', [number, number]> }} [boundaryMetadata]
  */
 
 export {}
