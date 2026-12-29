@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { notEnoughCapacityPageHeading as pageHeading } from '../../../test-utils/fixtures/page-titles.js'
 import getViewModel from './get-view-model.js'
-
-const pageHeading = 'Not enough capacity remaining'
 
 describe('Not enough capacity remaining view model', () => {
   it('should use the heading in the title', () => {

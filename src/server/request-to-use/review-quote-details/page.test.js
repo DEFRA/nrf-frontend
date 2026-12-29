@@ -37,6 +37,7 @@ import {
   changedHousingUnits,
   originalNrlReference
 } from '../../../test-utils/fixtures/quote.js'
+import { notEnoughCapacityPageHeading } from '../../../test-utils/fixtures/page-titles.js'
 
 const magicLink = `/request-to-use/retrieve/${savedQuote.reference}/${magicLinkToken}`
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
@@ -396,7 +397,7 @@ describe('Review and amend the quote details page', () => {
     expect(response.statusCode).toBe(303)
     expect(response.headers.location).toBe(notEnoughCapacityPath)
     expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
-      'Not enough capacity remaining'
+      notEnoughCapacityPageHeading
     )
     expect(levyRequests).toEqual([])
   })
