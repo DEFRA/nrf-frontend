@@ -133,7 +133,19 @@ export const certificateQuote = {
   }
 }
 
+// How the certificate page shows certificateQuote's dates and levy amounts
+export const certificateIssueDateText = '1 September 2026'
+export const certificateExpiryDateText = '1 March 2027'
+export const certificateProvisionalAmountText = '£4,500'
+export const certificateInflationAdjustedAmountText = '£4,725.50'
+
 const { commitmentCertificate, ...certificateQuoteFields } = certificateQuote
+
+/** certificateQuote with a certificate that committed to no EDP. */
+export const certificateQuoteWithoutEdp = {
+  ...certificateQuote,
+  commitmentCertificate: { ...commitmentCertificate, edps: [] }
+}
 
 /** certificateQuote as a backend that sends no certificate object returns it. */
 export const certificateQuoteWithoutCertificateObject = {

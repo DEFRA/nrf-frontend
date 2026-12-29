@@ -35,6 +35,10 @@ import {
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
   certificateEdp,
+  certificateExpiryDateText,
+  certificateInflationAdjustedAmountText,
+  certificateIssueDateText,
+  certificateProvisionalAmountText,
   certificateQuote,
   certificateQuoteWithoutCertificateObject,
   uncommittedQuote,
@@ -367,7 +371,9 @@ describe('Commitment certificate page', () => {
 
     const details = document.body
     expect(details).toHaveTextContent(`NRL reference: ${reference}`)
-    expect(details).toHaveTextContent('Date of issue: 1 September 2026')
+    expect(details).toHaveTextContent(
+      `Date of issue: ${certificateIssueDateText}`
+    )
     expect(details).toHaveTextContent('Expiry date: 15 April 2027')
   })
 
@@ -381,7 +387,9 @@ describe('Commitment certificate page', () => {
     })
 
     const details = document.body
-    expect(details).toHaveTextContent('Date of issue: 1 September 2026')
+    expect(details).toHaveTextContent(
+      `Date of issue: ${certificateIssueDateText}`
+    )
   })
 
   it('should show the EDP name saved with the certificate', async () => {
@@ -395,7 +403,9 @@ describe('Commitment certificate page', () => {
   it('should show the certificate from a backend that sends no certificate object', async () => {
     const document = await load(certificateQuoteWithoutCertificateObject)
 
-    expect(document.body).toHaveTextContent('Expiry date: 1 March 2027')
+    expect(document.body).toHaveTextContent(
+      `Expiry date: ${certificateExpiryDateText}`
+    )
     expect(document.body).toHaveTextContent(
       `Business name: ${certificateQuote.organisation.name}`
     )
@@ -540,8 +550,15 @@ describe('Commitment certificate page', () => {
   it('should show the levy amounts excluding VAT', async () => {
     const document = await load(agent)
 
-    expect(queryByText(document, '£4,500 (plus VAT)')).toBeInTheDocument()
-    expect(queryByText(document, '£4,725.50 (plus VAT)')).toBeInTheDocument()
+    expect(
+      queryByText(document, `${certificateProvisionalAmountText} (plus VAT)`)
+    ).toBeInTheDocument()
+    expect(
+      queryByText(
+        document,
+        `${certificateInflationAdjustedAmountText} (plus VAT)`
+      )
+    ).toBeInTheDocument()
   })
 
   it('should show the common nutrient wording', async () => {

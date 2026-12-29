@@ -1,4 +1,5 @@
 import Boom from '@hapi/boom'
+import { isCommittedQuote } from '../../common/helpers/is-committed-quote.js'
 import { getQuoteFromBackend } from '../../common/services/nrf-backend.js'
 import { checkCertificateAccess } from './check-certificate-access.js'
 import { getCertificateValues } from './get-certificate-values.js'
@@ -12,6 +13,17 @@ export const commitmentCertificateGetController = {
 
     const certificate = getCertificateValues(quote)
     if (!certificate) {
+      if (isCommittedQuote(quote)) {
+        request.logger.warn(
+          {
+            event: {
+              action: 'commitment-certificate-view',
+              reason: 'no-committed-edp'
+            }
+          },
+          `Commitment certificate ${quote.reference} cannot be shown: it has no committed EDP`
+        )
+      }
       return Boom.notFound()
     }
 

@@ -13,7 +13,7 @@ const certificateValidityMonths = 6
  * What a certificate shows that can change after it is created.
  * @typedef {object} CertificateValues
  * @property {Date} issuedOn
- * @property {Date} expiresOn
+ * @property {Date | string} expiresOn - a Date, or YYYY-MM-DD as the backend sends it
  * @property {string} edpName
  * @property {string | null | undefined} businessName - not set for an individual
  * @property {import('../../common/types/backend-quote.js').CertificateLevy} levyGbp
@@ -25,13 +25,12 @@ const certificateValidityMonths = 6
  * @returns {CertificateValues | null} null when it committed to no EDP
  */
 const fromCertificate = ({ createdAt, expiresOn, organisationName, edps }) => {
-  // Only the Norfolk EDP exists so far, so a certificate covers exactly one
-  // A certificate sent without its EDPs is not shown
+  // Only the Norfolk EDP exists so far, so a certificate covers exactly one.
   const [edp] = edps ?? []
   return edp
     ? {
         issuedOn: new Date(createdAt),
-        expiresOn: new Date(expiresOn),
+        expiresOn,
         edpName: edp.edpName,
         businessName: organisationName,
         levyGbp: edp.levyGbp

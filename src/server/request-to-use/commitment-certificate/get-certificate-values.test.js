@@ -2,6 +2,7 @@ import {
   certificateEdp,
   certificateQuote,
   certificateQuoteWithoutCertificateObject,
+  certificateQuoteWithoutEdp,
   uncommittedQuote
 } from '../../../test-utils/fixtures/quote.js'
 import { norfolkEdpName } from '../../../test-utils/fixtures/edp-names.js'
@@ -13,7 +14,7 @@ describe('getCertificateValues', () => {
   it('should give the values saved with the certificate, not the current ones', () => {
     expect(getCertificateValues(certificateQuote)).toEqual({
       issuedOn: new Date(commitmentCertificate.createdAt),
-      expiresOn: new Date(commitmentCertificate.expiresOn),
+      expiresOn: commitmentCertificate.expiresOn,
       edpName: certificateEdp.edpName,
       businessName: commitmentCertificate.organisationName,
       levyGbp: certificateEdp.levyGbp
@@ -50,10 +51,7 @@ describe('getCertificateValues', () => {
     },
     {
       case: 'a certificate that committed to no EDP',
-      quote: {
-        ...certificateQuote,
-        commitmentCertificate: { ...commitmentCertificate, edps: [] }
-      }
+      quote: certificateQuoteWithoutEdp
     },
     {
       case: 'a quote that is not committed',

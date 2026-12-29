@@ -23,7 +23,7 @@ describe('isCommittedQuote', () => {
       expected: false
     },
     { case: 'no quote', quote: null, expected: false }
-  ])('should say whether $case is committed', ({ quote, expected }) => {
+  ])('should give $expected for $case', ({ quote, expected }) => {
     expect(isCommittedQuote(quote)).toBe(expected)
   })
 })
