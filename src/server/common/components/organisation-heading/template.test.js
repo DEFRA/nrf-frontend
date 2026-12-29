@@ -1,13 +1,15 @@
-import { JSDOM } from 'jsdom'
 import { within } from '@testing-library/dom'
-import { renderComponent } from '../../test-helpers/component-helpers.js'
+import { renderNunjucksComponent } from '../../../../test-utils/render-nunjucks-component.js'
 
 const changeLinkName = /^Change\s*who you are representing$/
 
 const render = (params) =>
   within(
-    new JSDOM(renderComponent('organisation-heading', params).html()).window
-      .document.body
+    renderNunjucksComponent({
+      folder: 'organisation-heading',
+      componentName: 'appOrganisationHeading',
+      params
+    }).body
   )
 
 describe('appOrganisationHeading Component', () => {
