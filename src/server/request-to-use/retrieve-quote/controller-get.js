@@ -12,6 +12,7 @@ import { startAlreadyCommittedSession } from '../helpers/start-already-committed
 import { routePath as reviewQuoteDetailsPath } from '../review-quote-details/route-path.js'
 import { routePath as linkExpiredPath } from '../link-expired/route-path.js'
 import { routePath as alreadyCommittedPath } from '../already-committed/route-path.js'
+import { isCommittedQuote } from '../../common/helpers/is-committed-quote.js'
 
 /**
  * Reads the quote a magic link is for. An expired link only needs the quote to
@@ -59,7 +60,7 @@ export const retrieveQuoteEmailLinkGetController = {
 
     // Checked before expiry: a committed quote cannot be reviewed or requested
     // again, so a new link would be of no use.
-    if (quote?.commitmentCertificateCreatedAt) {
+    if (isCommittedQuote(quote)) {
       startAlreadyCommittedSession({ request, reference })
       return h.redirect(alreadyCommittedPath).code(statusCodes.found)
     }

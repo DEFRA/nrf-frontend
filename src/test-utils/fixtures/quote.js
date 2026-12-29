@@ -63,25 +63,52 @@ export const fullQuote = {
   ]
 }
 
-/** A quote that has already been committed to, so it cannot be retrieved. */
-export const committedQuote = {
-  ...fullQuote,
-  commitmentCertificateCreatedAt: '2026-01-15T10:00:00.000Z'
+// The quote's fields that stay once it has a certificate: its EDPs move under it
+const { edps: _uncommittedEdps, ...committedQuoteFields } = fullQuote
+
+const certificateEdp = {
+  edpId: 1,
+  edpName: 'Norfolk Broads Environmental Delivery Plan',
+  levyGbp: {
+    units: 120,
+    amountExcludingVat: '4500.00',
+    amountInflationAdjusted: '4725.50'
+  }
 }
 
-/** A quote that has been committed to, as the commitment certificate shows it. */
-export const certificateQuote = {
+/** A quote that has already been committed to, so it cannot be retrieved. */
+export const committedQuote = {
+  ...committedQuoteFields,
+  commitmentCertificate: {
+    createdAt: '2026-01-15T10:00:00.000Z',
+    templateVersion: 1,
+    expiresOn: '2026-07-15',
+    organisationName: null,
+    edps: [certificateEdp]
+  }
+}
+
+/** A committed quote as a backend that sends no certificate object returns it. */
+export const committedQuoteWithoutCertificateObject = {
   ...fullQuote,
+  commitmentCertificateCreatedAt: committedQuote.commitmentCertificate.createdAt
+}
+
+/**
+ * A quote that has been committed to, as the commitment certificate shows it.
+ * The organisation was renamed after the certificate was created.
+ */
+export const certificateQuote = {
+  ...committedQuoteFields,
   boundary: {
     ...fullQuote.boundary,
     geoJsonWgs84: boundaryGeometryWgs84Text
   },
-  commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
   developerFullName: 'Trevor Barker',
   user: { defraId: mockUser.sub, email: mockUser.email },
   organisation: {
     defraId: 'org-1',
-    name: 'Greenfield Developments Ltd',
+    name: 'Greenfield Homes Ltd',
     relationshipType: 'agent'
   },
   address: {
@@ -91,15 +118,20 @@ export const certificateQuote = {
     county: '',
     postcode: 'DV1 6RP'
   },
-  edps: [
-    {
-      edpId: 1,
-      edpName: 'Norfolk',
-      levyGbp: {
-        units: 120,
-        amountExcludingVat: '4500.00',
-        amountInflationAdjusted: '4725.50'
-      }
-    }
-  ]
+  commitmentCertificate: {
+    createdAt: '2026-09-01T10:00:00.000Z',
+    templateVersion: 1,
+    expiresOn: '2027-03-01',
+    organisationName: 'Greenfield Developments Ltd',
+    edps: [certificateEdp]
+  }
+}
+
+const { commitmentCertificate, ...certificateQuoteFields } = certificateQuote
+
+/** certificateQuote as a backend that sends no certificate object returns it. */
+export const certificateQuoteWithoutCertificateObject = {
+  ...certificateQuoteFields,
+  commitmentCertificateCreatedAt: commitmentCertificate.createdAt,
+  edps: commitmentCertificate.edps
 }

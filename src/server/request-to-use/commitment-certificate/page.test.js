@@ -35,6 +35,7 @@ import {
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
   certificateQuote,
+  certificateQuoteWithoutCertificateObject,
   fullQuote,
   housingUnitsInThousands,
   housingUnitsInThousandsText
@@ -60,7 +61,13 @@ const mapHeading = 'Red line boundary'
 const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
-const individual = { ...certificateQuote, organisation: null }
+const { commitmentCertificate } = certificateQuote
+const [certificateEdp] = commitmentCertificate.edps
+const individual = {
+  ...certificateQuote,
+  organisation: null,
+  commitmentCertificate: { ...commitmentCertificate, organisationName: null }
+}
 const quoteWithNoUser = { ...agent, user: null }
 
 describe('Commitment certificate page', () => {
@@ -329,7 +336,7 @@ describe('Commitment certificate page', () => {
       `Full name: ${certificateQuote.developerFullName}`
     )
     expect(details).toHaveTextContent(
-      `Business name: ${certificateQuote.organisation.name}`
+      `Business name: ${commitmentCertificate.organisationName}`
     )
     expect(details).toHaveTextContent(
       'Address: Development Road, Development, DV1 6RP'
@@ -347,7 +354,7 @@ describe('Commitment certificate page', () => {
     expect(details).toHaveTextContent('Address:')
   })
 
-  it('should show the reference, date of issue and an expiry date 6 months later', async () => {
+  it('should show the reference, date of issue and the expiry date saved with the certificate', async () => {
     const document = await load(agent)
 
     const details = document.querySelector('.app-certificate__body p')
@@ -359,12 +366,31 @@ describe('Commitment certificate page', () => {
   it('should date the certificate by the UK day, not the UTC day', async () => {
     const document = await load({
       ...agent,
-      commitmentCertificateCreatedAt: '2026-08-31T23:30:00.000Z'
+      commitmentCertificate: {
+        ...commitmentCertificate,
+        createdAt: '2026-08-31T23:30:00.000Z'
+      }
     })
 
     const details = document.querySelector('.app-certificate__body p')
     expect(details).toHaveTextContent('Date of issue: 1 September 2026')
-    expect(details).toHaveTextContent('Expiry date: 1 March 2027')
+  })
+
+  it('should show the EDP name saved with the certificate', async () => {
+    const document = await load(agent)
+
+    expect(
+      getByText(document, `${certificateEdp.edpName}.`)
+    ).toBeInTheDocument()
+  })
+
+  it('should show the certificate from a backend that sends no certificate object', async () => {
+    const document = await load(certificateQuoteWithoutCertificateObject)
+
+    expect(document.body).toHaveTextContent('Expiry date: 1 March 2027')
+    expect(document.body).toHaveTextContent(
+      `Business name: ${certificateQuote.organisation.name}`
+    )
   })
 
   it('should show the total number of units', async () => {
@@ -374,19 +400,27 @@ describe('Commitment certificate page', () => {
       queryByText(
         document,
         new RegExp(
-          `housing with a total of ${certificateQuote.edps[0].levyGbp.units} units`
+          `housing with a total of ${certificateEdp.levyGbp.units} units`
         )
       )
     ).toBeInTheDocument()
   })
 
   it('should show housing units of a thousand or more with a comma between the thousands', async () => {
-    const [edp] = certificateQuote.edps
     const document = await load({
       ...agent,
-      edps: [
-        { ...edp, levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands } }
-      ]
+      commitmentCertificate: {
+        ...commitmentCertificate,
+        edps: [
+          {
+            ...certificateEdp,
+            levyGbp: {
+              ...certificateEdp.levyGbp,
+              units: housingUnitsInThousands
+            }
+          }
+        ]
+      }
     })
 
     expect(
@@ -629,7 +663,7 @@ describe('Commitment certificate page', () => {
     mockReadQuote(mswServer, {
       ...fullQuote,
       reference,
-      commitmentCertificateCreatedAt: null
+      commitmentCertificate: null
     })
 
     const response = await get()

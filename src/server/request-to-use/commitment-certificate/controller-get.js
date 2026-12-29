@@ -1,6 +1,7 @@
 import Boom from '@hapi/boom'
 import { getQuoteFromBackend } from '../../common/services/nrf-backend.js'
 import { checkCertificateAccess } from './check-certificate-access.js'
+import { getCertificateValues } from './get-certificate-values.js'
 import getViewModel from './get-view-model.js'
 
 export const commitmentCertificateGetController = {
@@ -9,7 +10,8 @@ export const commitmentCertificateGetController = {
       reference: request.params.reference
     })
 
-    if (!quote.commitmentCertificateCreatedAt || !quote.edps?.length) {
+    const certificate = getCertificateValues(quote)
+    if (!certificate) {
       return Boom.notFound()
     }
 
@@ -17,7 +19,7 @@ export const commitmentCertificateGetController = {
 
     return h.view(
       'request-to-use/commitment-certificate/index',
-      getViewModel(quote)
+      getViewModel({ quote, certificate })
     )
   }
 }
