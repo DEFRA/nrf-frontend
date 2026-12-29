@@ -1,12 +1,13 @@
 import {
+  certificateEdp,
   certificateQuote,
   certificateQuoteWithoutCertificateObject,
-  fullQuote
+  uncommittedQuote
 } from '../../../test-utils/fixtures/quote.js'
+import { norfolkEdpName } from '../../../test-utils/fixtures/edp-names.js'
 import { getCertificateValues } from './get-certificate-values.js'
 
 const { commitmentCertificate } = certificateQuote
-const [certificateEdp] = commitmentCertificate.edps
 
 describe('getCertificateValues', () => {
   it('should give the values saved with the certificate, not the current ones', () => {
@@ -27,13 +28,26 @@ describe('getCertificateValues', () => {
       // Six calendar months on in UK time, so an hour later in UTC across the
       // clock change
       expiresOn: new Date('2027-03-01T11:00:00.000Z'),
-      edpName: expect.stringContaining('Norfolk: Broads'),
+      edpName: norfolkEdpName,
       businessName: certificateQuote.organisation.name,
       levyGbp: certificateEdp.levyGbp
     })
   })
 
+  it('should give no business name for an individual when no certificate object is sent', () => {
+    const values = getCertificateValues({
+      ...certificateQuoteWithoutCertificateObject,
+      organisation: null
+    })
+
+    expect(values.businessName).toBeUndefined()
+  })
+
   it.each([
+    {
+      case: 'a certificate sent without its EDPs',
+      quote: { ...certificateQuote, commitmentCertificate: {} }
+    },
     {
       case: 'a certificate that committed to no EDP',
       quote: {
@@ -43,7 +57,7 @@ describe('getCertificateValues', () => {
     },
     {
       case: 'a quote that is not committed',
-      quote: { ...fullQuote, commitmentCertificate: null }
+      quote: uncommittedQuote
     },
     {
       case: 'a committed quote with no EDP and no certificate object',

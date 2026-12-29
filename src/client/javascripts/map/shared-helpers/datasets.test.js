@@ -11,6 +11,7 @@ import {
   FILL_LAYER_IDS,
   createMapDatasetsPlugin
 } from './datasets.js'
+import { norfolkEdpName } from '../../../../test-utils/fixtures/edp-names.js'
 
 describe('datasets', () => {
   it('derives ALL_LAYER_IDS from FILL_LAYER_IDS, including stroke layers', () => {
@@ -33,8 +34,7 @@ describe('datasets', () => {
       datasets: [
         expect.objectContaining({
           id: 'edp_boundaries',
-          label:
-            'Norfolk: Broads Special Area of Conservation (SAC) (Yare and Bure), Broadland Ramsar and River Wensum SAC Environmental Delivery Plan addressing nutrient pollution (2027 to 2037)',
+          label: norfolkEdpName,
           sourceLayer: 'edp_boundaries',
           showInKey: true,
           showInMenu: false,

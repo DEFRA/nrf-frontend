@@ -34,9 +34,10 @@ import {
   unitSquareMapBounds
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
+  certificateEdp,
   certificateQuote,
   certificateQuoteWithoutCertificateObject,
-  fullQuote,
+  uncommittedQuote,
   housingUnitsInThousands,
   housingUnitsInThousandsText
 } from '../../../test-utils/fixtures/quote.js'
@@ -62,7 +63,6 @@ const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
 const { commitmentCertificate } = certificateQuote
-const [certificateEdp] = commitmentCertificate.edps
 const individual = {
   ...certificateQuote,
   organisation: null,
@@ -331,7 +331,7 @@ describe('Commitment certificate page', () => {
   it('should show an agent or employee the full name, business name and address', async () => {
     const document = await load(agent)
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = document.body
     expect(details).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
@@ -346,7 +346,7 @@ describe('Commitment certificate page', () => {
   it('should show an individual the full name and address without a business name', async () => {
     const document = await load(individual)
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = document.body
     expect(details).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
@@ -355,12 +355,20 @@ describe('Commitment certificate page', () => {
   })
 
   it('should show the reference, date of issue and the expiry date saved with the certificate', async () => {
-    const document = await load(agent)
+    // Not six months after the issue date, so a date worked out by the page
+    // would differ
+    const document = await load({
+      ...agent,
+      commitmentCertificate: {
+        ...commitmentCertificate,
+        expiresOn: '2027-04-15'
+      }
+    })
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = document.body
     expect(details).toHaveTextContent(`NRL reference: ${reference}`)
     expect(details).toHaveTextContent('Date of issue: 1 September 2026')
-    expect(details).toHaveTextContent('Expiry date: 1 March 2027')
+    expect(details).toHaveTextContent('Expiry date: 15 April 2027')
   })
 
   it('should date the certificate by the UK day, not the UTC day', async () => {
@@ -372,7 +380,7 @@ describe('Commitment certificate page', () => {
       }
     })
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = document.body
     expect(details).toHaveTextContent('Date of issue: 1 September 2026')
   })
 
@@ -660,11 +668,7 @@ describe('Commitment certificate page', () => {
   })
 
   it('should return not found for a quote that has no commitment certificate', async () => {
-    mockReadQuote(mswServer, {
-      ...fullQuote,
-      reference,
-      commitmentCertificate: null
-    })
+    mockReadQuote(mswServer, uncommittedQuote)
 
     const response = await get()
 

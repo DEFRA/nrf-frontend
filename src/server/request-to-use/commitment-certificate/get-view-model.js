@@ -71,9 +71,6 @@ function getMapViewModel(quote) {
  * @returns {CertificateViewModel} view model for the commitment certificate page
  */
 export default function getViewModel({ quote, certificate }) {
-  // Local time is the UK day because the server runs in Europe/London (Dockerfile
-  // TZ, and vitest.config.js for tests); in UTC a summer certificate issued just
-  // after midnight would show the previous day
   const { issuedOn, expiresOn, edpName, businessName, levyGbp } = certificate
   const title = `${pageHeading} ${quote.reference}`
   return {
@@ -84,6 +81,9 @@ export default function getViewModel({ quote, certificate }) {
     developerFullName: quote.developerFullName,
     businessName,
     address: formatAddress(quote.address, { singleLine: true }),
+    // Local time is the UK day because the server runs in Europe/London
+    // (Dockerfile TZ, and vitest.config.js for tests); in UTC a summer
+    // certificate issued just after midnight would show the previous day
     dateOfIssue: formatDate(issuedOn),
     expiryDate: formatDate(expiresOn),
     units: formatNumber(levyGbp.units),

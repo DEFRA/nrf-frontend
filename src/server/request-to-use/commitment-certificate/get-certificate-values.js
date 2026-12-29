@@ -26,7 +26,8 @@ const certificateValidityMonths = 6
  */
 const fromCertificate = ({ createdAt, expiresOn, organisationName, edps }) => {
   // Only the Norfolk EDP exists so far, so a certificate covers exactly one
-  const [edp] = edps
+  // A certificate sent without its EDPs is not shown
+  const [edp] = edps ?? []
   return edp
     ? {
         issuedOn: new Date(createdAt),

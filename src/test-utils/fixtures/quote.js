@@ -66,7 +66,7 @@ export const fullQuote = {
 // The quote's fields that stay once it has a certificate: its EDPs move under it
 const { edps: _uncommittedEdps, ...committedQuoteFields } = fullQuote
 
-const certificateEdp = {
+export const certificateEdp = {
   edpId: 1,
   edpName: 'Norfolk Broads Environmental Delivery Plan',
   levyGbp: {
@@ -75,6 +75,12 @@ const certificateEdp = {
     amountInflationAdjusted: '4725.50'
   }
 }
+
+/** A quote with no certificate yet, as GET /quotes/{reference} returns it. */
+export const uncommittedQuote = { ...fullQuote, commitmentCertificate: null }
+
+// The committed quotes below are shaped as the backend's GET
+// /quotes/{reference} returns them
 
 /** A quote that has already been committed to, so it cannot be retrieved. */
 export const committedQuote = {

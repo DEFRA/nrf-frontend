@@ -1,7 +1,7 @@
 import {
   committedQuote,
   committedQuoteWithoutCertificateObject,
-  fullQuote
+  uncommittedQuote
 } from '../../../test-utils/fixtures/quote.js'
 import { isCommittedQuote } from './is-committed-quote.js'
 
@@ -19,7 +19,7 @@ describe('isCommittedQuote', () => {
     },
     {
       case: 'a quote with no certificate',
-      quote: { ...fullQuote, commitmentCertificate: null },
+      quote: uncommittedQuote,
       expected: false
     },
     { case: 'no quote', quote: null, expected: false }

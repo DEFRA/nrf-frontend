@@ -6,13 +6,13 @@ import {
 } from '../../common/services/nrf-backend.js'
 import { isPrefetchRequest } from '../../common/helpers/is-prefetch-request/index.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
+import { isCommittedQuote } from '../../common/helpers/is-committed-quote.js'
 import { seedSessionFromQuote } from '../helpers/seed-session-from-quote/index.js'
 import { expiredLinkSession } from '../helpers/expired-link-session/index.js'
 import { startAlreadyCommittedSession } from '../helpers/start-already-committed-session/index.js'
 import { routePath as reviewQuoteDetailsPath } from '../review-quote-details/route-path.js'
 import { routePath as linkExpiredPath } from '../link-expired/route-path.js'
 import { routePath as alreadyCommittedPath } from '../already-committed/route-path.js'
-import { isCommittedQuote } from '../../common/helpers/is-committed-quote.js'
 
 /**
  * Reads the quote a magic link is for. An expired link only needs the quote to
