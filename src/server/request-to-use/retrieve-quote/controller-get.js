@@ -6,7 +6,6 @@ import {
 } from '../../common/services/nrf-backend.js'
 import { isPrefetchRequest } from '../../common/helpers/is-prefetch-request/index.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
-import { isCommittedQuote } from '../../common/helpers/is-committed-quote.js'
 import { seedSessionFromQuote } from '../helpers/seed-session-from-quote/index.js'
 import { expiredLinkSession } from '../helpers/expired-link-session/index.js'
 import { startAlreadyCommittedSession } from '../helpers/start-already-committed-session/index.js'
@@ -60,7 +59,7 @@ export const retrieveQuoteEmailLinkGetController = {
 
     // Checked before expiry: a committed quote cannot be reviewed or requested
     // again, so a new link would be of no use.
-    if (isCommittedQuote(quote)) {
+    if (quote?.commitmentCertificateCreatedAt) {
       startAlreadyCommittedSession({ request, reference })
       return h.redirect(alreadyCommittedPath).code(statusCodes.found)
     }

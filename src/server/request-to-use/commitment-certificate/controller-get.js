@@ -1,8 +1,6 @@
 import Boom from '@hapi/boom'
-import { isCommittedQuote } from '../../common/helpers/is-committed-quote.js'
 import { getQuoteFromBackend } from '../../common/services/nrf-backend.js'
 import { checkCertificateAccess } from './check-certificate-access.js'
-import { getCertificateValues } from './get-certificate-values.js'
 import getViewModel from './get-view-model.js'
 
 export const commitmentCertificateGetController = {
@@ -11,19 +9,7 @@ export const commitmentCertificateGetController = {
       reference: request.params.reference
     })
 
-    const certificate = getCertificateValues(quote)
-    if (!certificate) {
-      if (isCommittedQuote(quote)) {
-        request.logger.warn(
-          {
-            event: {
-              action: 'commitment-certificate-view',
-              reason: 'no-committed-edp'
-            }
-          },
-          `Commitment certificate ${quote.reference} cannot be shown: it has no committed EDP`
-        )
-      }
+    if (!quote.commitmentCertificate || !quote.edps?.length) {
       return Boom.notFound()
     }
 
@@ -31,7 +17,7 @@ export const commitmentCertificateGetController = {
 
     return h.view(
       'request-to-use/commitment-certificate/index',
-      getViewModel({ quote, certificate })
+      getViewModel(quote)
     )
   }
 }

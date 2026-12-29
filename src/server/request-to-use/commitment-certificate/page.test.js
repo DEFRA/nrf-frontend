@@ -34,14 +34,8 @@ import {
   unitSquareMapBounds
 } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
-  certificateEdp,
-  certificateExpiryDateText,
-  certificateInflationAdjustedAmountText,
-  certificateIssueDateText,
-  certificateProvisionalAmountText,
   certificateQuote,
-  certificateQuoteWithoutCertificateObject,
-  uncommittedQuote,
+  fullQuote,
   housingUnitsInThousands,
   housingUnitsInThousandsText
 } from '../../../test-utils/fixtures/quote.js'
@@ -62,15 +56,24 @@ const metricNames = () => mockPutMetric.mock.calls.map(([name]) => name)
 const { reference } = certificateQuote
 const pagePath = `/request-to-use/commitment-certificate/${reference}`
 const mapId = 'certificate-boundary-map'
+
+/**
+ * @param {Document} document
+ * @returns {HTMLElement} the paragraph with the certificate's name, address, reference and dates
+ */
+const getDetails = (document) =>
+  getByText(document, 'NRL reference:').closest('p')
 const mapHeading = 'Red line boundary'
 const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
-const { commitmentCertificate } = certificateQuote
 const individual = {
   ...certificateQuote,
   organisation: null,
-  commitmentCertificate: { ...commitmentCertificate, organisationName: null }
+  commitmentCertificate: {
+    ...certificateQuote.commitmentCertificate,
+    organisationName: null
+  }
 }
 const quoteWithNoUser = { ...agent, user: null }
 
@@ -335,13 +338,14 @@ describe('Commitment certificate page', () => {
   it('should show an agent or employee the full name, business name and address', async () => {
     const document = await load(agent)
 
-    expect(document.body).toHaveTextContent(
+    const details = getDetails(document)
+    expect(details).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
-    expect(document.body).toHaveTextContent(
-      `Business name: ${commitmentCertificate.organisationName}`
+    expect(details).toHaveTextContent(
+      `Business name: ${certificateQuote.commitmentCertificate.organisationName}`
     )
-    expect(document.body).toHaveTextContent(
+    expect(details).toHaveTextContent(
       'Address: Development Road, Development, DV1 6RP'
     )
   })
@@ -349,11 +353,12 @@ describe('Commitment certificate page', () => {
   it('should show an individual the full name and address without a business name', async () => {
     const document = await load(individual)
 
-    expect(document.body).toHaveTextContent(
+    const details = getDetails(document)
+    expect(details).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
-    expect(document.body).not.toHaveTextContent('Business name')
-    expect(document.body).toHaveTextContent('Address:')
+    expect(details).not.toHaveTextContent('Business name')
+    expect(details).toHaveTextContent('Address:')
   })
 
   it('should show the reference, date of issue and the expiry date saved with the certificate', async () => {
@@ -362,49 +367,33 @@ describe('Commitment certificate page', () => {
     const document = await load({
       ...agent,
       commitmentCertificate: {
-        ...commitmentCertificate,
+        ...agent.commitmentCertificate,
         expiresOn: '2027-04-15'
       }
     })
 
-    expect(document.body).toHaveTextContent(`NRL reference: ${reference}`)
-    expect(document.body).toHaveTextContent(
-      `Date of issue: ${certificateIssueDateText}`
-    )
-    expect(document.body).toHaveTextContent('Expiry date: 15 April 2027')
+    const details = getDetails(document)
+    expect(details).toHaveTextContent(`NRL reference: ${reference}`)
+    expect(details).toHaveTextContent('Date of issue: 1 September 2026')
+    expect(details).toHaveTextContent('Expiry date: 15 April 2027')
   })
 
   it('should date the certificate by the UK day, not the UTC day', async () => {
     const document = await load({
       ...agent,
-      commitmentCertificate: {
-        ...commitmentCertificate,
-        createdAt: '2026-08-31T23:30:00.000Z'
-      }
+      commitmentCertificateCreatedAt: '2026-08-31T23:30:00.000Z'
     })
 
-    expect(document.body).toHaveTextContent(
-      `Date of issue: ${certificateIssueDateText}`
-    )
+    const details = getDetails(document)
+    expect(details).toHaveTextContent('Date of issue: 1 September 2026')
   })
 
-  it('should show the EDP name saved with the certificate', async () => {
+  it('should show the EDP name saved with the levy', async () => {
     const document = await load(agent)
 
     expect(
-      getByText(document, `${certificateEdp.edpName}.`)
+      getByText(document, `${certificateQuote.edps[0].edpName}.`)
     ).toBeInTheDocument()
-  })
-
-  it('should show the certificate from a backend that sends no certificate object', async () => {
-    const document = await load(certificateQuoteWithoutCertificateObject)
-
-    expect(document.body).toHaveTextContent(
-      `Expiry date: ${certificateExpiryDateText}`
-    )
-    expect(document.body).toHaveTextContent(
-      `Business name: ${certificateQuote.organisation.name}`
-    )
   })
 
   it('should show the total number of units', async () => {
@@ -414,27 +403,19 @@ describe('Commitment certificate page', () => {
       queryByText(
         document,
         new RegExp(
-          `housing with a total of ${certificateEdp.levyGbp.units} units`
+          `housing with a total of ${certificateQuote.edps[0].levyGbp.units} units`
         )
       )
     ).toBeInTheDocument()
   })
 
   it('should show housing units of a thousand or more with a comma between the thousands', async () => {
+    const [edp] = certificateQuote.edps
     const document = await load({
       ...agent,
-      commitmentCertificate: {
-        ...commitmentCertificate,
-        edps: [
-          {
-            ...certificateEdp,
-            levyGbp: {
-              ...certificateEdp.levyGbp,
-              units: housingUnitsInThousands
-            }
-          }
-        ]
-      }
+      edps: [
+        { ...edp, levyGbp: { ...edp.levyGbp, units: housingUnitsInThousands } }
+      ]
     })
 
     expect(
@@ -546,15 +527,8 @@ describe('Commitment certificate page', () => {
   it('should show the levy amounts excluding VAT', async () => {
     const document = await load(agent)
 
-    expect(
-      queryByText(document, `${certificateProvisionalAmountText} (plus VAT)`)
-    ).toBeInTheDocument()
-    expect(
-      queryByText(
-        document,
-        `${certificateInflationAdjustedAmountText} (plus VAT)`
-      )
-    ).toBeInTheDocument()
+    expect(queryByText(document, '£4,500 (plus VAT)')).toBeInTheDocument()
+    expect(queryByText(document, '£4,725.50 (plus VAT)')).toBeInTheDocument()
   })
 
   it('should show the common nutrient wording', async () => {
@@ -680,8 +654,21 @@ describe('Commitment certificate page', () => {
     expect(response.statusCode).toBe(404)
   })
 
+  it('should return not found for a certificate that has no EDP', async () => {
+    mockReadQuote(mswServer, { ...certificateQuote, edps: [] })
+
+    const response = await get()
+
+    expect(response.statusCode).toBe(404)
+  })
+
   it('should return not found for a quote that has no commitment certificate', async () => {
-    mockReadQuote(mswServer, uncommittedQuote)
+    mockReadQuote(mswServer, {
+      ...fullQuote,
+      reference,
+      commitmentCertificateCreatedAt: null,
+      commitmentCertificate: null
+    })
 
     const response = await get()
 

@@ -15,17 +15,9 @@ export const savedQuote = {
   }
 }
 
-const { edps: _uncommittedEdps, ...savedQuoteFields } = savedQuote
-
 // A saved quote that has since been committed to, so its magic link must not
 // open the review and amend page.
 export const committedSavedQuote = {
-  ...savedQuoteFields,
-  commitmentCertificate: committedQuote.commitmentCertificate
-}
-
-/** committedSavedQuote as a backend that sends no certificate object returns it. */
-export const committedSavedQuoteWithoutCertificateObject = {
   ...savedQuote,
-  commitmentCertificateCreatedAt: committedQuote.commitmentCertificate.createdAt
+  commitmentCertificateCreatedAt: committedQuote.commitmentCertificateCreatedAt
 }

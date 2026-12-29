@@ -15,9 +15,12 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
 /**
  * @typedef {object} CertificateQuote
  * @property {string} reference
+ * @property {string} commitmentCertificateCreatedAt - ISO 8601 date-time
  * @property {string | null} developerFullName
  * @property {import('../../common/types/backend-quote.js').BackendQuote['boundary']} boundary
+ * @property {import('../../common/types/backend-quote.js').CommitmentCertificate} commitmentCertificate
  * @property {{ addressLine1: string, addressLine2?: string, townOrCity: string, county?: string, postcode: string } | null} address
+ * @property {{ edpName: string, levyGbp: { units: number, amountExcludingVat: string, amountInflationAdjusted: string } }[]} edps
  */
 
 /**
@@ -27,7 +30,7 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  * @property {string} nrlReference
  * @property {string} edpName
  * @property {string | null} developerFullName
- * @property {string | null | undefined} businessName - not set for an individual
+ * @property {string | null} businessName - null for an individual
  * @property {string} address
  * @property {string} dateOfIssue
  * @property {string} expiryDate
@@ -65,35 +68,37 @@ function getMapViewModel(quote) {
 }
 
 /**
- * @param {object} params
- * @param {CertificateQuote} params.quote - a quote that has been committed to
- * @param {import('./get-certificate-values.js').CertificateValues} params.certificate
+ * @param {CertificateQuote} quote - a quote that has been committed to
  * @returns {CertificateViewModel} view model for the commitment certificate page
  */
-export default function getViewModel({ quote, certificate }) {
-  const { issuedOn, expiresOn, edpName, businessName, levyGbp } = certificate
+export default function getViewModel(quote) {
+  // Only the Norfolk EDP exists so far, so a certificate covers one EDP
+  const [edp] = quote.edps
+  // Local time is the UK day because the server runs in Europe/London (Dockerfile
+  // TZ, and vitest.config.js for tests); in UTC a summer certificate issued just
+  // after midnight would show the previous day
+  const issuedOn = new Date(quote.commitmentCertificateCreatedAt)
+  const { expiresOn, organisationName } = quote.commitmentCertificate
   const title = `${pageHeading} ${quote.reference}`
   return {
     pageTitle: getPageTitle(title),
     pageHeading,
     nrlReference: quote.reference,
-    edpName,
+    edpName: edp.edpName,
     developerFullName: quote.developerFullName,
-    businessName,
+    businessName: organisationName,
     address: formatAddress(quote.address, { singleLine: true }),
-    // Local time is the UK day because the server runs in Europe/London
-    // (Dockerfile TZ, and vitest.config.js for tests); in UTC a summer
-    // certificate issued just after midnight would show the previous day
     dateOfIssue: formatDate(issuedOn),
     expiryDate: formatDate(expiresOn),
-    units: formatNumber(levyGbp.units),
+    units: formatNumber(edp.levyGbp.units),
     ...getMapViewModel(quote),
-    provisionalAmount: formatCurrency(levyGbp.amountExcludingVat, {
+    provisionalAmount: formatCurrency(edp.levyGbp.amountExcludingVat, {
       hideZeroPence: true
     }),
-    inflationAdjustedAmount: formatCurrency(levyGbp.amountInflationAdjusted, {
-      hideZeroPence: true
-    }),
+    inflationAdjustedAmount: formatCurrency(
+      edp.levyGbp.amountInflationAdjusted,
+      { hideZeroPence: true }
+    ),
     habitatsRegulationsUrl,
     callChargesUrl
   }

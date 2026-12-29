@@ -63,41 +63,10 @@ export const fullQuote = {
   ]
 }
 
-// The quote's fields that stay once it has a certificate: its EDPs move under it
-const { edps: _uncommittedEdps, ...committedQuoteFields } = fullQuote
-
-export const certificateEdp = {
-  edpId: 1,
-  edpName: 'Norfolk Broads Environmental Delivery Plan',
-  levyGbp: {
-    units: 120,
-    amountExcludingVat: '4500.00',
-    amountInflationAdjusted: '4725.50'
-  }
-}
-
-/** A quote with no certificate yet, as GET /quotes/{reference} returns it. */
-export const uncommittedQuote = { ...fullQuote, commitmentCertificate: null }
-
-// The committed quotes below are shaped as the backend's GET
-// /quotes/{reference} returns them
-
 /** A quote that has already been committed to, so it cannot be retrieved. */
 export const committedQuote = {
-  ...committedQuoteFields,
-  commitmentCertificate: {
-    createdAt: '2026-01-15T10:00:00.000Z',
-    templateVersion: 1,
-    expiresOn: '2026-07-15',
-    organisationName: null,
-    edps: [certificateEdp]
-  }
-}
-
-/** A committed quote as a backend that sends no certificate object returns it. */
-export const committedQuoteWithoutCertificateObject = {
   ...fullQuote,
-  commitmentCertificateCreatedAt: committedQuote.commitmentCertificate.createdAt
+  commitmentCertificateCreatedAt: '2026-01-15T10:00:00.000Z'
 }
 
 /**
@@ -105,10 +74,16 @@ export const committedQuoteWithoutCertificateObject = {
  * The organisation was renamed after the certificate was created.
  */
 export const certificateQuote = {
-  ...committedQuoteFields,
+  ...fullQuote,
   boundary: {
     ...fullQuote.boundary,
     geoJsonWgs84: boundaryGeometryWgs84Text
+  },
+  commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
+  commitmentCertificate: {
+    templateVersion: 1,
+    expiresOn: '2027-03-01',
+    organisationName: 'Greenfield Developments Ltd'
   },
   developerFullName: 'Trevor Barker',
   user: { defraId: mockUser.sub, email: mockUser.email },
@@ -124,32 +99,15 @@ export const certificateQuote = {
     county: '',
     postcode: 'DV1 6RP'
   },
-  commitmentCertificate: {
-    createdAt: '2026-09-01T10:00:00.000Z',
-    templateVersion: 1,
-    expiresOn: '2027-03-01',
-    organisationName: 'Greenfield Developments Ltd',
-    edps: [certificateEdp]
-  }
-}
-
-// How the certificate page shows certificateQuote's dates and levy amounts
-export const certificateIssueDateText = '1 September 2026'
-export const certificateExpiryDateText = '1 March 2027'
-export const certificateProvisionalAmountText = '£4,500'
-export const certificateInflationAdjustedAmountText = '£4,725.50'
-
-const { commitmentCertificate, ...certificateQuoteFields } = certificateQuote
-
-/** certificateQuote with a certificate that committed to no EDP. */
-export const certificateQuoteWithoutEdp = {
-  ...certificateQuote,
-  commitmentCertificate: { ...commitmentCertificate, edps: [] }
-}
-
-/** certificateQuote as a backend that sends no certificate object returns it. */
-export const certificateQuoteWithoutCertificateObject = {
-  ...certificateQuoteFields,
-  commitmentCertificateCreatedAt: commitmentCertificate.createdAt,
-  edps: commitmentCertificate.edps
+  edps: [
+    {
+      edpId: 1,
+      edpName: 'Norfolk Broads Environmental Delivery Plan',
+      levyGbp: {
+        units: 120,
+        amountExcludingVat: '4500.00',
+        amountInflationAdjusted: '4725.50'
+      }
+    }
+  ]
 }

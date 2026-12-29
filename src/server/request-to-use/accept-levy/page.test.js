@@ -14,7 +14,6 @@ import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
 import { expectFieldsetError } from '../../../test-utils/assertions.js'
-import { norfolkEdpName } from '../../../test-utils/fixtures/edp-names.js'
 
 const mswServer = setupMswServer()
 
@@ -109,7 +108,7 @@ describe('Do you accept this nature restoration levy amount page', () => {
     expect(
       getByText(
         document,
-        `Your relevant development is planned in: ${norfolkEdpName}.`
+        'Your relevant development is planned in: Norfolk: Broads Special Area of Conservation (SAC) (Yare and Bure), Broadland Ramsar and River Wensum SAC Environmental Delivery Plan addressing nutrient pollution (2027 to 2037).'
       )
     ).toBeInTheDocument()
   })

@@ -10,7 +10,6 @@ import {
 } from '../../../test-utils/mock-get-quote.js'
 import {
   committedSavedQuote,
-  committedSavedQuoteWithoutCertificateObject,
   savedQuote
 } from '../../../test-utils/fixtures/saved-quote.js'
 import { magicLinkToken } from '../../../test-utils/fixtures/magic-link-token.js'
@@ -54,15 +53,6 @@ describe('Retrieve quote magic link', () => {
     const response = await openLink()
 
     expect(response.headers.location).not.toContain(token)
-  })
-
-  it('should treat a quote as committed when the backend sends no certificate object', async () => {
-    mockRedeemToken(mswServer, { accessStatus: 'valid' })
-    mockReadQuote(mswServer, committedSavedQuoteWithoutCertificateObject)
-
-    const response = await openLink()
-
-    expect(response.headers.location).toBe(alreadyCommittedPath)
   })
 
   describe.each([

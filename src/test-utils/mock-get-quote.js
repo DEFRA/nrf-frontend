@@ -29,7 +29,7 @@ export const mockEmailQuoteLink = (mswServer, matchingQuote = fullQuote) => {
           reference === matchingQuote.reference &&
           email.toLowerCase() === matchingQuote.email.address.toLowerCase()
         const committed =
-          matched && Boolean(matchingQuote.commitmentCertificate)
+          matched && Boolean(matchingQuote.commitmentCertificateCreatedAt)
         return HttpResponse.json({ matched, committed })
       }
     )
