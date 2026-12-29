@@ -12,6 +12,15 @@ import { createLogger } from '../helpers/logging/logger.js'
 
 const logger = createLogger()
 
+const COMMITMENT_CERTIFICATE_CREATED = 'created'
+
+/**
+ * What Wreck resolves with.
+ * @typedef {object} WreckResponse
+ * @property {import('http').IncomingMessage} res
+ * @property {unknown} payload
+ */
+
 /**
  * Build headers for backend calls: trace header, any extra headers, and the
  * service-to-service x-api-key when configured.
@@ -248,20 +257,18 @@ export const isInvitedToPrivateBeta = async ({ email }) => {
   return payload.hasAccess === true
 }
 
-export const patchRequestToBackend = async ({ endpointPath, payload }) => {
-  try {
-    const url = `${config.get('backend').apiUrl}${endpointPath}`
-    const response = await Wreck.patch(url, {
-      payload,
-      json: true,
-      headers: backendHeaders()
-    })
-    return response
-  } catch (error) {
-    logger.error(error, 'PATCH request to backend failed')
-    throw error
-  }
-}
+/**
+ * Sends a PATCH request to the backend. A failure is thrown but not logged, as
+ * only the caller knows whether the backend's refusal is an expected outcome.
+ * @param {{ endpointPath: string, payload: Record<string, unknown> }} params
+ * @returns {Promise<WreckResponse>} the backend's response
+ */
+export const patchRequestToBackend = async ({ endpointPath, payload }) =>
+  Wreck.patch(`${config.get('backend').apiUrl}${endpointPath}`, {
+    payload,
+    json: true,
+    headers: backendHeaders()
+  })
 
 /**
  * Sends a DELETE request to the backend. Whatever went wrong upstream — the
@@ -269,7 +276,7 @@ export const patchRequestToBackend = async ({ endpointPath, payload }) => {
  * the user sees the 500 error page, so every failure is wrapped as an internal
  * error rather than rethrown (a rethrown Wreck 404 would render the 404 page).
  * @param {{ endpointPath: string }} params
- * @returns {Promise<{ res: import('http').IncomingMessage, payload: unknown }>} the Wreck response ({ res, payload })
+ * @returns {Promise<WreckResponse>} the backend's response
  */
 export const deleteRequestToBackend = async ({ endpointPath }) => {
   try {
@@ -289,17 +296,27 @@ export const deleteRequestToBackend = async ({ endpointPath }) => {
 }
 
 /**
+ * Whether the backend refused the commitment certificate because the EDP does
+ * not have enough capacity remaining.
+ * @param {Boom.Boom<{ payload?: { outcome?: string } }>} error - the error Wreck threw
+ * @returns {boolean}
+ */
+const isNotEnoughCapacity = (error) =>
+  error.data?.payload?.outcome === CAPACITY_OUTCOMES.notEnoughCapacity
+
+/**
  * Records that the commitment certificate has been created for the quote,
  * with the levy calculation the user accepted, which the backend adds to the
  * quote's calculation history, and the request to use answers, which it saves
- * on the quote. The backend rejects a repeat call, and whatever went wrong
- * upstream the user sees the 500 error page, so every failure is wrapped as an
- * internal error.
+ * on the quote. The backend checks the EDP's remaining capacity again first,
+ * and creates nothing when there is not enough. The backend rejects a repeat
+ * call, and whatever else went wrong upstream the user sees the 500 error
+ * page, so every other failure is wrapped as an internal error.
  * @param {object} params
  * @param {string} params.reference
  * @param {import('./nrf-impact-assessor.js').LevyCalculation} params.levy the impact assessor's recalculation, as saved in the request to use session
  * @param {import('../../request-to-use/helpers/build-request-to-use-answers/index.js').RequestToUseAnswers} params.answers
- * @returns {Promise<{ res: import('http').IncomingMessage, payload: unknown }>} the Wreck response ({ res, payload })
+ * @returns {Promise<'created' | 'not_enough_capacity'>}
  */
 export const createCommitmentCertificateInBackend = async ({
   reference,
@@ -307,11 +324,19 @@ export const createCommitmentCertificateInBackend = async ({
   answers
 }) => {
   try {
-    return await patchRequestToBackend({
+    await patchRequestToBackend({
       endpointPath: `/quotes/${reference}/commitment-certificate`,
       payload: { createCommitmentCertificate: true, levy, ...answers }
     })
+    return COMMITMENT_CERTIFICATE_CREATED
   } catch (error) {
+    if (isNotEnoughCapacity(error)) {
+      logger.info(
+        { event: { action: 'commitment-certificate-refused' } },
+        `Commitment certificate refused for ${reference}: not enough capacity`
+      )
+      return CAPACITY_OUTCOMES.notEnoughCapacity
+    }
     logger.error(
       error,
       `Commitment certificate request to backend failed for ${reference}`

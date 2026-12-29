@@ -7,7 +7,10 @@ import { saveDrawnBoundary } from '../../../test-utils/save-drawn-boundary.js'
 import { getResponse } from '../../../test-utils/get-response.js'
 import { getYarCookie } from '../../../test-utils/yar-cookie.js'
 import { withCompleteQuoteSession } from '../../../test-utils/with-complete-quote-session.js'
-import { mockCommitmentCertificate } from '../../../test-utils/mock-get-quote.js'
+import {
+  mockCommitmentCertificate,
+  mockCompareBoundaries
+} from '../../../test-utils/mock-get-quote.js'
 import { findSummaryListRowElement } from '../../../test-utils/find-summary-list-row.js'
 import { expectFieldsetError } from '../../../test-utils/assertions.js'
 import {
@@ -25,18 +28,24 @@ import {
 } from '../../../test-utils/fixtures/review-details-personas.js'
 import {
   checkYourAnswersSessions,
+  committedAmendmentAnswers,
   incompleteCheckYourAnswersSessions
 } from '../../../test-utils/fixtures/check-your-answers-sessions.js'
 import { incompleteCheckYourAnswersScenarios } from '../../../test-utils/fixtures/incomplete-check-your-answers-scenarios.js'
 import { defraIdAccountEmail } from '../../../test-utils/fixtures/mock-user.js'
+import { notEnoughCapacityResponse } from '../../../test-utils/fixtures/capacity-outcome.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
-import { requestToUseCheckYourAnswersTitle } from '../../../test-utils/fixtures/page-titles.js'
+import {
+  notEnoughCapacityPageHeading,
+  requestToUseCheckYourAnswersTitle
+} from '../../../test-utils/fixtures/page-titles.js'
 import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import { redrawnBoundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
   changedHousingUnits,
-  fullQuote
+  fullQuote,
+  originalNrlReference
 } from '../../../test-utils/fixtures/quote.js'
 
 const pagePath = '/request-to-use/check-your-answers'
@@ -49,6 +58,8 @@ const startPath = '/manage/start-page'
 const reviewQuoteDetailsPath = '/request-to-use/review-quote-details'
 const incompleteAnswersHeading = 'Your details are incomplete'
 const acceptLevyPath = '/request-to-use/accept-levy'
+const notEnoughCapacityFromHerePath =
+  '/request-to-use/not-enough-capacity?change=true'
 
 // The summary rows come from the persona snapshot and the signed-in user's
 // own name, so the page tests sign in as each persona. The backend mocks are
@@ -725,20 +736,136 @@ describe('Check your answers page', () => {
     expect(queryByRole(nextPage, 'alert')).toBeNull()
   })
 
-  it.each([404, 409, 500])(
-    'should show the 500 error page when the backend responds with %i',
-    async (status) => {
-      mockCommitmentCertificate(mswServer, { status })
+  const submitPage = (cookie) =>
+    submitForm({
+      requestUrl: pagePath,
+      server: getAppServer(),
+      formData: { confirmInformation: 'Yes' },
+      cookie
+    })
 
-      const { response, document } = await submitForm({
-        requestUrl: pagePath,
+  /**
+   * Signs in with an amendment's answers, saved once so the test can change
+   * them.
+   * @param {import('../../common/types/session.js').RequestToUseSessionData} amendmentAnswers
+   * @returns {Promise<string>} the cookie
+   */
+  const signInWithAmendment = async (amendmentAnswers) => {
+    const cookie = await signInWithAnswers({
+      claims: singleOrgEmployeeClaims,
+      session: { ...checkYourAnswersSessions.employee, ...amendmentAnswers }
+    })
+    seededSession = null
+    return cookie
+  }
+
+  it('should show the not enough capacity page, with a Back link to this page, when the backend refuses the units', async () => {
+    mockCommitmentCertificate(mswServer, {
+      status: 422,
+      body: notEnoughCapacityResponse
+    })
+    const cookie = await signInWithAnswers({
+      claims: singleOrgEmployeeClaims,
+      session: checkYourAnswersSessions.employee
+    })
+
+    const { response } = await submitPage(cookie)
+
+    expect(response.statusCode).toBe(303)
+    expect(response.headers.location).toBe(notEnoughCapacityFromHerePath)
+    const refusedPage = await loadPage({
+      requestUrl: response.headers.location,
+      server: getAppServer(),
+      cookie
+    })
+    expect(getByRole(refusedPage, 'heading', { level: 1 })).toHaveTextContent(
+      notEnoughCapacityPageHeading
+    )
+    expect(getByRole(refusedPage, 'link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      pageBackLinkPath
+    )
+  })
+
+  it.each([
+    {
+      change: 'the development is no longer an amendment',
+      requestUrl: '/request-to-use/change/variation',
+      formData: { variation: 'no' },
+      amendment: { isAmendment: false }
+    },
+    {
+      change: 'the original permission did not rely on the levy',
+      requestUrl: '/request-to-use/change/original-committed',
+      formData: { originalCommitted: 'no' },
+      amendment: { isAmendment: true, isOriginalNrl: false }
+    }
+  ])(
+    'should submit the changed answer, without going back to the review page, when $change',
+    async ({ requestUrl, formData, amendment }) => {
+      const requests = mockCommitmentCertificate(mswServer)
+      const signedInCookie = await signInWithAmendment(
+        committedAmendmentAnswers
+      )
+
+      const { cookie } = await submitForm({
+        requestUrl,
         server: getAppServer(),
-        formData: { confirmInformation: 'Yes' },
-        cookie: await signInWithAnswers({
+        formData,
+        cookie: signedInCookie
+      })
+      const { response } = await submitPage(cookie)
+
+      expect(response.statusCode).toBe(303)
+      expect(response.headers.location).toBe('/request-to-use/confirmation')
+      expect(requests).toEqual([expect.objectContaining({ amendment })])
+    }
+  )
+
+  it('should not submit straight after entering a reference whose certificate covers all the units', async () => {
+    const requests = mockCommitmentCertificate(mswServer)
+    mockCompareBoundaries(mswServer, { originalCoversUnits: true })
+    const signedInCookie = await signInWithAmendment({
+      variation: 'yes',
+      originalCommitted: 'yes'
+    })
+
+    const { response: changeResponse, cookie } = await submitForm({
+      requestUrl: '/request-to-use/change/original-reference',
+      server: getAppServer(),
+      formData: { originalReference: originalNrlReference },
+      cookie: signedInCookie
+    })
+    expect(changeResponse.headers.location).toBe(
+      '/request-to-use/use-original-commitment'
+    )
+
+    const { response, document } = await submitPage(cookie)
+
+    expect(response.statusCode).toBe(400)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      incompleteAnswersHeading
+    )
+    expect(requests).toEqual([])
+  })
+
+  it.each([
+    ['404', { status: 404 }],
+    ['409', { status: 409 }],
+    ['500', { status: 500 }],
+    ['422 and no outcome', { status: 422 }],
+    ['422 and an unknown outcome', { status: 422, body: { outcome: 'other' } }]
+  ])(
+    'should show the 500 error page when the backend responds with %s',
+    async (_, backendResponse) => {
+      mockCommitmentCertificate(mswServer, backendResponse)
+
+      const { response, document } = await submitPage(
+        await signInWithAnswers({
           claims: singleOrgEmployeeClaims,
           session: checkYourAnswersSessions.employee
         })
-      })
+      )
 
       expect(response.statusCode).toBe(500)
       expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
