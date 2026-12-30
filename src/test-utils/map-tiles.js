@@ -8,16 +8,17 @@ import { config } from '../config/config.js'
  * @param {object} params
  * @param {import('msw/node').SetupServer} params.mswServer
  * @param {string} params.path
- * @param {string} params.body
+ * @param {string | Buffer} params.body
+ * @param {Record<string, string>} [params.headers]
  * @returns {import('vitest').Mock} called once for each request that reaches
  * the impact assessor
  */
-export function publishMapTile({ mswServer, path, body }) {
+export function publishMapTile({ mswServer, path, body, headers = {} }) {
   const upstreamCalls = vi.fn()
   mswServer.use(
     http.get(`${config.get('impactAssessor.baseUrl')}/${path}`, () => {
       upstreamCalls()
-      return new HttpResponse(body)
+      return new HttpResponse(body, { headers })
     })
   )
   return upstreamCalls

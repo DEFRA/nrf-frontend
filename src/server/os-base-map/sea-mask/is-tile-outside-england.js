@@ -15,8 +15,10 @@ function tileToLatitude({ y, z }) {
   return (Math.atan(Math.sinh(mercatorY)) * degreesInHalfCircle) / Math.PI
 }
 
+/** @typedef {{ z: number, x: number, y: number }} TileAddress */
+
 /**
- * @param {{ z: number, x: number, y: number }} tile
+ * @param {TileAddress} tile
  * @returns {boolean}
  */
 export function isTileOutsideEngland({ z, x, y }) {

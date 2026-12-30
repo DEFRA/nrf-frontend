@@ -3,6 +3,7 @@ import { http, HttpResponse, delay } from 'msw'
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
 import { statusCodes } from '../../common/constants/status-codes.js'
+import { createLogger } from '../../common/helpers/logging/logger.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
 import { setupTileCache } from '../../../test-utils/setup-tile-cache.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
@@ -81,6 +82,7 @@ describe('sea mask tile route', () => {
   })
 
   it('serves an empty tile rather than an error when Ordnance Survey fails', async () => {
+    const logWarning = vi.spyOn(createLogger(), 'warn')
     mswServer.use(
       http.get(osTileUrl, () =>
         HttpResponse.text('upstream down', {
@@ -97,6 +99,10 @@ describe('sea mask tile route', () => {
     expect(response.statusCode).toBe(204)
     expect(response.rawPayload).toHaveLength(0)
     expect(response.headers['cache-control']).toContain('no-store')
+    expect(logWarning).toHaveBeenCalledWith(
+      expect.anything(),
+      'Sea mask upstream tile request failed: 11/1033/670 returned 503'
+    )
   })
 
   it('serves an empty tile when Ordnance Survey is too slow to respond', async () => {

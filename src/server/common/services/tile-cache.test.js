@@ -1,6 +1,9 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { aerialTilePath } from '../../../test-utils/fixtures/map-tiles.js'
+import {
+  aerialTilePath,
+  uncachedAerialTilePath
+} from '../../../test-utils/fixtures/map-tiles.js'
 
 function makeScanStream(batches, error) {
   const emitter = new EventEmitter()
@@ -89,7 +92,7 @@ describe('tile-cache', () => {
       'aerial_proxy/a/b/c',
       'aerial_proxy/15/16367/10896.png',
       'aerial_proxy/15/16367/10896/extra',
-      'aerial_proxy/15/16367/10896'
+      uncachedAerialTilePath
     ])('rejects non-tile path %s', (path) => {
       expect(isCacheableTilePath(path)).toBe(false)
     })
@@ -102,7 +105,7 @@ describe('tile-cache', () => {
       'aerial_proxy/8/127/85',
       aerialTilePath,
       'aerial_proxy/14/8183/5448',
-      'aerial_proxy/15/16367/10896'
+      uncachedAerialTilePath
     ])('accepts aerial path %s', (path) => {
       expect(isAerialTilePath(path)).toBe(true)
     })
@@ -184,7 +187,7 @@ describe('tile-cache', () => {
     it('writes an aerial tile under the shared tile: prefix', async () => {
       const buffer = Buffer.from('aerial')
 
-      await setCachedTile('aerial_proxy/15/16367/10896', buffer)
+      await setCachedTile(uncachedAerialTilePath, buffer)
 
       expect(mockClient.set).toHaveBeenCalledWith(
         'tile:aerial_proxy/15/16367/10896',
@@ -307,8 +310,8 @@ describe('tile-cache', () => {
       await clearTileCache()
 
       expect(mockLogger.info).toHaveBeenCalledWith(
-        { keyCount: 1 },
-        'Tile cache cleared'
+        { event: { action: 'tile-cache-clear' } },
+        'Tile cache cleared, keys deleted: 1'
       )
     })
 

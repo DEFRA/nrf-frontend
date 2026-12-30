@@ -1,6 +1,7 @@
 import { config } from '../../../config/config.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
 import { privateCacheControl } from '../../common/helpers/private-cache-control.js'
+import { mvtContentType } from '../../common/constants/content-types.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { getOrdnanceSurveyMapUrl } from '../ordnance-survey-url.js'
 import { osMaxAgeSeconds, osStaleSeconds } from '../os-cache-lifetimes.js'
@@ -13,7 +14,6 @@ import { isTileOutsideEngland } from './is-tile-outside-england.js'
 import { tileParamsSchema } from './tile-params-validation.js'
 
 const logger = createLogger()
-const mvtContentType = 'application/vnd.mapbox-vector-tile'
 const cacheControlHeader = 'cache-control'
 
 export const seaMaskRoutePath = '/os-base-map/sea-mask'
@@ -49,11 +49,12 @@ function emptyTile(h) {
 }
 
 /**
- * @param {import('@hapi/hapi').ResponseToolkit} h
- * @param {Buffer} tile
+ * @param {object} params
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {Buffer} params.tile
  * @returns {import('@hapi/hapi').ResponseObject}
  */
-function seaTile(h, tile) {
+function seaTile({ h, tile }) {
   return h
     .response(tile)
     .type(mvtContentType)
@@ -61,7 +62,7 @@ function seaTile(h, tile) {
 }
 
 /**
- * @param {{ z: number, x: number, y: number }} params
+ * @param {import('./is-tile-outside-england.js').TileAddress} params
  * @returns {Promise<Buffer|null>}
  */
 async function fetchLandTile({ z, x, y }) {
@@ -75,8 +76,8 @@ async function fetchLandTile({ z, x, y }) {
 
   if (!response.ok) {
     logger.warn(
-      { z, x, y, status: response.status },
-      'Sea mask upstream tile request failed'
+      { event: { action: 'sea-mask-response', reason: 'upstream-error' } },
+      `Sea mask upstream tile request failed: ${z}/${x}/${y} returned ${response.status}`
     )
     return null
   }
@@ -89,7 +90,7 @@ async function fetchLandTile({ z, x, y }) {
  * Only for a short time: the mask is derived from Ordnance Survey data, which
  * may be cached temporarily for performance but never stored permanently.
  *
- * @param {{ z: number, x: number, y: number }} tile
+ * @param {import('./is-tile-outside-england.js').TileAddress} tile
  * @returns {Promise<Buffer|null>} null when Ordnance Survey has no tile for us
  */
 async function getSeaMaskTile({ z, x, y }) {
@@ -124,12 +125,14 @@ const seaMaskHandler = {
     const { z, x, y } = request.params
 
     if (isTileOutsideEngland({ z, x, y })) {
-      return seaTile(h, allSeaTile)
+      return seaTile({ h, tile: allSeaTile })
     }
 
     try {
       const seaMaskTile = await getSeaMaskTile({ z, x, y })
-      return seaMaskTile === null ? emptyTile(h) : seaTile(h, seaMaskTile)
+      return seaMaskTile === null
+        ? emptyTile(h)
+        : seaTile({ h, tile: seaMaskTile })
     } catch (err) {
       logger.error(err, `Sea mask tile failed for ${z}/${x}/${y}`)
       return emptyTile(h)
