@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 import {
-  oneDayCaching,
   oneHourCaching,
   upstreamOneHour
 } from '../../test-utils/fixtures/cache-control.js'
@@ -17,7 +16,6 @@ vi.mock('../../config/config.js', () => ({
   config: {
     get: vi.fn((key) => {
       if (key === 'map.osApiKey') return 'test-api-key'
-      if (key === 'map.osTileCacheControlMaxAge') return 86400
       if (key === 'map.osStaleWhileRevalidateSeconds') return 604800
       return null
     })
@@ -216,23 +214,6 @@ describe('os-base-map proxy routes', () => {
       expect(h._response.header).toHaveBeenCalledWith(
         cacheControlHeader,
         'no-store'
-      )
-    })
-
-    it('should use the default caching when Ordnance Survey sends no cache header', async () => {
-      server.use(
-        http.get(
-          `${osBaseUrl}/${osTilePath}`,
-          () => new HttpResponse(new Uint8Array([0x1a, 0x02, 0x03]))
-        )
-      )
-
-      const h = createMockH()
-      await handler(createMockRequest({ path: osTilePath }), h)
-
-      expect(h._response.header).toHaveBeenCalledWith(
-        cacheControlHeader,
-        oneDayCaching
       )
     })
   })

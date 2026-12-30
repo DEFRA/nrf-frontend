@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import { config } from '../../config/config.js'
 import { createLogger } from '../common/helpers/logging/logger.js'
+import { privateCacheControl } from '../common/helpers/private-cache-control.js'
 import { statusCodes } from '../common/constants/status-codes.js'
 import { getMapTile } from '../common/services/nrf-impact-assessor.js'
 import {
@@ -40,9 +41,10 @@ function tileCacheControl() {
 
 // APGB imagery is licensed, so it must not be widened to shared caches.
 function aerialCacheControl() {
-  const maxAge = config.get('map.aerialTileCacheControlMaxAge')
-  const staleSeconds = config.get('map.aerialStaleWhileRevalidateSeconds')
-  return `private, max-age=${maxAge}, stale-while-revalidate=${staleSeconds}`
+  return privateCacheControl({
+    maxAge: config.get('map.aerialTileCacheControlMaxAge'),
+    staleSeconds: config.get('map.aerialStaleWhileRevalidateSeconds')
+  })
 }
 
 // Aerial tiles are image/jpeg or image/png; sniffing the bytes avoids storing

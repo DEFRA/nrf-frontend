@@ -1,4 +1,5 @@
 import { config } from '../../config/config.js'
+import { privateCacheControl } from '../common/helpers/private-cache-control.js'
 
 const msPerSecond = 1000
 const secondsDirectivePattern = /^[a-z-]+=(\d+)$/
@@ -97,21 +98,16 @@ function remainingSeconds({ headers, directives }) {
 }
 
 /**
- * What the browser may do once the response expires. A shorter upstream stale
- * window is kept.
+ * A shorter upstream stale window is kept.
  *
  * @param {Map<string, string>} directives
- * @returns {string}
+ * @returns {number}
  */
-function expiryDirective(directives) {
-  if (directives.has('must-revalidate')) {
-    return 'must-revalidate'
-  }
-
-  const name = 'stale-while-revalidate'
+function staleWindowSeconds(directives) {
   const ourLimit = config.get('map.osStaleWhileRevalidateSeconds')
-  const upstreamLimit = directiveSeconds({ directives, name }) ?? ourLimit
-  return `${name}=${Math.min(upstreamLimit, ourLimit)}`
+  const upstreamLimit =
+    directiveSeconds({ directives, name: 'stale-while-revalidate' }) ?? ourLimit
+  return Math.min(upstreamLimit, ourLimit)
 }
 
 /**
@@ -131,5 +127,12 @@ export function osCacheControl(headers) {
     return 'no-store'
   }
 
-  return `private, max-age=${maxAge}, ${expiryDirective(directives)}`
+  if (directives.has('must-revalidate')) {
+    return `private, max-age=${maxAge}, must-revalidate`
+  }
+
+  return privateCacheControl({
+    maxAge,
+    staleSeconds: staleWindowSeconds(directives)
+  })
 }

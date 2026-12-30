@@ -1,5 +1,6 @@
 import { config } from '../../../config/config.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
+import { privateCacheControl } from '../../common/helpers/private-cache-control.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { getOrdnanceSurveyMapUrl } from '../ordnance-survey-url.js'
 import {
@@ -23,9 +24,10 @@ const allSeaTile = buildSeaMaskTile(Buffer.alloc(0))
 // so its caching deliberately doesn't follow the source tile's headers. It is
 // private because it is derived from licensed data.
 function tileCacheControl() {
-  const maxAge = config.get('map.osTileCacheControlMaxAge')
-  const staleSeconds = config.get('map.osStaleWhileRevalidateSeconds')
-  return `private, max-age=${maxAge}, stale-while-revalidate=${staleSeconds}`
+  return privateCacheControl({
+    maxAge: config.get('map.osTileCacheControlMaxAge'),
+    staleSeconds: config.get('map.osStaleWhileRevalidateSeconds')
+  })
 }
 
 /**
