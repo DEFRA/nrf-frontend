@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+
 import { config } from '../../config/config.js'
 import { createLogger } from '../common/helpers/logging/logger.js'
 import { statusCodes } from '../common/constants/status-codes.js'
@@ -31,13 +33,16 @@ function getResponseHeaders(res) {
   }
 }
 
+// Users draw against these boundaries, so an expired tile is never reused.
 function tileCacheControl() {
-  return `public, max-age=${config.get('map.tileCacheControlMaxAge')}, immutable`
+  return `public, max-age=${config.get('map.tileCacheControlMaxAge')}, must-revalidate`
 }
 
 // APGB imagery is licensed, so it must not be widened to shared caches.
 function aerialCacheControl() {
-  return `private, max-age=${config.get('map.aerialTileCacheControlMaxAge')}`
+  const maxAge = config.get('map.aerialTileCacheControlMaxAge')
+  const staleSeconds = config.get('map.aerialStaleWhileRevalidateSeconds')
+  return `private, max-age=${maxAge}, stale-while-revalidate=${staleSeconds}`
 }
 
 // Aerial tiles are image/jpeg or image/png; sniffing the bytes avoids storing
@@ -52,24 +57,70 @@ function isAerialHit(response) {
   return response.headers.get(aerialOutcomeHeader) === aerialHitOutcome
 }
 
-function serveCachedTile(h, payload, aerial) {
-  return h
-    .response(payload)
-    .type(aerial ? imageContentType(payload) : mvtContentType)
-    .header(
-      cacheControlHeader,
-      aerial ? aerialCacheControl() : tileCacheControl()
-    )
+/**
+ * Hashing the bytes means a browser only downloads a tile again if publishing
+ * new data changed that tile.
+ *
+ * @param {Buffer} payload
+ * @returns {string}
+ */
+function tileEtag(payload) {
+  return createHash('sha256').update(payload).digest('hex')
 }
 
-async function serveFromCache(h, path, aerial) {
+/**
+ * @param {object} params
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {Buffer} params.payload
+ * @returns {import('@hapi/hapi').ResponseObject}
+ */
+function serveAerialTile({ h, payload }) {
+  return h
+    .response(payload)
+    .type(imageContentType(payload))
+    .header(cacheControlHeader, aerialCacheControl())
+}
+
+/**
+ * @param {object} params
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {Buffer} params.payload
+ * @returns {import('@hapi/hapi').ResponseObject}
+ */
+function serveEdpTile({ h, payload }) {
+  return h
+    .response(payload)
+    .type(mvtContentType)
+    .header(cacheControlHeader, tileCacheControl())
+    .etag(tileEtag(payload))
+}
+
+/**
+ * @param {object} params
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {Buffer} params.payload
+ * @param {boolean} params.aerial
+ * @returns {import('@hapi/hapi').ResponseObject}
+ */
+function serveTile({ h, payload, aerial }) {
+  return aerial ? serveAerialTile({ h, payload }) : serveEdpTile({ h, payload })
+}
+
+/**
+ * @param {object} params
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {string} params.path
+ * @param {boolean} params.aerial
+ * @returns {Promise<import('@hapi/hapi').ResponseObject | null>}
+ */
+async function serveFromCache({ h, path, aerial }) {
   const cached = await getCachedTile(path)
   if (!cached) {
     return null
   }
 
   logger.info({ path }, 'Impact assessor tile cache read')
-  return serveCachedTile(h, cached, aerial)
+  return serveTile({ h, payload: cached, aerial })
 }
 
 // The "no imagery available" placeholder is a 200, so caching it would pin it
@@ -78,10 +129,18 @@ function isStorable(cacheable, aerial, response) {
   return cacheable && (!aerial || isAerialHit(response))
 }
 
-async function storeAndServe(h, path, payload, aerial) {
+/**
+ * @param {object} params
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {string} params.path
+ * @param {Buffer} params.payload
+ * @param {boolean} params.aerial
+ * @returns {Promise<import('@hapi/hapi').ResponseObject>}
+ */
+async function storeAndServe({ h, path, payload, aerial }) {
   await setCachedTile(path, payload)
   logger.info({ path }, 'Impact assessor tile cache write')
-  return serveCachedTile(h, payload, aerial)
+  return serveTile({ h, payload, aerial })
 }
 
 function proxyTile(h, payload, response, aerial) {
@@ -116,7 +175,7 @@ const proxyHandler = {
 
     try {
       if (cacheable) {
-        const cacheHit = await serveFromCache(h, path, aerial)
+        const cacheHit = await serveFromCache({ h, path, aerial })
         if (cacheHit) {
           return cacheHit
         }
@@ -130,7 +189,7 @@ const proxyHandler = {
       }
 
       return isStorable(cacheable, aerial, response)
-        ? await storeAndServe(h, path, payload, aerial)
+        ? await storeAndServe({ h, path, payload, aerial })
         : proxyTile(h, payload, response, aerial)
     } catch (err) {
       logger.error(err, `Impact assessor proxy error for ${path || '/'}`)

@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { aerialTilePath } from '../../../test-utils/fixtures/map-tiles.js'
 
 function makeScanStream(batches, error) {
   const emitter = new EventEmitter()
@@ -71,7 +72,7 @@ describe('tile-cache', () => {
       'aerial_proxy/7/63/42',
       'aerial_proxy/8/127/85',
       'aerial_proxy/9/255/170',
-      'aerial_proxy/12/2045/1362',
+      aerialTilePath,
       'aerial_proxy/14/8183/5448'
     ])('accepts tile path %s', (path) => {
       expect(isCacheableTilePath(path)).toBe(true)
@@ -99,7 +100,7 @@ describe('tile-cache', () => {
     it.each([
       'aerial_proxy/7/63/42',
       'aerial_proxy/8/127/85',
-      'aerial_proxy/12/2045/1362',
+      aerialTilePath,
       'aerial_proxy/14/8183/5448',
       'aerial_proxy/15/16367/10896'
     ])('accepts aerial path %s', (path) => {

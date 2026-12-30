@@ -1,7 +1,12 @@
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import {
+  noStoreHeader,
+  oneDayCaching,
+  edpTileCaching,
+  upstreamOneHour,
+  upstreamPublicOneHour
+} from '../../../test-utils/fixtures/cache-control.js'
 import { applyCacheControlHeaders } from './cache-control-headers.js'
-
-const noStoreHeader = 'no-store, no-cache, must-revalidate, max-age=0'
 
 describe('#applyCacheControlHeaders', () => {
   const h = { continue: Symbol('continue') }
@@ -25,10 +30,10 @@ describe('#applyCacheControlHeaders', () => {
   })
 
   it.each([
-    'public, max-age=3600',
-    'public, max-age=86400, immutable',
+    upstreamPublicOneHour,
+    edpTileCaching,
     // Licensed imagery restricted to the one browser, never a shared cache.
-    'private, max-age=86400',
+    oneDayCaching,
     'private, max-age=60'
   ])(
     'should leave a response opting into caching with %s untouched',
@@ -47,8 +52,8 @@ describe('#applyCacheControlHeaders', () => {
     // Hapi's default on a route with no cache config — not an opt-in.
     'no-cache',
     'no-store',
-    'no-store, no-cache, must-revalidate, max-age=0',
-    'max-age=3600',
+    noStoreHeader,
+    upstreamOneHour,
     // Substrings of the directives must not be mistaken for the real thing.
     'no-cache, publicity=1',
     'privateer'

@@ -1,0 +1,5 @@
+export const aerialTilePath = 'aerial_proxy/12/2045/1362'
+export const osBaseUrl = 'https://api.os.uk/maps/vector/v1/vts'
+export const osTilePath = 'tile/7/63/42.pbf'
+export const osSpriteImagePath = 'resources/sprites/sprite.png'
+export const osStylesPath = 'resources/styles'

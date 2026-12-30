@@ -19,8 +19,13 @@ export const seaMaskRoutePath = '/os-base-map/sea-mask'
 // With no land to cut out, the mask is the whole tile.
 const allSeaTile = buildSeaMaskTile(Buffer.alloc(0))
 
+// The mask is our own tile and is kept in Redis whatever Ordnance Survey sends,
+// so its caching deliberately doesn't follow the source tile's headers. It is
+// private because it is derived from licensed data.
 function tileCacheControl() {
-  return `public, max-age=${config.get('map.tileCacheControlMaxAge')}, immutable`
+  const maxAge = config.get('map.osTileCacheControlMaxAge')
+  const staleSeconds = config.get('map.osStaleWhileRevalidateSeconds')
+  return `private, max-age=${maxAge}, stale-while-revalidate=${staleSeconds}`
 }
 
 /**

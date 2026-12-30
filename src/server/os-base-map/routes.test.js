@@ -1,11 +1,24 @@
 import { describe, it, expect, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
+import {
+  oneDayCaching,
+  oneHourCaching,
+  upstreamOneHour
+} from '../../test-utils/fixtures/cache-control.js'
+import {
+  osBaseUrl,
+  osSpriteImagePath,
+  osStylesPath,
+  osTilePath
+} from '../../test-utils/fixtures/map-tiles.js'
 
 vi.mock('../../config/config.js', () => ({
   config: {
     get: vi.fn((key) => {
       if (key === 'map.osApiKey') return 'test-api-key'
+      if (key === 'map.osTileCacheControlMaxAge') return 86400
+      if (key === 'map.osStaleWhileRevalidateSeconds') return 604800
       return null
     })
   }
@@ -21,6 +34,8 @@ const mockLogger = vi.hoisted(() => ({
 vi.mock('../common/helpers/logging/logger.js', () => ({
   createLogger: () => mockLogger
 }))
+
+const cacheControlHeader = 'cache-control'
 
 const server = setupMswServer()
 
@@ -67,27 +82,25 @@ describe('os-base-map proxy routes', () => {
       const osMapStyleBody = {
         sources: {
           osVectorTiles: {
-            url: 'https://api.os.uk/maps/vector/v1/vts?key=test-api-key&srs=3857'
+            url: `${osBaseUrl}?key=test-api-key&srs=3857`
           }
         },
-        sprite:
-          'https://api.os.uk/maps/vector/v1/vts/resources/sprites/sprite?key=test-api-key&srs=3857',
-        glyphs:
-          'https://api.os.uk/maps/vector/v1/vts/resources/fonts/{fontstack}/{range}.pbf?key=test-api-key&srs=3857'
+        sprite: `${osBaseUrl}/resources/sprites/sprite?key=test-api-key&srs=3857`,
+        glyphs: `${osBaseUrl}/resources/fonts/{fontstack}/{range}.pbf?key=test-api-key&srs=3857`
       }
 
       server.use(
-        http.get('https://api.os.uk/maps/vector/v1/vts/resources/styles', () =>
+        http.get(`${osBaseUrl}/${osStylesPath}`, () =>
           HttpResponse.json(osMapStyleBody, {
             headers: {
               'content-type': 'application/json',
-              'cache-control': 'max-age=3600'
+              'cache-control': upstreamOneHour
             }
           })
         )
       )
 
-      const request = createMockRequest({ path: 'resources/styles' })
+      const request = createMockRequest({ path: osStylesPath })
       const h = createMockH()
 
       await handler(request, h)
@@ -98,20 +111,18 @@ describe('os-base-map proxy routes', () => {
       expect(responseBody).not.toContain('test-api-key')
       expect(h._response.type).toHaveBeenCalledWith('application/json')
       expect(h._response.header).toHaveBeenCalledWith(
-        'cache-control',
-        'max-age=3600'
+        cacheControlHeader,
+        oneHourCaching
       )
     })
 
     it('should proxy TileJSON at the root path', async () => {
       const tileJson = {
-        tiles: [
-          'https://api.os.uk/maps/vector/v1/vts/tile/{z}/{y}/{x}.pbf?key=test-api-key&srs=3857'
-        ]
+        tiles: [`${osBaseUrl}/tile/{z}/{y}/{x}.pbf?key=test-api-key&srs=3857`]
       }
 
       server.use(
-        http.get('https://api.os.uk/maps/vector/v1/vts', () =>
+        http.get(osBaseUrl, () =>
           HttpResponse.json(tileJson, {
             headers: { 'content-type': 'application/json' }
           })
@@ -131,14 +142,14 @@ describe('os-base-map proxy routes', () => {
 
     it('should use x-forwarded-proto when present', async () => {
       server.use(
-        http.get('https://api.os.uk/maps/vector/v1/vts/resources/styles', () =>
+        http.get(`${osBaseUrl}/${osStylesPath}`, () =>
           HttpResponse.json({
-            url: 'https://api.os.uk/maps/vector/v1/vts?key=test-api-key&srs=3857'
+            url: `${osBaseUrl}?key=test-api-key&srs=3857`
           })
         )
       )
 
-      const request = createMockRequest({ path: 'resources/styles' })
+      const request = createMockRequest({ path: osStylesPath })
       request.headers['x-forwarded-proto'] = 'https'
       const h = createMockH()
 
@@ -155,18 +166,18 @@ describe('os-base-map proxy routes', () => {
 
       server.use(
         http.get(
-          'https://api.os.uk/maps/vector/v1/vts/tile/7/63/42.pbf',
+          `${osBaseUrl}/${osTilePath}`,
           () =>
             new HttpResponse(tileData, {
               headers: {
                 'content-type': 'application/octet-stream',
-                'cache-control': 'max-age=86400'
+                'cache-control': 'max-age=7200'
               }
             })
         )
       )
 
-      const request = createMockRequest({ path: 'tile/7/63/42.pbf' })
+      const request = createMockRequest({ path: osTilePath })
       const h = createMockH()
 
       await handler(request, h)
@@ -174,15 +185,15 @@ describe('os-base-map proxy routes', () => {
       expect(h.response).toHaveBeenCalled()
       expect(h._response.type).toHaveBeenCalledWith('application/octet-stream')
       expect(h._response.header).toHaveBeenCalledWith(
-        'cache-control',
-        'max-age=86400'
+        cacheControlHeader,
+        'private, max-age=7200, stale-while-revalidate=604800'
       )
     })
 
-    it('should proxy .png sprites as binary', async () => {
+    it('should proxy .png sprites as binary and keep an upstream no-cache uncached', async () => {
       server.use(
         http.get(
-          'https://api.os.uk/maps/vector/v1/vts/resources/sprites/sprite.png',
+          `${osBaseUrl}/${osSpriteImagePath}`,
           () =>
             new HttpResponse(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), {
               headers: {
@@ -194,7 +205,7 @@ describe('os-base-map proxy routes', () => {
       )
 
       const request = createMockRequest({
-        path: 'resources/sprites/sprite.png'
+        path: osSpriteImagePath
       })
       const h = createMockH()
 
@@ -203,8 +214,25 @@ describe('os-base-map proxy routes', () => {
       expect(h.response).toHaveBeenCalled()
       expect(h._response.type).toHaveBeenCalledWith('image/png')
       expect(h._response.header).toHaveBeenCalledWith(
-        'cache-control',
-        'no-cache'
+        cacheControlHeader,
+        'no-store'
+      )
+    })
+
+    it('should use the default caching when Ordnance Survey sends no cache header', async () => {
+      server.use(
+        http.get(
+          `${osBaseUrl}/${osTilePath}`,
+          () => new HttpResponse(new Uint8Array([0x1a, 0x02, 0x03]))
+        )
+      )
+
+      const h = createMockH()
+      await handler(createMockRequest({ path: osTilePath }), h)
+
+      expect(h._response.header).toHaveBeenCalledWith(
+        cacheControlHeader,
+        oneDayCaching
       )
     })
   })
@@ -213,7 +241,7 @@ describe('os-base-map proxy routes', () => {
     it('should pass through upstream error status codes', async () => {
       server.use(
         http.get(
-          'https://api.os.uk/maps/vector/v1/vts/tile/15/10706/16499.pbf',
+          `${osBaseUrl}/tile/15/10706/16499.pbf`,
           () => new HttpResponse('Forbidden', { status: 403 })
         )
       )
@@ -233,12 +261,10 @@ describe('os-base-map proxy routes', () => {
 
     it('should return 502 for network errors', async () => {
       server.use(
-        http.get('https://api.os.uk/maps/vector/v1/vts/resources/styles', () =>
-          HttpResponse.error()
-        )
+        http.get(`${osBaseUrl}/${osStylesPath}`, () => HttpResponse.error())
       )
 
-      const request = createMockRequest({ path: 'resources/styles' })
+      const request = createMockRequest({ path: osStylesPath })
       const h = createMockH()
 
       await handler(request, h)
@@ -253,16 +279,13 @@ describe('os-base-map proxy routes', () => {
     it('should append API key and srs=3857 to all requests', async () => {
       let capturedUrl
       server.use(
-        http.get(
-          'https://api.os.uk/maps/vector/v1/vts/resources/styles',
-          ({ request: req }) => {
-            capturedUrl = new URL(req.url)
-            return HttpResponse.json({})
-          }
-        )
+        http.get(`${osBaseUrl}/${osStylesPath}`, ({ request: req }) => {
+          capturedUrl = new URL(req.url)
+          return HttpResponse.json({})
+        })
       )
 
-      const request = createMockRequest({ path: 'resources/styles' })
+      const request = createMockRequest({ path: osStylesPath })
       const h = createMockH()
 
       await handler(request, h)
@@ -274,17 +297,14 @@ describe('os-base-map proxy routes', () => {
     it('should forward query parameters from the client', async () => {
       let capturedUrl
       server.use(
-        http.get(
-          'https://api.os.uk/maps/vector/v1/vts/resources/styles',
-          ({ request: req }) => {
-            capturedUrl = new URL(req.url)
-            return HttpResponse.json({})
-          }
-        )
+        http.get(`${osBaseUrl}/${osStylesPath}`, ({ request: req }) => {
+          capturedUrl = new URL(req.url)
+          return HttpResponse.json({})
+        })
       )
 
       const request = createMockRequest({
-        path: 'resources/styles',
+        path: osStylesPath,
         query: { f: 'json' }
       })
       const h = createMockH()

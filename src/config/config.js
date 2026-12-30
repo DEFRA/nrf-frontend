@@ -9,7 +9,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const oneHourMs = 3600000
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
+const oneWeekSeconds = 604800
 const oneDaySeconds = 86400
+const fiveMinutesSeconds = 300
 const fiveSecondsMs = 5000
 
 const threeHoursMs = 10800000
@@ -426,9 +428,9 @@ export const config = convict({
       env: 'MAP_TILE_REDIS_CACHE_TTL_SECONDS'
     },
     tileCacheControlMaxAge: {
-      doc: 'max-age, in seconds, sent on the Cache-Control header for vector tile responses.',
+      doc: 'max-age, in seconds, sent on the Cache-Control header for EDP tile responses. Kept short so that browsers pick up new boundaries soon after they are published.',
       format: Number,
-      default: oneDaySeconds,
+      default: fiveMinutesSeconds,
       env: 'MAP_TILE_CACHE_CONTROL_MAX_AGE'
     },
     seaMaskUpstreamTimeoutMs: {
@@ -448,6 +450,24 @@ export const config = convict({
       format: Number,
       default: thirtyDaysSeconds,
       env: 'MAP_AERIAL_TILE_CACHE_CONTROL_MAX_AGE'
+    },
+    aerialStaleWhileRevalidateSeconds: {
+      doc: 'How long, in seconds, a browser may show expired aerial imagery while it fetches a new copy.',
+      format: Number,
+      default: thirtyDaysSeconds,
+      env: 'MAP_AERIAL_STALE_WHILE_REVALIDATE_SECONDS'
+    },
+    osTileCacheControlMaxAge: {
+      doc: 'max-age, in seconds, sent on the Cache-Control header for sea mask tiles, and for Ordnance Survey base map responses when Ordnance Survey sends no max-age or Expires.',
+      format: Number,
+      default: oneDaySeconds,
+      env: 'MAP_OS_TILE_CACHE_CONTROL_MAX_AGE'
+    },
+    osStaleWhileRevalidateSeconds: {
+      doc: 'How long, in seconds, a browser may show expired Ordnance Survey base map and sea mask tiles while it fetches a new copy.',
+      format: Number,
+      default: oneWeekSeconds,
+      env: 'MAP_OS_STALE_WHILE_REVALIDATE_SECONDS'
     }
   },
   impactAssessor: {

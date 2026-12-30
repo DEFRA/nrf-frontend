@@ -4,13 +4,13 @@ import {
   getOrdnanceSurveyMapUrl,
   ordnanceSurveyMapBaseUrl
 } from './ordnance-survey-url.js'
+import { osCacheControl } from './os-cache-control.js'
 import { routePath } from './route-path.js'
 
 const mapProxyResponseAction = 'map-proxy-response'
 
 const logger = createLogger()
 
-const defaultCacheControl = 'no-cache'
 const cacheControlHeader = 'cache-control'
 
 export { routePath }
@@ -54,7 +54,7 @@ function isBinaryPath(path) {
 function getResponseHeaders(res) {
   return {
     contentType: res.headers.get('content-type') || '',
-    cacheControl: res.headers.get(cacheControlHeader) || defaultCacheControl
+    cacheControl: osCacheControl(res.headers)
   }
 }
 

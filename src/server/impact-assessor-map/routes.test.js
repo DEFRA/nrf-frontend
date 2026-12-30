@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
+import {
+  aerialCaching,
+  edpTileCaching
+} from '../../test-utils/fixtures/cache-control.js'
+import { aerialTilePath } from '../../test-utils/fixtures/map-tiles.js'
 
 const mockLogger = vi.hoisted(() => ({
   debug: vi.fn(),
@@ -18,9 +23,12 @@ vi.mock('../../config/config.js', () => ({
   config: {
     get: vi.fn((key) => {
       if (key === 'map.tileCacheControlMaxAge') {
-        return 86400
+        return 300
       }
       if (key === 'map.aerialTileCacheControlMaxAge') {
+        return 2592000
+      }
+      if (key === 'map.aerialStaleWhileRevalidateSeconds') {
         return 2592000
       }
       if (key === 'impactAssessor.baseUrl') {
@@ -56,9 +64,6 @@ const { getCachedTile, setCachedTile } =
   await import('../common/services/tile-cache.js')
 
 const handler = routes[0].handler
-const tileCacheControl = 'public, max-age=86400, immutable'
-const aerialCacheControl = 'private, max-age=2592000'
-const aerialPath = 'aerial_proxy/12/2045/1362'
 const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 const jpegBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10])
 
@@ -73,6 +78,7 @@ function createMockH() {
   const response = {
     type: vi.fn().mockReturnThis(),
     header: vi.fn().mockReturnThis(),
+    etag: vi.fn().mockReturnThis(),
     code: vi.fn().mockReturnThis()
   }
 
@@ -136,7 +142,7 @@ describe('impact-assessor-map routes', () => {
     )
     expect(h._response.header).toHaveBeenCalledWith(
       'cache-control',
-      tileCacheControl
+      edpTileCaching
     )
   })
 
@@ -161,7 +167,7 @@ describe('impact-assessor-map routes', () => {
     )
     expect(h._response.header).toHaveBeenCalledWith(
       'cache-control',
-      tileCacheControl
+      edpTileCaching
     )
   })
 
@@ -265,14 +271,14 @@ describe('impact-assessor-map routes', () => {
       vi.mocked(getCachedTile).mockResolvedValue(jpegBytes)
 
       const h = createMockH()
-      await handler(createMockRequest({ path: aerialPath }), h)
+      await handler(createMockRequest({ path: aerialTilePath }), h)
 
-      expect(getCachedTile).toHaveBeenCalledWith(aerialPath)
+      expect(getCachedTile).toHaveBeenCalledWith(aerialTilePath)
       expect(h.response).toHaveBeenCalledWith(jpegBytes)
       expect(h._response.type).toHaveBeenCalledWith('image/jpeg')
       expect(h._response.header).toHaveBeenCalledWith(
         'cache-control',
-        aerialCacheControl
+        aerialCaching
       )
     })
 
@@ -280,7 +286,7 @@ describe('impact-assessor-map routes', () => {
       vi.mocked(getCachedTile).mockResolvedValue(pngBytes)
 
       const h = createMockH()
-      await handler(createMockRequest({ path: aerialPath }), h)
+      await handler(createMockRequest({ path: aerialTilePath }), h)
 
       expect(h._response.type).toHaveBeenCalledWith('image/png')
     })
@@ -289,7 +295,7 @@ describe('impact-assessor-map routes', () => {
       vi.mocked(getCachedTile).mockResolvedValue(null)
       mswServer.use(
         http.get(
-          `${impactAssessorBaseUrl}/${aerialPath}`,
+          `${impactAssessorBaseUrl}/${aerialTilePath}`,
           () =>
             new HttpResponse(jpegBytes, {
               headers: {
@@ -301,13 +307,16 @@ describe('impact-assessor-map routes', () => {
       )
 
       const h = createMockH()
-      await handler(createMockRequest({ path: aerialPath }), h)
+      await handler(createMockRequest({ path: aerialTilePath }), h)
 
-      expect(setCachedTile).toHaveBeenCalledWith(aerialPath, expect.any(Buffer))
+      expect(setCachedTile).toHaveBeenCalledWith(
+        aerialTilePath,
+        expect.any(Buffer)
+      )
       expect(h._response.type).toHaveBeenCalledWith('image/jpeg')
       expect(h._response.header).toHaveBeenCalledWith(
         'cache-control',
-        aerialCacheControl
+        aerialCaching
       )
     })
 
@@ -317,7 +326,7 @@ describe('impact-assessor-map routes', () => {
         vi.mocked(getCachedTile).mockResolvedValue(null)
         mswServer.use(
           http.get(
-            `${impactAssessorBaseUrl}/${aerialPath}`,
+            `${impactAssessorBaseUrl}/${aerialTilePath}`,
             () =>
               new HttpResponse(pngBytes, {
                 headers: {
@@ -330,7 +339,7 @@ describe('impact-assessor-map routes', () => {
         )
 
         const h = createMockH()
-        await handler(createMockRequest({ path: aerialPath }), h)
+        await handler(createMockRequest({ path: aerialTilePath }), h)
 
         expect(setCachedTile).not.toHaveBeenCalled()
         expect(h._response.type).toHaveBeenCalledWith('image/png')
@@ -368,7 +377,7 @@ describe('impact-assessor-map routes', () => {
       expect(setCachedTile).not.toHaveBeenCalled()
       expect(h._response.header).toHaveBeenCalledWith(
         'cache-control',
-        aerialCacheControl
+        aerialCaching
       )
     })
 
@@ -376,7 +385,7 @@ describe('impact-assessor-map routes', () => {
       vi.mocked(getCachedTile).mockResolvedValue(null)
       mswServer.use(
         http.get(
-          `${impactAssessorBaseUrl}/${aerialPath}`,
+          `${impactAssessorBaseUrl}/${aerialTilePath}`,
           () =>
             new HttpResponse(pngBytes, {
               headers: { 'content-type': 'image/png' }
@@ -385,7 +394,7 @@ describe('impact-assessor-map routes', () => {
       )
 
       const h = createMockH()
-      await handler(createMockRequest({ path: aerialPath }), h)
+      await handler(createMockRequest({ path: aerialTilePath }), h)
 
       expect(setCachedTile).not.toHaveBeenCalled()
     })
