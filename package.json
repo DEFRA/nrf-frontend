@@ -39,7 +39,7 @@
   "overrides": {
     "joi": "$joi",
     "@hapi/joi": "npm:joi@^18.3.1",
-    "minimatch": "^11.0.1",
+    "minimatch": "^11.0.25",
     "nodemon": {
       "chokidar": "^4.0.3"
     },
