@@ -1,30 +1,36 @@
-import { renderComponent } from '../../test-helpers/component-helpers.js'
+import { within } from '@testing-library/dom'
+import { renderNunjucksComponent } from '../../../../test-utils/render-nunjucks-component.js'
 
 describe('Heading Component', () => {
-  let $heading
+  let heading
 
   describe('With caption', () => {
     beforeEach(() => {
-      $heading = renderComponent('heading', {
-        text: 'Services',
-        caption: 'A page showing available services'
+      const document = renderNunjucksComponent({
+        folder: 'heading',
+        componentName: 'appHeading',
+        params: {
+          text: 'Services',
+          caption: 'A page showing available services'
+        }
       })
+      heading = within(document.body)
     })
 
     it('Should render app heading component', () => {
-      expect($heading('[data-testid="app-heading"]')).toHaveLength(1)
+      expect(heading.getByTestId('app-heading')).toBeInTheDocument()
     })
 
     it('Should contain expected heading', () => {
-      expect($heading('[data-testid="app-heading-title"]').text().trim()).toBe(
-        'Services'
-      )
+      expect(
+        heading.getByRole('heading', { level: 1, name: 'Services' })
+      ).toBeInTheDocument()
     })
 
     it('Should have expected heading caption', () => {
       expect(
-        $heading('[data-testid="app-heading-caption"]').text().trim()
-      ).toBe('A page showing available services')
+        heading.getByText('A page showing available services')
+      ).toBeInTheDocument()
     })
   })
 })
