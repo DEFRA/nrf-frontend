@@ -56,11 +56,25 @@ const metricNames = () => mockPutMetric.mock.calls.map(([name]) => name)
 const { reference } = certificateQuote
 const pagePath = `/request-to-use/commitment-certificate/${reference}`
 const mapId = 'certificate-boundary-map'
+
+/**
+ * @param {Document} document
+ * @returns {HTMLElement} the paragraph with the certificate's name, address, reference and dates
+ */
+const getDetails = (document) =>
+  getByText(document, 'NRL reference:').closest('p')
 const mapHeading = 'Red line boundary'
 const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
-const individual = { ...certificateQuote, organisation: null }
+const individual = {
+  ...certificateQuote,
+  organisation: null,
+  commitmentCertificate: {
+    ...certificateQuote.commitmentCertificate,
+    organisationName: null
+  }
+}
 const quoteWithNoUser = { ...agent, user: null }
 
 describe('Commitment certificate page', () => {
@@ -324,12 +338,12 @@ describe('Commitment certificate page', () => {
   it('should show an agent or employee the full name, business name and address', async () => {
     const document = await load(agent)
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = getDetails(document)
     expect(details).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
     expect(details).toHaveTextContent(
-      `Business name: ${certificateQuote.organisation.name}`
+      `Business name: ${certificateQuote.commitmentCertificate.organisationName}`
     )
     expect(details).toHaveTextContent(
       'Address: Development Road, Development, DV1 6RP'
@@ -339,7 +353,7 @@ describe('Commitment certificate page', () => {
   it('should show an individual the full name and address without a business name', async () => {
     const document = await load(individual)
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = getDetails(document)
     expect(details).toHaveTextContent(
       `Full name: ${certificateQuote.developerFullName}`
     )
@@ -347,13 +361,21 @@ describe('Commitment certificate page', () => {
     expect(details).toHaveTextContent('Address:')
   })
 
-  it('should show the reference, date of issue and an expiry date 6 months later', async () => {
-    const document = await load(agent)
+  it('should show the reference, date of issue and the expiry date saved with the certificate', async () => {
+    // Not six months after the issue date, so a date worked out by the page
+    // would differ
+    const document = await load({
+      ...agent,
+      commitmentCertificate: {
+        ...agent.commitmentCertificate,
+        expiresOn: '2027-04-15'
+      }
+    })
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = getDetails(document)
     expect(details).toHaveTextContent(`NRL reference: ${reference}`)
     expect(details).toHaveTextContent('Date of issue: 1 September 2026')
-    expect(details).toHaveTextContent('Expiry date: 1 March 2027')
+    expect(details).toHaveTextContent('Expiry date: 15 April 2027')
   })
 
   it('should date the certificate by the UK day, not the UTC day', async () => {
@@ -362,9 +384,16 @@ describe('Commitment certificate page', () => {
       commitmentCertificateCreatedAt: '2026-08-31T23:30:00.000Z'
     })
 
-    const details = document.querySelector('.app-certificate__body p')
+    const details = getDetails(document)
     expect(details).toHaveTextContent('Date of issue: 1 September 2026')
-    expect(details).toHaveTextContent('Expiry date: 1 March 2027')
+  })
+
+  it('should show the EDP name saved with the levy', async () => {
+    const document = await load(agent)
+
+    expect(
+      getByText(document, `${certificateQuote.edps[0].edpName}.`)
+    ).toBeInTheDocument()
   })
 
   it('should show the total number of units', async () => {
@@ -625,11 +654,20 @@ describe('Commitment certificate page', () => {
     expect(response.statusCode).toBe(404)
   })
 
+  it('should return not found for a certificate that has no EDP', async () => {
+    mockReadQuote(mswServer, { ...certificateQuote, edps: [] })
+
+    const response = await get()
+
+    expect(response.statusCode).toBe(404)
+  })
+
   it('should return not found for a quote that has no commitment certificate', async () => {
     mockReadQuote(mswServer, {
       ...fullQuote,
       reference,
-      commitmentCertificateCreatedAt: null
+      commitmentCertificateCreatedAt: null,
+      commitmentCertificate: null
     })
 
     const response = await get()

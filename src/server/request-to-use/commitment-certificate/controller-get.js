@@ -9,7 +9,7 @@ export const commitmentCertificateGetController = {
       reference: request.params.reference
     })
 
-    if (!quote.commitmentCertificateCreatedAt || !quote.edps?.length) {
+    if (!quote.commitmentCertificate || !quote.edps?.length) {
       return Boom.notFound()
     }
 
