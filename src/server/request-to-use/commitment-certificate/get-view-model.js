@@ -74,9 +74,6 @@ function getMapViewModel(quote) {
 export default function getViewModel(quote) {
   // Only the Norfolk EDP exists so far, so a certificate covers one EDP
   const [edp] = quote.edps
-  // Local time is the UK day because the server runs in Europe/London (Dockerfile
-  // TZ, and vitest.config.js for tests); in UTC a summer certificate issued just
-  // after midnight would show the previous day
   const issuedOn = new Date(quote.commitmentCertificateCreatedAt)
   const { expiresOn, organisationName } = quote.commitmentCertificate
   const title = `${pageHeading} ${quote.reference}`
