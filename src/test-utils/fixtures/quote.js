@@ -69,7 +69,10 @@ export const committedQuote = {
   commitmentCertificateCreatedAt: '2026-01-15T10:00:00.000Z'
 }
 
-/** A quote that has been committed to, as the commitment certificate shows it. */
+/**
+ * A quote that has been committed to, as the commitment certificate shows it.
+ * The organisation was renamed after the certificate was created.
+ */
 export const certificateQuote = {
   ...fullQuote,
   boundary: {
@@ -77,11 +80,16 @@ export const certificateQuote = {
     geoJsonWgs84: boundaryGeometryWgs84Text
   },
   commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
+  commitmentCertificate: {
+    templateVersion: 1,
+    expiresOn: '2027-03-01',
+    organisationName: 'Greenfield Developments Ltd'
+  },
   developerFullName: 'Trevor Barker',
   user: { defraId: mockUser.sub, email: mockUser.email },
   organisation: {
     defraId: 'org-1',
-    name: 'Greenfield Developments Ltd',
+    name: 'Greenfield Homes Ltd',
     relationshipType: 'agent'
   },
   address: {
@@ -94,7 +102,7 @@ export const certificateQuote = {
   edps: [
     {
       edpId: 1,
-      edpName: 'Norfolk',
+      edpName: 'Norfolk Broads Environmental Delivery Plan',
       levyGbp: {
         units: 120,
         amountExcludingVat: '4500.00',
