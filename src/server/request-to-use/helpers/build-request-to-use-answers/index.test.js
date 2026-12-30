@@ -39,6 +39,7 @@ const build = ({ requestToUse, profileOverrides = {} }) =>
 const toPayload = (answers) => ({
   createCommitmentCertificate: true,
   levy: recalculatedLevy,
+  templateVersion: 1,
   ...answers
 })
 

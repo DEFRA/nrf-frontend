@@ -111,3 +111,24 @@ export const certificateQuote = {
     }
   ]
 }
+
+/** A certificate for an individual, who has no organisation. */
+export const individualCertificateQuote = {
+  ...certificateQuote,
+  organisation: null,
+  commitmentCertificate: {
+    ...certificateQuote.commitmentCertificate,
+    organisationName: null
+  }
+}
+
+// A template version the frontend does not have
+export const unknownTemplateVersion = 99
+
+export const unknownVersionCertificateQuote = {
+  ...certificateQuote,
+  commitmentCertificate: {
+    ...certificateQuote.commitmentCertificate,
+    templateVersion: unknownTemplateVersion
+  }
+}

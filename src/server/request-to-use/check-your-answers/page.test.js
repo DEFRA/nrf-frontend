@@ -618,6 +618,7 @@ describe('Check your answers page', () => {
       {
         createCommitmentCertificate: true,
         levy: recalculatedLevy,
+        templateVersion: 1,
         user: {
           defraId: mockUser.sub,
           email: mockUser.email,
