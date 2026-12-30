@@ -1,11 +1,17 @@
+import { basename } from 'node:path'
 import { getMainText } from '../../../../../test-utils/get-main-text.js'
 import { loadPage } from '../../../../../test-utils/load-page.js'
 import { mockReadQuote } from '../../../../../test-utils/mock-get-quote.js'
 import { setupSignedInTestServer } from '../../../../../test-utils/setup-signed-in-test-server.js'
+import { withTemplateVersion } from '../../../../../test-utils/with-template-version.js'
 import {
   certificateQuote,
   individualCertificateQuote
 } from '../../../../../test-utils/fixtures/quote.js'
+
+// The number in this folder's name, so that this test keeps testing this
+// version when a later one is current, and a copy of the folder tests the copy
+const templateVersion = Number(basename(import.meta.dirname).slice(1))
 
 const businessNameLine = 'Business name: Greenfield Developments Ltd'
 
@@ -69,16 +75,16 @@ Telephone: 0300 060 3900
 Monday to Friday, 10am to 4pm, except bank holidays
 Find out about call charges (opens in new tab)`
 
-describe('Commitment certificate version 1', () => {
+describe(`Commitment certificate version ${templateVersion}`, () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()
 
   /**
    * @param {typeof certificateQuote | typeof individualCertificateQuote} quote
-   * @returns {Promise<Document>} the quote's certificate, opened by its owner
+   * @returns {Promise<Document>} the quote's certificate at this version, opened by its owner
    */
   const load = async (quote) => {
     const { cookie } = await signIn()
-    mockReadQuote(mswServer, quote)
+    mockReadQuote(mswServer, withTemplateVersion({ quote, templateVersion }))
     return loadPage({
       requestUrl: `/request-to-use/commitment-certificate/${quote.reference}`,
       server: getServer(),

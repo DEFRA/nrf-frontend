@@ -4,6 +4,7 @@ import {
   unknownTemplateVersion,
   unknownVersionCertificateQuote
 } from '../../../test-utils/fixtures/quote.js'
+import { withTemplateVersion } from '../../../test-utils/with-template-version.js'
 import { mockLogger } from '../../../test-utils/mock-logger.js'
 
 vi.mock(import('../../common/helpers/logging/logger.js'), async () =>
@@ -12,7 +13,12 @@ vi.mock(import('../../common/helpers/logging/logger.js'), async () =>
 
 describe('getTemplateVersion', () => {
   it('should give the template of the version the certificate was created with', () => {
-    expect(getTemplateVersion(certificateQuote).template).toBe(
+    const versionOneQuote = withTemplateVersion({
+      quote: certificateQuote,
+      templateVersion: 1
+    })
+
+    expect(getTemplateVersion(versionOneQuote).template).toBe(
       'request-to-use/commitment-certificate/versions/v1/index'
     )
     expect(mockLogger.error).not.toHaveBeenCalled()

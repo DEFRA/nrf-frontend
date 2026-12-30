@@ -1,5 +1,6 @@
 import { mockUser } from './mock-user.js'
 import { boundaryGeometryWgs84Text } from './boundary-geojson.js'
+import { withTemplateVersion } from '../with-template-version.js'
 
 export const originalNrlReference = 'NRL-654321'
 
@@ -128,10 +129,7 @@ export const individualCertificateQuote = {
 // A template version the frontend does not have
 export const unknownTemplateVersion = 99
 
-export const unknownVersionCertificateQuote = {
-  ...certificateQuote,
-  commitmentCertificate: {
-    ...certificateQuote.commitmentCertificate,
-    templateVersion: unknownTemplateVersion
-  }
-}
+export const unknownVersionCertificateQuote = withTemplateVersion({
+  quote: certificateQuote,
+  templateVersion: unknownTemplateVersion
+})
