@@ -99,12 +99,12 @@ export const mockResendLink = (
 
 /**
  * @param {import('msw/node').SetupServerApi} mswServer
- * @param {{ reference?: string, status?: number }} [options]
+ * @param {{ reference?: string, status?: number, body?: { outcome?: string } }} [options]
  * @returns {Record<string, unknown>[]} the JSON bodies of the requests received
  */
 export const mockCommitmentCertificate = (
   mswServer,
-  { reference = fullQuote.reference, status = 200 } = {}
+  { reference = fullQuote.reference, status = 200, body = {} } = {}
 ) => {
   const requests = []
   mswServer.use(
@@ -112,7 +112,7 @@ export const mockCommitmentCertificate = (
       `${config.get('backend').apiUrl}/quotes/${reference}/commitment-certificate`,
       async ({ request }) => {
         requests.push(await request.json())
-        return HttpResponse.json({}, { status })
+        return HttpResponse.json(body, { status })
       }
     )
   )

@@ -32,7 +32,7 @@ export { routePath }
  *     tags:
  *       - RequestToUse
  *     summary: Submit the request to use the levy
- *     description: Records on the quote in the backend that the commitment certificate has been created, then redirects to the confirmation page. When a required request to use answer is missing or invalid it renders the 400 error page and nothing is recorded.
+ *     description: Records on the quote in the backend that the commitment certificate has been created, then redirects to the confirmation page. Nothing is recorded when the EDP does not have enough capacity remaining. When a required request to use answer is missing or invalid it renders the 400 error page and nothing is recorded.
  *     requestBody:
  *       required: true
  *       content:
@@ -48,7 +48,7 @@ export { routePath }
  *                   - 'Yes'
  *     responses:
  *       303:
- *         description: Redirect to the confirmation page, to Defra ID sign-in if not authenticated, or back to the form on validation failure. An unticked box on incomplete answers is validated first, so the page that redirect returns to sends the user on to the review and amend page.
+ *         description: Redirect to the confirmation page, to the not enough capacity page when the EDP no longer has room for the units, to Defra ID sign-in if not authenticated, or back to the form on validation failure. An unticked box on incomplete answers is validated first, so the page that redirect returns to sends the user on to the review and amend page.
  *       400:
  *         description: A required request to use answer is missing or invalid — renders the "Your details are incomplete" error page
  *       500:

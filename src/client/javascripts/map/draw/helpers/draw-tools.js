@@ -34,11 +34,13 @@ export function createDrawToolsPlugins() {
   return { interactPlugin, drawPlugin }
 }
 
+/** @typedef {ReturnType<typeof createDrawToolsPlugins>} DrawToolsPlugins */
+
 function noop() {}
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
- * @param {{ interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin }} params
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
+ * @param {Pick<DrawToolsPlugins, 'interactPlugin'>} params
  */
 function wireDrawStateEvents(interactiveMap, { interactPlugin }) {
   function onDrawStarted() {
@@ -57,7 +59,7 @@ function wireDrawStateEvents(interactiveMap, { interactPlugin }) {
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
  * @param {{ setSelectedFeatureIds: Function, getHasBoundary: Function }} params
  */
 function wireSelectionEvents(
@@ -96,8 +98,8 @@ function wireSelectionEvents(
  * boundary hydrated from a previous session, via initialBoundaryFeatureId)
  * since the panel has no direct reference to the drawn feature itself.
  *
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
- * @param {{ interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, initialBoundaryFeatureId: string|null, setBoundaryState: Function }} params
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
+ * @param {DrawToolsPlugins & { initialBoundaryFeatureId: string|null, setBoundaryState: Function }} params
  */
 function wireBoundaryInfoEdit(
   interactiveMap,
@@ -157,8 +159,8 @@ function wireBoundaryInfoEdit(
 }
 
 /**
- * @param {import('../../shared-helpers/map-types.js').InteractiveMap} interactiveMap
- * @param {{ interactPlugin: import('../../shared-helpers/map-types.js').InteractPlugin, drawPlugin: import('../../shared-helpers/map-types.js').DrawPlugin, mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
+ * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
+ * @param {DrawToolsPlugins & { mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
  */
 export function wireDrawTools(
   interactiveMap,
