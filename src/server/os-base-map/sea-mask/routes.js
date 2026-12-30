@@ -3,6 +3,7 @@ import { createLogger } from '../../common/helpers/logging/logger.js'
 import { privateCacheControl } from '../../common/helpers/private-cache-control.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { getOrdnanceSurveyMapUrl } from '../ordnance-survey-url.js'
+import { osMaxAgeSeconds, osStaleSeconds } from '../os-cache-lifetimes.js'
 import {
   getCachedTile,
   setCachedTile
@@ -25,8 +26,8 @@ const allSeaTile = buildSeaMaskTile(Buffer.alloc(0))
 // private because it is derived from licensed data.
 function tileCacheControl() {
   return privateCacheControl({
-    maxAge: config.get('map.osTileCacheControlMaxAge'),
-    staleSeconds: config.get('map.osStaleWhileRevalidateSeconds')
+    maxAge: osMaxAgeSeconds,
+    staleSeconds: osStaleSeconds
   })
 }
 

@@ -9,7 +9,6 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const oneHourMs = 3600000
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
-const oneWeekSeconds = 604800
 const oneDaySeconds = 86400
 const fiveMinutesSeconds = 300
 const fiveSecondsMs = 5000
@@ -450,24 +449,6 @@ export const config = convict({
       format: Number,
       default: thirtyDaysSeconds,
       env: 'MAP_AERIAL_TILE_CACHE_CONTROL_MAX_AGE'
-    },
-    aerialStaleWhileRevalidateSeconds: {
-      doc: 'How long, in seconds, a browser may show expired aerial imagery while it fetches a new copy.',
-      format: Number,
-      default: thirtyDaysSeconds,
-      env: 'MAP_AERIAL_STALE_WHILE_REVALIDATE_SECONDS'
-    },
-    osTileCacheControlMaxAge: {
-      doc: 'max-age, in seconds, sent on the Cache-Control header for sea mask tiles, and for Ordnance Survey base map responses when Ordnance Survey sends no max-age or Expires.',
-      format: Number,
-      default: oneDaySeconds,
-      env: 'MAP_OS_TILE_CACHE_CONTROL_MAX_AGE'
-    },
-    osStaleWhileRevalidateSeconds: {
-      doc: 'How long, in seconds, a browser may show expired Ordnance Survey base map and sea mask tiles while it fetches a new copy.',
-      format: Number,
-      default: oneWeekSeconds,
-      env: 'MAP_OS_STALE_WHILE_REVALIDATE_SECONDS'
     }
   },
   impactAssessor: {

@@ -28,9 +28,6 @@ vi.mock('../../config/config.js', () => ({
       if (key === 'map.aerialTileCacheControlMaxAge') {
         return 2592000
       }
-      if (key === 'map.aerialStaleWhileRevalidateSeconds') {
-        return 2592000
-      }
       if (key === 'impactAssessor.baseUrl') {
         return impactAssessorBaseUrl
       }

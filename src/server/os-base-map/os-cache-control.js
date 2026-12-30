@@ -1,5 +1,5 @@
-import { config } from '../../config/config.js'
 import { privateCacheControl } from '../common/helpers/private-cache-control.js'
+import { osMaxAgeSeconds, osStaleSeconds } from './os-cache-lifetimes.js'
 
 const msPerSecond = 1000
 const secondsDirectivePattern = /^[a-z-]+=(\d+)$/
@@ -90,7 +90,7 @@ function expiresLifetimeSeconds(headers) {
 function remainingSeconds({ headers, directives }) {
   const maxAge = directiveSeconds({ directives, name: 'max-age' })
   if (maxAge === null && !headers.has('expires')) {
-    return config.get('map.osTileCacheControlMaxAge')
+    return osMaxAgeSeconds
   }
 
   const lifetime = maxAge ?? expiresLifetimeSeconds(headers)
@@ -104,10 +104,10 @@ function remainingSeconds({ headers, directives }) {
  * @returns {number}
  */
 function staleWindowSeconds(directives) {
-  const ourLimit = config.get('map.osStaleWhileRevalidateSeconds')
   const upstreamLimit =
-    directiveSeconds({ directives, name: 'stale-while-revalidate' }) ?? ourLimit
-  return Math.min(upstreamLimit, ourLimit)
+    directiveSeconds({ directives, name: 'stale-while-revalidate' }) ??
+    osStaleSeconds
+  return Math.min(upstreamLimit, osStaleSeconds)
 }
 
 /**

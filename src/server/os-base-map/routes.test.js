@@ -16,7 +16,6 @@ vi.mock('../../config/config.js', () => ({
   config: {
     get: vi.fn((key) => {
       if (key === 'map.osApiKey') return 'test-api-key'
-      if (key === 'map.osStaleWhileRevalidateSeconds') return 604800
       return null
     })
   }

@@ -23,6 +23,8 @@ const jpegContentType = 'image/jpeg'
 const pngMagic = Buffer.from('89504e47', 'hex')
 const aerialOutcomeHeader = 'x-aerial-proxy-tile'
 const aerialHitOutcome = 'hit'
+// How long a browser may show expired imagery while it fetches a new copy.
+const aerialStaleSeconds = 2592000
 
 export { routePath }
 
@@ -43,7 +45,7 @@ function tileCacheControl() {
 function aerialCacheControl() {
   return privateCacheControl({
     maxAge: config.get('map.aerialTileCacheControlMaxAge'),
-    staleSeconds: config.get('map.aerialStaleWhileRevalidateSeconds')
+    staleSeconds: aerialStaleSeconds
   })
 }
 
