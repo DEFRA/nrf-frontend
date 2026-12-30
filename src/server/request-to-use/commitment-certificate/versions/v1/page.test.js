@@ -13,10 +13,11 @@ import {
 // version when a later one is current, and a copy of the folder tests the copy
 const templateVersion = Number(basename(import.meta.dirname).slice(1))
 
-const businessNameLine = 'Business name: Greenfield Developments Ltd'
+const businessNameLine = `Business name: ${certificateQuote.commitmentCertificate.organisationName}`
 
 // The whole certificate, word for word: it must read the same however the
-// code around it changes
+// code around it changes. Details the page shows as they were saved come from
+// the fixture; those it formats are typed here
 const wording = `Nature restoration levy – commitment certificate
 Contents
 Details of the relevant development
@@ -28,17 +29,17 @@ Share this certificate with your local planning authority
 Use your print option to save as a PDF or print this certificate.
 Save as a PDF or print this certificate to send as part of your planning application.
 Save or print this certificate
-Full name: Trevor Barker
+Full name: ${certificateQuote.developerFullName}
 ${businessNameLine}
 Address: Development Road, Development, DV1 6RP
-NRL reference: NRL-123456
+NRL reference: ${certificateQuote.reference}
 Date of issue: 1 September 2026
 Expiry date: 1 March 2027
 Details of the relevant development
 The relevant development is planned to have housing with a total of 120 units.
 Red line boundary
 Environmental Delivery Plan (EDP)
-Norfolk Broads Environmental Delivery Plan.
+${certificateQuote.edps[0].edpName}.
 Nature restoration levy amount
 Provisional nature restoration levy amount
 £4,500 (plus VAT)
