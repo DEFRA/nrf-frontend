@@ -1,4 +1,4 @@
-import { getByRole } from '@testing-library/dom'
+import { getMainText } from '../../../../../test-utils/get-main-text.js'
 import { loadPage } from '../../../../../test-utils/load-page.js'
 import { mockReadQuote } from '../../../../../test-utils/mock-get-quote.js'
 import { setupSignedInTestServer } from '../../../../../test-utils/setup-signed-in-test-server.js'
@@ -69,25 +69,18 @@ Telephone: 0300 060 3900
 Monday to Friday, 10am to 4pm, except bank holidays
 Find out about call charges (opens in new tab)`
 
-/**
- * @param {Document} document
- * @returns {string} the page's main content as text, without indents or blank lines
- */
-const getText = (document) =>
-  getByRole(document, 'main')
-    .textContent.split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .join('\n')
-
 describe('Commitment certificate version 1', () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()
 
+  /**
+   * @param {typeof certificateQuote | typeof individualCertificateQuote} quote
+   * @returns {Promise<Document>} the quote's certificate, opened by its owner
+   */
   const load = async (quote) => {
     const { cookie } = await signIn()
     mockReadQuote(mswServer, quote)
     return loadPage({
-      requestUrl: '/request-to-use/commitment-certificate/NRL-123456',
+      requestUrl: `/request-to-use/commitment-certificate/${quote.reference}`,
       server: getServer(),
       cookie
     })
@@ -96,12 +89,14 @@ describe('Commitment certificate version 1', () => {
   it('should show an agent or employee every word and figure', async () => {
     const document = await load(certificateQuote)
 
-    expect(getText(document)).toBe(wording)
+    expect(getMainText(document)).toBe(wording)
   })
 
   it('should show an individual the same without a business name', async () => {
     const document = await load(individualCertificateQuote)
 
-    expect(getText(document)).toBe(wording.replace(`${businessNameLine}\n`, ''))
+    expect(getMainText(document)).toBe(
+      wording.replace(`${businessNameLine}\n`, '')
+    )
   })
 })

@@ -69,6 +69,9 @@ export const committedQuote = {
   commitmentCertificateCreatedAt: '2026-01-15T10:00:00.000Z'
 }
 
+// The version of the certificate's wording that a new certificate is given
+export const certificateTemplateVersion = 1
+
 /**
  * A quote that has been committed to, as the commitment certificate shows it.
  * The organisation was renamed after the certificate was created.
@@ -81,7 +84,7 @@ export const certificateQuote = {
   },
   commitmentCertificateCreatedAt: '2026-09-01T10:00:00.000Z',
   commitmentCertificate: {
-    templateVersion: 1,
+    templateVersion: certificateTemplateVersion,
     expiresOn: '2027-03-01',
     organisationName: 'Greenfield Developments Ltd'
   },

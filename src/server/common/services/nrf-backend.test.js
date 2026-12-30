@@ -18,6 +18,7 @@ import {
 } from '../../../test-utils/fixtures/capacity-outcome.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
 import {
+  certificateTemplateVersion,
   changedHousingUnits,
   fullQuote,
   originalHousingUnits,
@@ -388,7 +389,7 @@ describe('nrf-backend service', () => {
       const outcome = await createCommitmentCertificateInBackend({
         reference,
         levy: recalculatedLevy,
-        templateVersion: 1
+        templateVersion: certificateTemplateVersion
       })
 
       expect(outcome).toBe('created')
@@ -398,7 +399,7 @@ describe('nrf-backend service', () => {
           payload: {
             createCommitmentCertificate: true,
             levy: recalculatedLevy,
-            templateVersion: 1
+            templateVersion: certificateTemplateVersion
           }
         })
       )
@@ -416,7 +417,7 @@ describe('nrf-backend service', () => {
         await createCommitmentCertificateInBackend({
           reference,
           levy: recalculatedLevy,
-          templateVersion: 1
+          templateVersion: certificateTemplateVersion
         })
       ).toBe(notEnoughCapacityOutcome)
       expect(mockLogger.error).not.toHaveBeenCalled()
@@ -434,7 +435,7 @@ describe('nrf-backend service', () => {
         createCommitmentCertificateInBackend({
           reference,
           levy: recalculatedLevy,
-          templateVersion: 1
+          templateVersion: certificateTemplateVersion
         })
       ).rejects.toThrow('Commitment certificate request to backend failed')
 
