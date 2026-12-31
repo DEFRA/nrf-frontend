@@ -5,7 +5,13 @@ import {
   INTERNAL_STAFF_ACCESS_TYPES
 } from '@defra/nrf-library'
 import { staffEmail } from '../../../test-utils/fixtures/internal-staff-access.js'
-import { captureRequests } from '../../../test-utils/msw-capture.js'
+import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
+import { serviceApiKey } from '../../../test-utils/fixtures/service-api-key.js'
+import {
+  captureRequests,
+  unreachable,
+  unreachableMessage
+} from '../../../test-utils/msw-capture.js'
 import { setConfig } from '../../../test-utils/set-config.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { config } from '../../../config/config.js'
@@ -62,7 +68,6 @@ const stubBackend = (method, path, respond) =>
 
 const answer = (payload) => () => HttpResponse.json(payload)
 const failWith = (status) => () => HttpResponse.json({}, { status })
-const unreachable = () => HttpResponse.error()
 
 describe('nrf-backend service', () => {
   describe('compareQuoteBoundariesInBackend', () => {
@@ -161,19 +166,19 @@ describe('nrf-backend service', () => {
     })
 
     it('should include the x-api-key header when backend.apiKey is set', async () => {
-      setConfig({ 'backend.apiKey': 'secret-key' })
+      setConfig({ 'backend.apiKey': serviceApiKey })
       const requests = stubBackend('get', endpointPath)
 
       await getRequestFromBackend({ endpointPath })
 
-      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
+      expect(requests[0].headers.get('x-api-key')).toBe(serviceApiKey)
     })
 
     it('should log and rethrow errors when the request fails', async () => {
       stubBackend('get', endpointPath, unreachable)
 
       await expect(getRequestFromBackend({ endpointPath })).rejects.toThrow(
-        'Client request error'
+        unreachableMessage
       )
 
       expect(mockLogger.error).toHaveBeenCalledWith(
@@ -223,7 +228,7 @@ describe('nrf-backend service', () => {
 
       await expect(
         postRequestToBackend({ endpointPath, payload: {} })
-      ).rejects.toThrow('Client request error')
+      ).rejects.toThrow(unreachableMessage)
 
       expect(mockLogger.error).toHaveBeenCalledWith(
         expect.any(Error),
@@ -297,7 +302,7 @@ describe('nrf-backend service', () => {
     const endpointPath = '/users/user-123'
 
     it('should call the correct URL with payload and return the response', async () => {
-      const payload = { email: 'test@example.com' }
+      const payload = { email: mockUser.email }
       const requests = stubBackend(
         'patch',
         endpointPath,
@@ -315,7 +320,7 @@ describe('nrf-backend service', () => {
 
       await expect(
         patchRequestToBackend({ endpointPath, payload: {} })
-      ).rejects.toThrow('Client request error')
+      ).rejects.toThrow(unreachableMessage)
 
       expect(mockLogger.error).not.toHaveBeenCalled()
     })

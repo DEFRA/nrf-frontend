@@ -1,28 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { HttpResponse } from 'msw'
 import { captureRequests } from '../../../test-utils/msw-capture.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
+import { getMapTile, recalculateLevy } from './nrf-impact-assessor.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
+import { config } from '../../../config/config.js'
+import { setConfig } from '../../../test-utils/set-config.js'
+import { serviceApiKey } from '../../../test-utils/fixtures/service-api-key.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
-
-const mockApiKeyRef = vi.hoisted(() => ({ current: '' }))
-
-vi.mock('../../../config/config.js', () => ({
-  config: {
-    get: vi.fn((key) => {
-      if (key === 'impactAssessor.baseUrl') {
-        return 'https://impact-assessor.example'
-      }
-      if (key === 'tracing.header') {
-        return 'x-cdp-request-id'
-      }
-      if (key === 'impactAssessor.apiKey') {
-        return mockApiKeyRef.current
-      }
-      return null
-    })
-  }
-}))
 
 const mockLogger = vi.hoisted(() => ({
   debug: vi.fn(),
@@ -33,8 +18,6 @@ vi.mock('../helpers/logging/logger.js', () => ({
   createLogger: () => mockLogger
 }))
 
-const { getMapTile, recalculateLevy } = await import('./nrf-impact-assessor.js')
-
 const mswServer = setupMswServer()
 
 function createMockRequest(query = {}) {
@@ -42,7 +25,7 @@ function createMockRequest(query = {}) {
 }
 
 describe('getMapTile', () => {
-  const baseUrl = 'https://impact-assessor.example'
+  const baseUrl = config.get('impactAssessor.baseUrl')
   const tilePath = 'tiles/7/1/2.mvt'
   const captureTile = (path = `/${tilePath}`) =>
     captureRequests({
@@ -51,10 +34,6 @@ describe('getMapTile', () => {
       url: `${baseUrl}${path}`,
       respond: () => HttpResponse.text('a tile')
     })
-
-  beforeEach(() => {
-    mockApiKeyRef.current = ''
-  })
 
   it('fetches the upstream URL constructed from path and query', async () => {
     const requests = captureTile()
@@ -103,23 +82,35 @@ describe('getMapTile', () => {
     expect(await response.text()).toBe('a tile')
   })
 
+  it('follows a redirect to the tile', async () => {
+    const movedTo = `${baseUrl}/moved.mvt`
+    captureTile('/moved.mvt')
+    captureRequests({
+      mswServer,
+      method: 'get',
+      url: `${baseUrl}/${tilePath}`,
+      respond: () => HttpResponse.redirect(movedTo)
+    })
+
+    const response = await getMapTile(tilePath, createMockRequest())
+
+    expect(response.status).toBe(200)
+    expect(response.url).toBe(movedTo)
+  })
+
   it('includes the x-api-key header when impactAssessor.apiKey is set', async () => {
-    mockApiKeyRef.current = 'secret-key'
+    setConfig({ 'impactAssessor.apiKey': serviceApiKey })
     const requests = captureTile()
 
     await getMapTile(tilePath, createMockRequest())
 
-    expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
+    expect(requests[0].headers.get('x-api-key')).toBe(serviceApiKey)
   })
 })
 
 describe('recalculateLevy', () => {
   const units = 42
   const requestDate = '2026-10-14T09:30:00.000Z'
-
-  beforeEach(() => {
-    mockApiKeyRef.current = ''
-  })
 
   it('posts the units and request date to the levy recalculate endpoint', async () => {
     const requests = mockRecalculateLevy(mswServer)
@@ -139,12 +130,12 @@ describe('recalculateLevy', () => {
   })
 
   it('sends the x-api-key header when impactAssessor.apiKey is set', async () => {
-    mockApiKeyRef.current = 'secret-key'
+    setConfig({ 'impactAssessor.apiKey': serviceApiKey })
     const requests = mockRecalculateLevy(mswServer)
 
     await recalculateLevy({ units, requestDate })
 
-    expect(requests[0].headers['x-api-key']).toBe('secret-key')
+    expect(requests[0].headers['x-api-key']).toBe(serviceApiKey)
   })
 
   it('returns the recalculated levy', async () => {

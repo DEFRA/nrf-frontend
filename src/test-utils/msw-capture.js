@@ -42,3 +42,9 @@ export const captureRequests = ({
   )
   return requests
 }
+
+/** Answers as a service that cannot be reached. */
+export const unreachable = () => HttpResponse.error()
+
+/** How Wreck's error for such a service starts. */
+export const unreachableMessage = 'Client request error'

@@ -2,7 +2,13 @@ import { describe, it, expect, vi } from 'vitest'
 import { HttpResponse } from 'msw'
 import { getUploadStatus, initiateUpload } from './uploader.js'
 import { config } from '../../../config/config.js'
-import { captureRequests } from '../../../test-utils/msw-capture.js'
+import { serviceApiKey } from '../../../test-utils/fixtures/service-api-key.js'
+import { uploadId } from '../../../test-utils/fixtures/upload-id.js'
+import {
+  captureRequests,
+  unreachable,
+  unreachableMessage
+} from '../../../test-utils/msw-capture.js'
 import { setConfig } from '../../../test-utils/set-config.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 
@@ -11,7 +17,6 @@ const mswServer = setupMswServer()
 const backendUrl = config.get('backend').apiUrl
 const cdpUploaderUrl = 'http://localhost:7337'
 const redirect = '/quote/checking-file'
-const uploadId = 'test-upload-id'
 const uploadUrl = `/upload-and-scan/${uploadId}`
 
 const mockLogger = vi.hoisted(() => ({
@@ -26,7 +31,6 @@ vi.mock('../helpers/logging/logger.js', () => ({
 
 const unavailable = () =>
   HttpResponse.json({ message: 'upstream timeout' }, { status: 503 })
-const unreachable = () => HttpResponse.error()
 
 describe('uploader service', () => {
   describe('initiateUpload', () => {
@@ -48,12 +52,12 @@ describe('uploader service', () => {
     })
 
     it('should include the x-api-key header when backend.apiKey is set', async () => {
-      setConfig({ 'backend.apiKey': 'secret-key' })
+      setConfig({ 'backend.apiKey': serviceApiKey })
       const requests = stubInitiate()
 
       await initiateUpload({ redirect })
 
-      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
+      expect(requests[0].headers.get('x-api-key')).toBe(serviceApiKey)
     })
 
     it('should prepend cdpUploader.url when set (local dev)', async () => {
@@ -87,7 +91,7 @@ describe('uploader service', () => {
       })
       expect(mockLogger.error).toHaveBeenCalledWith(
         expect.any(Error),
-        expect.stringMatching(/message: Client request error/)
+        expect.stringContaining(`message: ${unreachableMessage}`)
       )
     })
 
@@ -123,12 +127,12 @@ describe('uploader service', () => {
     })
 
     it('should include the x-api-key header when backend.apiKey is set', async () => {
-      setConfig({ 'backend.apiKey': 'secret-key' })
+      setConfig({ 'backend.apiKey': serviceApiKey })
       const requests = stubStatus()
 
       await getUploadStatus(uploadId)
 
-      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
+      expect(requests[0].headers.get('x-api-key')).toBe(serviceApiKey)
     })
 
     it('should return error status and log the reason when the backend cannot be reached', async () => {
@@ -140,7 +144,7 @@ describe('uploader service', () => {
       })
       expect(mockLogger.error).toHaveBeenCalledWith(
         expect.any(Error),
-        expect.stringMatching(/message: Client request error/)
+        expect.stringContaining(`message: ${unreachableMessage}`)
       )
     })
 
