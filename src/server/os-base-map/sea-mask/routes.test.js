@@ -1,16 +1,19 @@
-import { beforeEach, describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { http, HttpResponse, delay } from 'msw'
 import { VectorTile } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
 import { statusCodes } from '../../common/constants/status-codes.js'
+import { createLogger } from '../../common/helpers/logging/logger.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import { setupTileCache } from '../../../test-utils/setup-tile-cache.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
+import { oneDayCaching } from '../../../test-utils/fixtures/cache-control.js'
+import { osBaseUrl } from '../../../test-utils/fixtures/map-tiles.js'
 import { createVectorTile } from '../../../test-utils/create-vector-tile.js'
-import { clearTileCache } from '../../common/services/tile-cache.js'
 import { seaLayerName } from './encode-sea-tile.js'
 
 const extent = 4096
-const osTileUrl = 'https://api.os.uk/maps/vector/v1/vts/tile/:z/:y/:x.pbf'
+const osTileUrl = `${osBaseUrl}/tile/:z/:y/:x.pbf`
 const seaMaskUrl = '/os-base-map/sea-mask/11/1033/670.pbf'
 const midAtlanticSeaMaskUrl = '/os-base-map/sea-mask/11/853/647.pbf'
 const slowUpstreamMs = 300
@@ -27,6 +30,7 @@ const westernHalfIsLand = [
 
 const getServer = setupTestServer()
 const mswServer = setupMswServer()
+setupTileCache()
 
 function respondWithLandTile() {
   return http.get(osTileUrl, () =>
@@ -37,10 +41,6 @@ function respondWithLandTile() {
 }
 
 describe('sea mask tile route', () => {
-  beforeEach(async () => {
-    await clearTileCache()
-  })
-
   it('serves the water side of the requested tile as a vector tile', async () => {
     mswServer.use(respondWithLandTile())
 
@@ -59,6 +59,7 @@ describe('sea mask tile route', () => {
       .loadGeometry()[0]
       .map((point) => point.x)
     expect(Math.min(...xs)).toBe(extent / 2)
+    expect(response.headers['cache-control']).toBe(oneDayCaching)
   })
 
   it('serves a repeat request without asking Ordnance Survey again', async () => {
@@ -81,6 +82,7 @@ describe('sea mask tile route', () => {
   })
 
   it('serves an empty tile rather than an error when Ordnance Survey fails', async () => {
+    const logWarning = vi.spyOn(createLogger(), 'warn')
     mswServer.use(
       http.get(osTileUrl, () =>
         HttpResponse.text('upstream down', {
@@ -97,6 +99,10 @@ describe('sea mask tile route', () => {
     expect(response.statusCode).toBe(204)
     expect(response.rawPayload).toHaveLength(0)
     expect(response.headers['cache-control']).toContain('no-store')
+    expect(logWarning).toHaveBeenCalledWith(
+      expect.anything(),
+      'Sea mask upstream tile request failed: 11/1033/670 returned 503'
+    )
   })
 
   it('serves an empty tile when Ordnance Survey is too slow to respond', async () => {
@@ -130,7 +136,7 @@ describe('sea mask tile route', () => {
       seaLayerName
     ]
     expect(layer.length).toBe(1)
-    expect(response.headers['cache-control']).toContain('public')
+    expect(response.headers['cache-control']).toBe(oneDayCaching)
   })
 
   it.each([

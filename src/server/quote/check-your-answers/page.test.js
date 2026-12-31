@@ -3,6 +3,7 @@ import { getByRole, getByText } from '@testing-library/dom'
 import { http, HttpResponse } from 'msw'
 import { config } from '../../../config/config.js'
 import { setupTestServer } from '../../../test-utils/setup-test-server.js'
+import { noStoreHeader } from '../../../test-utils/fixtures/cache-control.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { loadPage } from '../../../test-utils/load-page.js'
 import { submitForm } from '../../../test-utils/submit-form.js'
@@ -273,9 +274,7 @@ describe('Check your answers page', () => {
       url: '/quote/check-your-answers',
       headers: { cookie: await withCompleteQuoteSession(getServer()) }
     })
-    expect(response.headers['cache-control']).toBe(
-      'no-store, no-cache, must-revalidate, max-age=0'
-    )
+    expect(response.headers['cache-control']).toBe(noStoreHeader)
   })
 
   it('should redirect to the confirmation page if Submit is clicked', async () => {
