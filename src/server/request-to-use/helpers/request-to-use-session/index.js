@@ -143,6 +143,14 @@ export const requestToUseSession = createSessionNamespace({
   })
 })
 
+// What saveOriginalReference saves, which no longer applies once the original
+// permission is not an amendment's, or was not committed to the levy.
+export const originalCommitmentKeys = [
+  'originalNrlReference',
+  'originalBoundaryMatched',
+  'originalHousingUnits'
+]
+
 /**
  * Saves the NRL reference for the original planning permission, whether the
  * current boundary matched its boundary and the housing units on its
@@ -186,7 +194,7 @@ export const saveDefraAccountUserType = (request, payload) =>
 export const saveEnterAddress = (request, payload) => {
   const { organisation: profileOrganisation = {}, currentRelationshipId } =
     request.auth.credentials?.profile ?? {}
-  const actualUserType = getEnterAddressVariant({
+  const resolvedUserType = getEnterAddressVariant({
     userRelationshipType: profileOrganisation.userRelationshipType
   })
   const { relationshipId: _previous, ...savedSignin } =
@@ -203,7 +211,7 @@ export const saveEnterAddress = (request, payload) => {
     },
     signin: {
       ...savedSignin,
-      actualUserType,
+      actualUserType: resolvedUserType,
       organisation: {
         organisationName: profileOrganisation.organisationName ?? '',
         organisationId: profileOrganisation.organisationId ?? ''
@@ -279,20 +287,26 @@ const toReassessImpactFlag = ({ previous, boundaryChanged }) => ({
  * @returns {void}
  */
 export const clearLevy = ({ request, changedAnswer }) => {
-  const clearedLevy = { levy: undefined, acceptLevy: undefined }
+  const levyKeys = ['levy', 'acceptLevy']
   if (!changedAnswer) {
-    requestToUseSession.save(request, clearedLevy)
+    requestToUseSession.save(request, {}, { discard: levyKeys })
     return
   }
   const boundaryChanged = changedAnswer === 'boundaryGeojson'
-  requestToUseSession.save(request, {
-    ...clearedLevy,
-    reassessImpact: toReassessImpactFlag({
-      previous: requestToUseSession.get(request)?.reassessImpact,
-      boundaryChanged
-    }),
-    ...(boundaryChanged && { originalBoundaryMatched: undefined })
-  })
+  requestToUseSession.save(
+    request,
+    {
+      reassessImpact: toReassessImpactFlag({
+        previous: requestToUseSession.get(request)?.reassessImpact,
+        boundaryChanged
+      })
+    },
+    {
+      discard: boundaryChanged
+        ? [...levyKeys, 'originalBoundaryMatched']
+        : levyKeys
+    }
+  )
 }
 
 /**
@@ -307,11 +321,13 @@ export const clearAccountAnswers = (request) => {
   if (!session) {
     return
   }
-  const { address: _address, signin, ...rest } = session
-  const { intendedUserType } = signin ?? {}
+  const { address: _address, signin: savedSignin, ...rest } = session
+  const savedIntendedUserType = savedSignin?.intendedUserType
   requestToUseSession.clear(request)
   requestToUseSession.save(request, {
     ...rest,
-    ...(intendedUserType && { signin: { intendedUserType } })
+    ...(savedIntendedUserType && {
+      signin: { intendedUserType: savedIntendedUserType }
+    })
   })
 }

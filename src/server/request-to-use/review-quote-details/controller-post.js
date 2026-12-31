@@ -61,7 +61,7 @@ export const reviewQuoteDetailsPostController = {
       units: housingUnits,
       requestDate: new Date().toISOString()
     })
-    requestToUseSession.save(request, { levy, acceptLevy: undefined })
+    requestToUseSession.save(request, { levy }, { discard: ['acceptLevy'] })
 
     return h.redirect(acceptLevyPath).code(statusCodes.redirectAfterPost)
   }

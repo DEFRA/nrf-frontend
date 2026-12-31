@@ -41,10 +41,9 @@ describe('clearLevyWhenOriginalReferenceChanges', () => {
 
       clearLevyWhenOriginalReferenceChanges(save)(request)
 
-      expect(requestToUseSession.get(request)).toMatchObject({
-        levy: undefined,
-        acceptLevy: undefined
-      })
+      const saved = requestToUseSession.get(request)
+      expect(saved).not.toHaveProperty('levy')
+      expect(saved).not.toHaveProperty('acceptLevy')
     }
   )
 

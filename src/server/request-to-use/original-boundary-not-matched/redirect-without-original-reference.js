@@ -11,11 +11,9 @@ import { routePath as originalReferenceNotMatchedPath } from '../original-refere
  */
 export const createRedirectWithoutOriginalReference = (notFoundPath) =>
   function redirectToNotFoundWithoutOriginalReference(request, h) {
-    if (requestToUseSession.get(request)?.originalNrlReference) {
-      return h.continue
-    }
-
-    return h.redirect(notFoundPath).code(statusCodes.found).takeover()
+    return requestToUseSession.get(request)?.originalNrlReference
+      ? h.continue
+      : h.redirect(notFoundPath).code(statusCodes.found).takeover()
   }
 
 export const redirectWithoutOriginalReference =

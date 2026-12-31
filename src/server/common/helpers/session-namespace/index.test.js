@@ -47,6 +47,18 @@ describe('createSessionNamespace', () => {
     expect(result).toEqual({ colour: BLUE, size: null })
   })
 
+  it('removes discarded keys while saving the rest', () => {
+    const request = buildRequest({ [key]: { colour: RED, size: LARGE } })
+
+    const result = namespace.save(
+      request,
+      { colour: BLUE },
+      { discard: ['size'] }
+    )
+
+    expect(result).toStrictEqual({ colour: BLUE })
+  })
+
   it('creates the namespace when saving into nothing', () => {
     const request = buildRequest()
 
