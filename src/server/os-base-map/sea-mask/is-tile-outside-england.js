@@ -6,16 +6,24 @@ const [westBound, southBound, eastBound, northBound] = ENGLAND_MAX_BOUNDS
 const degreesInCircle = 360
 const degreesInHalfCircle = 180
 
+/** @typedef {{ z: number, x: number, y: number }} TileAddress */
+
+/**
+ * @param {Pick<TileAddress, 'x' | 'z'>} tile
+ * @returns {number} the tile's west edge, in degrees
+ */
 function tileToLongitude({ x, z }) {
   return (x / 2 ** z) * degreesInCircle - degreesInHalfCircle
 }
 
+/**
+ * @param {Pick<TileAddress, 'y' | 'z'>} tile
+ * @returns {number} the tile's north edge, in degrees
+ */
 function tileToLatitude({ y, z }) {
   const mercatorY = Math.PI * (1 - (2 * y) / 2 ** z)
   return (Math.atan(Math.sinh(mercatorY)) * degreesInHalfCircle) / Math.PI
 }
-
-/** @typedef {{ z: number, x: number, y: number }} TileAddress */
 
 /**
  * @param {TileAddress} tile

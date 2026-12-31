@@ -1,10 +1,9 @@
 import { config } from '../../../config/config.js'
 import { createLogger } from '../../common/helpers/logging/logger.js'
-import { privateCacheControl } from '../../common/helpers/private-cache-control.js'
 import { mvtContentType } from '../../common/constants/content-types.js'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { getOrdnanceSurveyMapUrl } from '../ordnance-survey-url.js'
-import { osMaxAgeSeconds, osStaleSeconds } from '../os-cache-lifetimes.js'
+import { osCacheControl } from '../os-cache-control.js'
 import {
   getCachedTile,
   setCachedTile
@@ -20,16 +19,6 @@ export const seaMaskRoutePath = '/os-base-map/sea-mask'
 
 // With no land to cut out, the mask is the whole tile.
 const allSeaTile = buildSeaMaskTile(Buffer.alloc(0))
-
-// The mask is our own tile and is kept in Redis whatever Ordnance Survey sends,
-// so its caching deliberately doesn't follow the source tile's headers. It is
-// private because it is derived from licensed data.
-function tileCacheControl() {
-  return privateCacheControl({
-    maxAge: osMaxAgeSeconds,
-    staleSeconds: osStaleSeconds
-  })
-}
 
 /**
  * The mask is decoration over the aerial imagery, so an upstream failure must
@@ -58,7 +47,7 @@ function seaTile({ h, tile }) {
   return h
     .response(tile)
     .type(mvtContentType)
-    .header(cacheControlHeader, tileCacheControl())
+    .header(cacheControlHeader, osCacheControl)
 }
 
 /**

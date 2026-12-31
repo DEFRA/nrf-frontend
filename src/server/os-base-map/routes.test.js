@@ -11,9 +11,7 @@ import { http, HttpResponse } from 'msw'
 import { config } from '../../config/config.js'
 import {
   noStoreHeader,
-  oneDayCaching,
-  oneHourCaching,
-  upstreamOneHour
+  oneDayCaching
 } from '../../test-utils/fixtures/cache-control.js'
 import {
   osApiKey,
@@ -53,36 +51,7 @@ function requestOsMap({ path = '', headers = {} } = {}) {
 
 describe('os-base-map cache headers sent to the browser', () => {
   it.each([
-    ['a tile with no upstream cache header', { status: 200 }, oneDayCaching],
-    [
-      'a tile with an upstream lifetime',
-      { status: 200, headers: { [cacheControlHeader]: upstreamOneHour } },
-      oneHourCaching
-    ],
-    [
-      'a tile Ordnance Survey marks no-cache',
-      { status: 200, headers: { [cacheControlHeader]: 'no-cache' } },
-      noStoreHeader
-    ],
-    ['an upstream error', { status: 403 }, noStoreHeader]
-  ])(
-    'sends the browser caching expected for %s',
-    async (_description, init, expected) => {
-      mswServer.use(
-        http.get(
-          `${osBaseUrl}/${osTilePath}`,
-          () => new HttpResponse('tile', init)
-        )
-      )
-
-      const response = await requestOsMap({ path: osTilePath })
-
-      expect(response.statusCode).toBe(init.status)
-      expect(response.headers[cacheControlHeader]).toBe(expected)
-    }
-  )
-
-  it.each([
+    ['a tile', osTilePath],
     ['a glyph range', 'resources/fonts/Arial/0-255.pbf'],
     ['a sprite image', osSpriteImagePath],
     ['a sprite index', 'resources/sprites/sprite.json'],
@@ -207,6 +176,7 @@ describe('os-base-map requests to Ordnance Survey', () => {
 
     expect(response.statusCode).toBe(403)
     expect(response.payload).toBe('Forbidden')
+    expect(response.headers[cacheControlHeader]).toBe(noStoreHeader)
   })
 
   it('logs which request failed when Ordnance Survey cannot be reached', async () => {

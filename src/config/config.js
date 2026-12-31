@@ -10,7 +10,6 @@ const oneHourMs = 3600000
 const oneWeekMs = 604800000
 const thirtyDaysSeconds = 2592000
 const oneDaySeconds = 86400
-const fiveMinutesSeconds = 300
 const fiveSecondsMs = 5000
 
 const threeHoursMs = 10800000
@@ -426,12 +425,6 @@ export const config = convict({
       default: thirtyDaysSeconds,
       env: 'MAP_TILE_REDIS_CACHE_TTL_SECONDS'
     },
-    tileCacheControlMaxAge: {
-      doc: 'max-age, in seconds, sent on the Cache-Control header for EDP tile responses. Kept short so that browsers pick up new boundaries soon after they are published.',
-      format: Number,
-      default: fiveMinutesSeconds,
-      env: 'MAP_TILE_CACHE_CONTROL_MAX_AGE'
-    },
     seaMaskUpstreamTimeoutMs: {
       doc: 'How long, in milliseconds, the sea mask waits for an Ordnance Survey tile before serving an empty tile.',
       format: Number,
@@ -443,12 +436,6 @@ export const config = convict({
       format: Number,
       default: oneDaySeconds,
       env: 'MAP_SEA_MASK_REDIS_CACHE_TTL_SECONDS'
-    },
-    aerialTileCacheControlMaxAge: {
-      doc: 'max-age, in seconds, sent on the Cache-Control header for aerial imagery responses.',
-      format: Number,
-      default: thirtyDaysSeconds,
-      env: 'MAP_AERIAL_TILE_CACHE_CONTROL_MAX_AGE'
     }
   },
   impactAssessor: {

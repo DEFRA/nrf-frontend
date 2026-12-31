@@ -59,17 +59,6 @@ function isBinaryPath(path) {
 }
 
 /**
- * @param {Response} res the Ordnance Survey response
- * @returns {{ contentType: string, cacheControl: string }}
- */
-function getResponseHeaders(res) {
-  return {
-    contentType: res.headers.get('content-type') || '',
-    cacheControl: osCacheControl(res.headers)
-  }
-}
-
-/**
  * @param {object} params
  * @param {Response} params.res the Ordnance Survey response
  * @param {import('@hapi/hapi').ResponseToolkit} params.h
@@ -78,7 +67,6 @@ function getResponseHeaders(res) {
  * @returns {Promise<import('@hapi/hapi').ResponseObject>}
  */
 async function handleBinaryResponse({ res, h, path, duration }) {
-  const { contentType, cacheControl } = getResponseHeaders(res)
   const payload = Buffer.from(await res.arrayBuffer())
   logger.debug(
     { event: { action: mapProxyResponseAction } },
@@ -86,8 +74,8 @@ async function handleBinaryResponse({ res, h, path, duration }) {
   )
   return h
     .response(payload)
-    .type(contentType)
-    .header(cacheControlHeader, cacheControl)
+    .type(res.headers.get('content-type') || '')
+    .header(cacheControlHeader, osCacheControl)
 }
 
 /**
@@ -100,7 +88,6 @@ async function handleBinaryResponse({ res, h, path, duration }) {
  * @returns {Promise<import('@hapi/hapi').ResponseObject>}
  */
 async function handleJsonResponse({ res, h, request, path, duration }) {
-  const { contentType, cacheControl } = getResponseHeaders(res)
   const body = await res.text()
   logger.info(
     { event: { action: mapProxyResponseAction } },
@@ -112,8 +99,8 @@ async function handleJsonResponse({ res, h, request, path, duration }) {
   const rewritten = rewriteOrdnanceSurveyMapUrls({ body, host })
   return h
     .response(rewritten)
-    .type(contentType)
-    .header(cacheControlHeader, cacheControl)
+    .type(res.headers.get('content-type') || '')
+    .header(cacheControlHeader, osCacheControl)
 }
 
 /**

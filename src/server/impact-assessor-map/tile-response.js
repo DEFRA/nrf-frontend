@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 
-import { config } from '../../config/config.js'
 import { mvtContentType } from '../common/constants/content-types.js'
 import { privateCacheControl } from '../common/helpers/private-cache-control.js'
 
@@ -12,21 +11,17 @@ const jpegContentType = 'image/jpeg'
 const pngMagic = Buffer.from('89504e47', 'hex')
 const aerialOutcomeHeader = 'x-aerial-proxy-tile'
 const aerialHitOutcome = 'hit'
-// How long a browser may show expired imagery while it fetches a new copy.
-const aerialStaleSeconds = 2592000
 
-// Users draw against these boundaries, so an expired tile is never reused.
-function edpCacheControl() {
-  return `public, max-age=${config.get('map.tileCacheControlMaxAge')}, must-revalidate`
-}
+// Users draw against these boundaries, so an expired tile is never reused. The
+// 5 minutes is short so that browsers pick up new boundaries soon after they are
+// published.
+const edpCacheControl = 'public, max-age=300, must-revalidate'
 
 // APGB imagery is licensed, so it must not be widened to shared caches.
-function aerialCacheControl() {
-  return privateCacheControl({
-    maxAge: config.get('map.aerialTileCacheControlMaxAge'),
-    staleSeconds: aerialStaleSeconds
-  })
-}
+const aerialCacheControl = privateCacheControl({
+  maxAge: 2592000, // 30 days
+  staleSeconds: 2592000 // 30 days
+})
 
 /**
  * Aerial tiles are image/jpeg or image/png; sniffing the bytes avoids storing
@@ -74,13 +69,13 @@ export function serveTile({ h, payload, aerial }) {
     return h
       .response(payload)
       .type(imageContentType(payload))
-      .header(cacheControlHeader, aerialCacheControl())
+      .header(cacheControlHeader, aerialCacheControl)
   }
 
   return h
     .response(payload)
     .type(mvtContentType)
-    .header(cacheControlHeader, edpCacheControl())
+    .header(cacheControlHeader, edpCacheControl)
     .etag(tileEtag(payload))
 }
 
@@ -102,7 +97,7 @@ export function proxyTile({ h, payload, response, aerial }) {
   // TTL so a broken region isn't pinned in the browser.
   const cacheControl =
     aerial && isAerialHit(response)
-      ? aerialCacheControl()
+      ? aerialCacheControl
       : headers.get(cacheControlHeader) || defaultCacheControl
   const proxied = h
     .response(payload)
