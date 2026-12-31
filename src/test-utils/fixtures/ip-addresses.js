@@ -19,6 +19,9 @@ export const accessPageTestsAddress = '203.0.113.13'
 /** The address the private beta gate tests enter the invited address from. */
 export const accessGateTestsAddress = '203.0.113.14'
 
+/** The address the cookies page tests enter the invited address from. */
+export const cookiesPageTestsAddress = '203.0.113.15'
+
 /** Addresses a caller puts in X-Forwarded-For itself, one on each attempt, to look like a different caller every time. */
 export const spoofedIpAddresses = [
   '192.0.2.1',

@@ -6,6 +6,9 @@ import { loadPage } from '../../test-utils/load-page.js'
 import { submitForm } from '../../test-utils/submit-form.js'
 import { testGtmContainerId } from '../../test-utils/fixtures/test-gtm-container-id.js'
 import { acceptAnalyticsCookies } from '../../test-utils/accept-analytics-cookies.js'
+import { cookieHeadersIn } from '../../test-utils/cookie-headers.js'
+
+const disableCookieName = 'disable_analytics_audit'
 
 describe('Analytics internal page', () => {
   const getServer = setupTestServer()
@@ -65,10 +68,8 @@ describe('Analytics internal page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    const setCookie = [].concat(response.headers['set-cookie'] ?? [])
-    expect(
-      setCookie.some((c) => c.startsWith('disable_analytics_audit=1'))
-    ).toBe(true)
+    const [header] = cookieHeadersIn({ response, name: disableCookieName })
+    expect(header).toMatch(/=1;/)
   })
 
   it('clears disable cookie when Yes is submitted', async () => {
@@ -86,15 +87,8 @@ describe('Analytics internal page', () => {
     })
 
     expect(response.statusCode).toBe(303)
-    const setCookie = [].concat(response.headers['set-cookie'] ?? [])
-    expect(setCookie.some((c) => c.includes('disable_analytics_audit='))).toBe(
-      true
-    )
-    expect(
-      setCookie.some(
-        (c) => c.includes('Max-Age=0') || c.includes('Expires=Thu, 01 Jan 1970')
-      )
-    ).toBe(true)
+    const [header] = cookieHeadersIn({ response, name: disableCookieName })
+    expect(header).toMatch(/; Max-Age=0;/)
   })
 
   it('shows the analytics disabled banner when disable cookie is set', async () => {

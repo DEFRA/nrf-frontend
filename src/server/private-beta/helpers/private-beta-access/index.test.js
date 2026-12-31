@@ -9,6 +9,7 @@ import {
   privateBetaAccessPageHeading
 } from '../../../../test-utils/fixtures/page-titles.js'
 import {
+  accessCookieLifetime,
   accessTtlMs,
   invitedEmail
 } from '../../../../test-utils/fixtures/private-beta.js'
@@ -294,6 +295,22 @@ describe('Private beta access gate', () => {
 
         vi.setSystemTime(Date.now() + accessTtlMs() - MINUTE_MS)
         expect(await cookiesHeadingWith(cookie)).toBe(cookiesPageHeading)
+      })
+    })
+
+    it('gives the access cookie another 3 hours on every page', async () => {
+      inviteTheAddress()
+
+      await withPrivateBetaAccessRequired(async () => {
+        const entry = await enterTheEmail(undefined)
+        const page = await getPage({
+          requestUrl: COOKIES_PATH,
+          cookie: entry.cookie
+        })
+
+        const [cookieAtEntry] = accessCookieHeadersIn(entry.response)
+        expect(cookieAtEntry).toContain(accessCookieLifetime)
+        expect(accessCookieHeadersIn(page.response)).toEqual([cookieAtEntry])
       })
     })
 

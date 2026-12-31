@@ -1,3 +1,4 @@
+import { cookieHeadersIn } from './cookie-headers.js'
 import { accessCookieName } from './fixtures/private-beta.js'
 
 /**
@@ -5,6 +6,4 @@ import { accessCookieName } from './fixtures/private-beta.js'
  * @returns {string[]} the Set-Cookie headers of the response that set or clear the access cookie
  */
 export const accessCookieHeadersIn = (response) =>
-  (response.headers['set-cookie'] ?? []).filter((header) =>
-    header.startsWith(`${accessCookieName}=`)
-  )
+  cookieHeadersIn({ response, name: accessCookieName })

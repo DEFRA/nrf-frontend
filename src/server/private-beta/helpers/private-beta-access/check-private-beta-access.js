@@ -1,9 +1,14 @@
 import { createLogger } from '../../../common/helpers/logging/logger.js'
 import { config } from '../../../../config/config.js'
 import { isInvitedToPrivateBeta } from '../../../common/services/nrf-backend.js'
-import { extendAccess, getAccess, revokeAccess } from './access-grant/index.js'
+import {
+  ACCESS_COOKIE_NAME,
+  extendAccess,
+  getAccess,
+  revokeAccess
+} from './access-grant/index.js'
 import { sendToAccessPage } from './send-to-access-page.js'
-import { isPageRequest, isSkipped } from './skipped-paths.js'
+import { isMapRequest, isPageRequest, isSkipped } from './skipped-paths.js'
 
 const logger = createLogger()
 
@@ -48,5 +53,8 @@ export async function checkPrivateBetaAccess(request, h) {
   }
 
   await extendAccess({ request, access })
+  if (!isMapRequest(request)) {
+    h.state(ACCESS_COOKIE_NAME, access.id)
+  }
   return h.continue
 }

@@ -70,6 +70,8 @@ describe('cookiesController (GET)', () => {
       showSuccessBanner: false,
       backUrl: startPagePath,
       redirectUrl: '',
+      sessionLifetime: '4 hours',
+      privateBetaAccessLifetime: '3 hours',
       validationErrors: undefined
     })
   })
