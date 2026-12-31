@@ -1,4 +1,7 @@
-import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
+import {
+  originalCommitmentKeys,
+  requestToUseSession
+} from '../helpers/request-to-use-session/index.js'
 
 /**
  * Saves the amendment answer. Answering no discards the original permission
@@ -8,12 +11,9 @@ import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
  * @returns {import('../../common/types/session.js').RequestToUseSessionData | null} the merged session data
  */
 export const saveVariation = (request, payload) =>
-  requestToUseSession.save(request, {
-    ...payload,
-    ...(payload.variation === 'no' && {
-      originalCommitted: undefined,
-      originalNrlReference: undefined,
-      originalBoundaryMatched: undefined,
-      originalHousingUnits: undefined
-    })
+  requestToUseSession.save(request, payload, {
+    discard:
+      payload.variation === 'no'
+        ? ['originalCommitted', ...originalCommitmentKeys]
+        : []
   })

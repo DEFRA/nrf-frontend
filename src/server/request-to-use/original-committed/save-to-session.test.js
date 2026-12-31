@@ -10,6 +10,7 @@ const saved = {
   variation: 'yes',
   originalCommitted: 'yes',
   originalNrlReference,
+  originalBoundaryMatched: true,
   originalHousingUnits
 }
 

@@ -4,7 +4,7 @@ import { confirmInformationOptions } from './options.js'
 const tickBoxMessage =
   'Tick the box to confirm the information is true, accurate and complete'
 
-export default function () {
+export default function formValidation() {
   return joi.object({
     confirmInformation: joi
       .array()

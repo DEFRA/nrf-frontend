@@ -1,4 +1,7 @@
-import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
+import {
+  originalCommitmentKeys,
+  requestToUseSession
+} from '../helpers/request-to-use-session/index.js'
 
 /**
  * Saves the original committed answer. Answering no discards the original
@@ -9,11 +12,6 @@ import { requestToUseSession } from '../helpers/request-to-use-session/index.js'
  * @returns {import('../../common/types/session.js').RequestToUseSessionData | null} the merged session data
  */
 export const saveOriginalCommitted = (request, payload) =>
-  requestToUseSession.save(request, {
-    ...payload,
-    ...(payload.originalCommitted === 'no' && {
-      originalNrlReference: undefined,
-      originalBoundaryMatched: undefined,
-      originalHousingUnits: undefined
-    })
+  requestToUseSession.save(request, payload, {
+    discard: payload.originalCommitted === 'no' ? originalCommitmentKeys : []
   })

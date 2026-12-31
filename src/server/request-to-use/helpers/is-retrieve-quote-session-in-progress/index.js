@@ -48,7 +48,9 @@ const hasValidPrefillReference = ({ path, query }) =>
  */
 const hasRequiredAnswers = (request) => {
   const answers = retrieveQuoteSession.get(request)
-  if (answers === null) return false
+  if (answers === null) {
+    return false
+  }
   if (
     request.path === enterEmailPath ||
     request.path === alreadyCommittedPath
@@ -70,35 +72,39 @@ const isRetrieveQuoteSessionValid = (request) =>
   hasRequiredAnswers(request)
 
 /**
- * Redirects to the start page when a guarded retrieve quote page is requested
- * without the answers it needs, and when the confirmation page is requested
- * before the email was accepted. A link from the quote email to the enter your
- * NRL reference page with a valid reference starts the session itself.
- * @type {import('@hapi/hapi').Lifecycle.Method}
+ * Whether a guarded retrieve quote page is requested without the answers it
+ * needs, or the confirmation page before the email was accepted. A link from
+ * the quote email to the enter your NRL reference page with a valid reference
+ * starts the session itself, by selecting the request to use journey.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {boolean} whether to send the user to the start page
  */
-export const checkForValidRetrieveQuoteSession = (request, h) => {
+const isRedirectedToStart = (request) => {
   if (request.method !== 'get') {
-    return h.continue
+    return false
   }
 
   if (request.path === emailConfirmationPath) {
-    return isRetrieveQuoteEmailSentSession(request)
-      ? h.continue
-      : h.redirect(startPath).takeover()
+    return !isRetrieveQuoteEmailSentSession(request)
   }
 
   if (!guardedPaths.has(request.path)) {
-    return h.continue
+    return false
   }
 
   if (hasValidPrefillReference(request)) {
     selectJourney({ request, journey: journeys.requestToUse })
-    return h.continue
+    return false
   }
 
-  if (!isRetrieveQuoteSessionValid(request)) {
-    return h.redirect(startPath).takeover()
-  }
-
-  return h.continue
+  return !isRetrieveQuoteSessionValid(request)
 }
+
+/**
+ * Redirects to the start page when a guarded retrieve quote page is requested
+ * without the answers it needs, and when the confirmation page is requested
+ * before the email was accepted.
+ * @type {import('@hapi/hapi').Lifecycle.Method}
+ */
+export const checkForValidRetrieveQuoteSession = (request, h) =>
+  isRedirectedToStart(request) ? h.redirect(startPath).takeover() : h.continue

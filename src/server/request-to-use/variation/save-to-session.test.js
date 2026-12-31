@@ -9,6 +9,7 @@ import {
 const planning = {
   originalCommitted: 'yes',
   originalNrlReference,
+  originalBoundaryMatched: true,
   originalHousingUnits
 }
 

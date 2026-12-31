@@ -23,7 +23,9 @@ const hasRedeemedQuoteInSession = (request, reference) =>
 
 export const deleteQuotePostController = {
   async handler(request, h) {
-    const reference = requestToUseSession.get(request)?.nrlReference
+    const reference = /** @type {string | undefined} */ (
+      requestToUseSession.get(request)?.nrlReference
+    )
 
     if (!hasRedeemedQuoteInSession(request, reference)) {
       return h.redirect(startPath).code(statusCodes.redirectAfterPost)
