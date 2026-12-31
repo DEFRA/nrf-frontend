@@ -102,8 +102,16 @@ export const redeemEmailQuoteLinkToken = async ({ reference, token }) => {
  */
 
 /**
+ * The original quote, and the current boundary and units to compare with it.
+ * @typedef {object} OriginalQuoteComparisonParams
+ * @property {string} originalReference
+ * @property {import('../types/boundary.js').GeoJson} currentBoundaryGeoJson
+ * @property {number | string} [currentHousingUnits]
+ */
+
+/**
  * Asks the backend whether a boundary matches the saved boundary of the original quote, and whether that quote's commitment certificate covers the quote's housing units.
- * @param {{ originalReference: string, currentBoundaryGeoJson: import('../types/boundary.js').GeoJson, currentHousingUnits?: number | string }} params
+ * @param {OriginalQuoteComparisonParams} params
  * currentBoundaryGeoJson is the WGS84 geometry, in the shape the backend returns saved boundaries. currentHousingUnits is left out when the quote has none, so the backend does not decide whether the original certificate covers it
  * @returns {Promise<QuoteComparison>}
  */

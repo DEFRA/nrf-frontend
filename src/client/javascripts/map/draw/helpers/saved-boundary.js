@@ -23,8 +23,16 @@ export function hydrateInitialDrawFeature({ drawPlugin, initialFeature }) {
 }
 
 /**
+ * The saved boundary, and the panel that checks it.
+ * @typedef {object} SavedBoundaryParams
+ * @property {import('geojson').Feature|null} initialFeature
+ * @property {import('../../shared-helpers/common-map-plugins.js').MapBounds|null} bounds
+ * @property {{ checkExistingBoundary: (feature: import('geojson').Feature) => void }} boundaryInfoPanel
+ */
+
+/**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {Pick<import('./draw-tools.js').DrawToolsPlugins, 'drawPlugin'> & { initialFeature: import('geojson').Feature|null, bounds: import('../../shared-helpers/common-map-plugins.js').MapBounds|null, boundaryInfoPanel: { checkExistingBoundary: (feature: import('geojson').Feature) => void } }} params - bounds includes the room around the boundary the server added
+ * @param {Pick<import('./draw-tools.js').DrawToolsPlugins, 'drawPlugin'> & SavedBoundaryParams} params - bounds includes the room around the boundary the server added
  */
 export function wireSavedBoundary(
   interactiveMap,

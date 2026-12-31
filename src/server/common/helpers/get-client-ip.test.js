@@ -7,6 +7,14 @@ import {
 } from '../../../test-utils/fixtures/ip-addresses.js'
 import { getClientIp } from './get-client-ip.js'
 
+/**
+ * A forwarded request, and the address it should give.
+ * @typedef {object} ClientIpCase
+ * @property {boolean} [trustProxy]
+ * @property {string} [forwardedFor]
+ * @property {string} expected
+ */
+
 describe('getClientIp', () => {
   it.each([
     {
@@ -67,7 +75,7 @@ describe('getClientIp', () => {
   ])(
     'returns $outcome',
     /**
-     * @param {{ trustProxy?: boolean, forwardedFor?: string, expected: string }} params
+     * @param {ClientIpCase} params
      */
     ({ trustProxy, forwardedFor, expected }) => {
       const request = {

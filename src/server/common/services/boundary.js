@@ -64,11 +64,19 @@ export async function checkBoundary(uploadId) {
 }
 
 /**
+ * The checked boundary, or why the check failed.
+ * @typedef {object} BoundaryCheckResult
+ * @property {import('../types/boundary.js').BoundaryCheck} [geojson]
+ * @property {string} [failureReason]
+ * @property {number} [statusCode]
+ */
+
+/**
  * Send a GeoJSON boundary geometry to the backend for checking against EDPs.
  * Used by the draw map page where the user draws a polygon directly rather
  * than uploading a file.
  * @param {import('../types/boundary.js').GeoJson} geometry - GeoJSON Polygon Geometry
- * @returns {Promise<{geojson?: import('../types/boundary.js').BoundaryCheck, failureReason?: string, statusCode?: number}>}
+ * @returns {Promise<BoundaryCheckResult>}
  */
 export async function checkBoundaryGeometry(geometry) {
   try {

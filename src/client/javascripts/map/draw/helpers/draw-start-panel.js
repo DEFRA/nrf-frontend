@@ -8,8 +8,16 @@ const BUTTON_ID = 'drawStart'
 const ACTIONS_SLOT = { slot: 'actions' }
 
 /**
+ * How to start drawing, and whether there is a boundary already.
+ * @typedef {object} DrawStartParams
+ * @property {Function} startDraw
+ * @property {boolean} hasExistingBoundary
+ * @property {Function} getHasBoundary
+ */
+
+/**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ startDraw: Function, hasExistingBoundary: boolean, getHasBoundary: Function }} params
+ * @param {DrawStartParams} params
  */
 export function wireDrawStartPanel(
   interactiveMap,

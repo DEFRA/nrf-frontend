@@ -121,10 +121,18 @@ async function handleUpstreamError({ res, h, path, duration }) {
 }
 
 /**
+ * The OS map response, and how long it took.
+ * @typedef {object} UpstreamResult
+ * @property {Response} res
+ * @property {number} duration
+ * @property {boolean} isBinaryResource
+ */
+
+/**
  * @param {object} params
  * @param {import('@hapi/hapi').Request} params.request
  * @param {string} params.path
- * @returns {Promise<{ res: Response, duration: number, isBinaryResource: boolean }>}
+ * @returns {Promise<UpstreamResult>}
  */
 async function fetchUpstream({ request, path }) {
   const ordnanceSurveyUrl = getOrdnanceSurveyMapUrl({

@@ -93,8 +93,16 @@ function buildMapPlugins({
 }
 
 /**
+ * The map element, and any boundary to start with.
+ * @typedef {object} DrawMapParams
+ * @property {HTMLElement} mapElement
+ * @property {import('geojson').Feature|null} initialFeature
+ * @property {import('../shared-helpers/common-map-plugins.js').MapBounds|null} bounds
+ */
+
+/**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {import('./helpers/draw-tools.js').DrawToolsPlugins & { mapElement: HTMLElement, initialFeature: import('geojson').Feature|null, bounds: import('../shared-helpers/common-map-plugins.js').MapBounds|null }} params
+ * @param {import('./helpers/draw-tools.js').DrawToolsPlugins & DrawMapParams} params
  */
 function wireDrawBoundaryMap(
   interactiveMap,

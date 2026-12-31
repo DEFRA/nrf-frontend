@@ -72,7 +72,15 @@ function getMapConfig({ mapOptions, commonPlugins }) {
 }
 
 /**
- * @param {{ interactiveMap: ReturnType<typeof createInteractiveMap>, mapOptions: ReturnType<typeof readMapOptions>, initialFeature: import('geojson').Feature | undefined }} params
+ * The preview map, its options and the boundary it shows.
+ * @typedef {object} PreviewMapParams
+ * @property {ReturnType<typeof createInteractiveMap>} interactiveMap
+ * @property {ReturnType<typeof readMapOptions>} mapOptions
+ * @property {import('geojson').Feature | undefined} initialFeature
+ */
+
+/**
+ * @param {PreviewMapParams} params
  */
 function wireMap({ interactiveMap, mapOptions, initialFeature }) {
   /** @param {{ map: import('maplibre-gl').Map }} mapReadyEvent */

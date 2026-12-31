@@ -10,9 +10,19 @@ import { mergeCookies } from './merge-cookies.js'
  */
 
 /**
+ * The form to post, and the browser it is posted from.
+ * @typedef {object} FormSubmission
+ * @property {string} requestUrl
+ * @property {import('@hapi/hapi').Server} server
+ * @property {Record<string, unknown>} formData
+ * @property {string | null} [cookie]
+ * @property {Record<string, string>} [headers]
+ */
+
+/**
  * Posts a form, as the browser would, and gives the response with the page it
  * returned and the browser's cookies after it.
- * @param {{ requestUrl: string, server: import('@hapi/hapi').Server, formData: Record<string, unknown>, cookie?: string | null, headers?: Record<string, string> }} params headers: any other request headers, such as the client address a proxy forwards
+ * @param {FormSubmission} params headers: any other request headers, such as the client address a proxy forwards
  * @returns {Promise<SubmitFormResult>}
  */
 export const submitForm = async ({

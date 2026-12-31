@@ -18,7 +18,7 @@ function getTileRing({ extent, buffer }) {
 }
 
 /**
- * @param {{ rings: number[][][], extent: number, buffer: number }} params
+ * @param {import('./extract-land-rings.js').LandRings} params
  * @returns {number[][][][]} Sea polygons in tile-local coordinates.
  */
 export function subtractLandFromTile({ rings, extent, buffer }) {

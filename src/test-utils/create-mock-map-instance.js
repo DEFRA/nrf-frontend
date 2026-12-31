@@ -12,7 +12,15 @@ export function createCanvas({ width = 800, height = 600 } = {}) {
 }
 
 /**
- * @param {{ zoom?: number, allCornersInsideLayer?: boolean, canvas?: HTMLCanvasElement }} [options]
+ * The state the mock map reports.
+ * @typedef {object} MockMapOptions
+ * @property {number} [zoom]
+ * @property {boolean} [allCornersInsideLayer]
+ * @property {HTMLCanvasElement} [canvas]
+ */
+
+/**
+ * @param {MockMapOptions} [options]
  */
 export function createMockMapInstance({
   zoom = 10,

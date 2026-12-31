@@ -1,6 +1,15 @@
 import { vi } from 'vitest'
 
 /**
+ * The logger's methods, as spies.
+ * @typedef {object} MockLogger
+ * @property {import('vitest').Mock} debug
+ * @property {import('vitest').Mock} info
+ * @property {import('vitest').Mock} warn
+ * @property {import('vitest').Mock} error
+ */
+
+/**
  * The app's logger as a set of spies, for a test that asserts what was
  * logged. Give it to the code under test by mocking the logger module with
  * `mockLoggerModule`. Both must be loaded by a dynamic import, because the
@@ -8,7 +17,7 @@ import { vi } from 'vitest'
  *
  * `vi.mock(import('<path>/logging/logger.js'), async () => (await import('<path>/test-utils/mock-logger.js')).mockLoggerModule())`
  *
- * @type {{ debug: import('vitest').Mock, info: import('vitest').Mock, warn: import('vitest').Mock, error: import('vitest').Mock }}
+ * @type {MockLogger}
  */
 export const mockLogger = {
   debug: vi.fn(),

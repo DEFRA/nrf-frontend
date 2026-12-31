@@ -195,7 +195,7 @@ describe('os-base-map requests to Ordnance Survey', () => {
   })
 
   // MSW ends a dropped response early instead of failing it, so the failed read
-  // is simulated on the response itself.
+  // is simulated where the body is read.
   it.each([
     ['a tile', osTilePath, 200, 'arrayBuffer'],
     ['the map style', osStylesPath, 200, 'text'],
@@ -204,9 +204,13 @@ describe('os-base-map requests to Ordnance Survey', () => {
     'returns a bad gateway when the connection drops while sending %s',
     async (_description, path, status, readMethod) => {
       const logError = vi.spyOn(createLogger(), 'error')
-      const droppedResponse = new HttpResponse('first part', { status })
-      vi.spyOn(globalThis, 'fetch').mockResolvedValue(droppedResponse)
-      vi.spyOn(droppedResponse, readMethod).mockRejectedValue(
+      mswServer.use(
+        http.get(
+          `${osBaseUrl}/${path}`,
+          () => new HttpResponse('first part', { status })
+        )
+      )
+      vi.spyOn(Response.prototype, readMethod).mockRejectedValue(
         new TypeError('terminated')
       )
 

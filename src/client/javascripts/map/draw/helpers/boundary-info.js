@@ -50,7 +50,15 @@ const DONE_BUTTON_SELECTOR = '.im-c-map-button--draw-done'
 const CHECKING_BODY_CLASS = 'app-draw-boundary-checking'
 
 /**
- * @param {{ saveAndContinueUrl: string, csrfToken: string, state: BoundaryInfoState }} params
+ * Where to save the boundary, and the panel state it is in.
+ * @typedef {object} SaveAndContinueParams
+ * @property {string} saveAndContinueUrl
+ * @property {string} csrfToken
+ * @property {BoundaryInfoState} state
+ */
+
+/**
+ * @param {SaveAndContinueParams} params
  */
 async function submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }) {
   if (!saveAndContinueUrl || !state.latestPayload) {
@@ -85,8 +93,16 @@ async function submitSaveAndContinue({ saveAndContinueUrl, csrfToken, state }) {
 }
 
 /**
+ * Where to check the boundary, and the panel state to update.
+ * @typedef {object} BoundaryCheckParams
+ * @property {string} checkUrl
+ * @property {string} csrfToken
+ * @property {BoundaryInfoState} state
+ */
+
+/**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ checkUrl: string, csrfToken: string, state: BoundaryInfoState }} params
+ * @param {BoundaryCheckParams} params
  * @param {import('geojson').Feature} feature
  */
 async function runBoundaryCheck(
@@ -242,8 +258,16 @@ function onDrawDelete(interactiveMap, state) {
 }
 
 /**
+ * The URLs the panel posts to, and the token they need.
+ * @typedef {object} BoundaryInfoUrls
+ * @property {string} checkUrl
+ * @property {string} csrfToken
+ * @property {string} saveAndContinueUrl
+ */
+
+/**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {{ checkUrl: string, csrfToken: string, saveAndContinueUrl: string }} params
+ * @param {BoundaryInfoUrls} params
  */
 export function wireBoundaryInfoPanel(
   interactiveMap,

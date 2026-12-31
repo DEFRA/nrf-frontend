@@ -18,12 +18,23 @@ const baseSession = {
 }
 
 /**
+ * What a change page test works with.
+ * @typedef {object} ChangePageTest
+ * @property {() => import('@hapi/hapi').Server} getServer
+ * @property {import('msw/node').SetupServerApi} mswServer
+ * @property {() => Promise<string>} signedInCookie
+ * @property {(session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void} seedSession
+ * @property {(params: { cookie: string, key: string }) => Promise<string>} rowText
+ * @property {(requestUrl: string) => Promise<Document>} load
+ */
+
+/**
  * Sets up a signed-in test server for a change page that returns to check your
  * answers. The seeded request to use session is re-saved after every response,
  * so it must hold only answers the page under test does not change. It resets
  * before each test; pass `null` to seedSession for the no-session case.
  * `load` loads a page as a user with a complete quote sees it.
- * @returns {{ getServer: () => import('@hapi/hapi').Server, mswServer: import('msw/node').SetupServerApi, signedInCookie: () => Promise<string>, seedSession: (session: import('../server/common/types/session.js').RequestToUseSessionData | null) => void, rowText: (params: { cookie: string, key: string }) => Promise<string>, load: (requestUrl: string) => Promise<Document> }}
+ * @returns {ChangePageTest}
  */
 export const setupChangePlanningPageTest = () => {
   const { getServer, signIn, mswServer } = setupSignedInTestServer()

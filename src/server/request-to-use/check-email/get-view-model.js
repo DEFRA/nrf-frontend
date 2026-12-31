@@ -20,8 +20,17 @@ const selectedOption = ({ signin, signedInUser } = {}) =>
     : undefined
 
 /**
+ * What the check email page shows.
+ * @typedef {object} CheckEmailViewModel
+ * @property {string} pageTitle
+ * @property {string} pageHeading
+ * @property {import('./options.js').CheckEmailOption[]} checkEmailOptions
+ * @property {{ checkEmail: string | undefined }} formData
+ */
+
+/**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {{ pageTitle: string, pageHeading: string, checkEmailOptions: import('./options.js').CheckEmailOption[], formData: { checkEmail: string | undefined } }} view model for the check email page
+ * @returns {CheckEmailViewModel} view model for the check email page
  */
 export default function getViewModel({ session, signedInUser } = {}) {
   const { signin } = session?.requestToUse ?? {}

@@ -55,7 +55,7 @@
     "@defra/hapi-secure-context": "^0.4.2",
     "@defra/hapi-tracing": "^1.30.2",
     "@defra/interactive-map": "^1.0.3",
-    "@defra/nrf-library": "github:DEFRA/nrf-library#v5.3.0",
+    "@defra/nrf-library": "github:DEFRA/nrf-library#v5.4.0",
     "@elastic/ecs-pino-format": "^1.5.0",
     "@hapi/catbox-redis": "^7.1.0",
     "@hapi/crumb": "^9.1.0",

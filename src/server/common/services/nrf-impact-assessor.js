@@ -49,8 +49,16 @@ export const getMapTile = async (path, request) => {
  */
 
 /**
+ * What a levy is priced from.
+ * @typedef {object} LevyToPrice
+ * @property {number} edpId
+ * @property {number} units
+ * @property {string} requestDate
+ */
+
+/**
  * Recalculates the levy for an EDP, number of housing units and date-time.
- * @param {{ edpId: number, units: number, requestDate: string }} params - requestDate is an ISO 8601 date-time in UTC, e.g. from toISOString()
+ * @param {LevyToPrice} params - requestDate is an ISO 8601 date-time in UTC, e.g. from toISOString()
  * @returns {Promise<LevyCalculation>}
  * @throws {import('@hapi/boom').Boom} a 500 when the request fails or the impact assessor responds with a non-2xx status
  */

@@ -1,5 +1,14 @@
 /**
- * @param {import('./draw-tools.js').DrawToolsPlugins & { interactiveMap: import('@defra/interactive-map').InteractiveMap, startDrawPolygon: Function, getSelectedFeatureIds: Function, setBoundaryState: Function }} params
+ * What the menu items act on.
+ * @typedef {object} DrawToolsMenuParams
+ * @property {import('@defra/interactive-map').InteractiveMap} interactiveMap
+ * @property {Function} startDrawPolygon
+ * @property {Function} getSelectedFeatureIds
+ * @property {Function} setBoundaryState
+ */
+
+/**
+ * @param {import('./draw-tools.js').DrawToolsPlugins & DrawToolsMenuParams} params
  */
 export function buildDrawToolsMenuItems({
   interactiveMap,

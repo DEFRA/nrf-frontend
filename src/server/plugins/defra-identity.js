@@ -127,8 +127,18 @@ function isTokenValid(token) {
  */
 
 /**
+ * What the token exchange gives for a signed-in user.
+ * @typedef {object} TokenExchangeCredentials
+ * @property {Record<string, unknown>} profile
+ * @property {string} token
+ * @property {string} refreshToken
+ * @property {string} idToken
+ * @property {number} expiresIn
+ */
+
+/**
  * Creates a new user session from the OAuth token exchange credentials
- * @param {{ profile: Record<string, unknown>, token: string, refreshToken: string, idToken: string, expiresIn: number }} credentials - Credentials built in the auth controller
+ * @param {TokenExchangeCredentials} credentials - Credentials built in the auth controller
  * @returns {UserSession} User session object
  */
 export function createUserSession(credentials) {
