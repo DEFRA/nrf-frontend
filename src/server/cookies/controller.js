@@ -1,5 +1,6 @@
 import Boom from '@hapi/boom'
 import joi from 'joi'
+import { config } from '../../config/config.js'
 import { mapValidationErrorsForDisplay } from '../common/helpers/form-validation.js'
 import {
   setCookiePreferences,
@@ -17,10 +18,17 @@ import { isSafeRedirect } from '../common/helpers/safe-redirect.js'
 import { CSRF_TOKEN_LENGTH } from '../common/helpers/csrf.js'
 
 const COOKIES_VIEW_ROUTE = 'cookies/index'
+const ONE_HOUR_MS = 60 * 60 * 1000
 
 const cookiesPageSettings = {
   pageTitle: 'Cookies on Nature restoration levy'
 }
+
+/**
+ * @param {number} milliseconds
+ * @returns {number}
+ */
+const toHours = (milliseconds) => milliseconds / ONE_HOUR_MS
 
 export const cookiesController = {
   options: {
@@ -47,6 +55,8 @@ export const cookiesController = {
       showSuccessBanner,
       backUrl,
       redirectUrl,
+      sessionHours: toHours(config.get('session.cookie.ttl')),
+      privateBetaAccessHours: toHours(config.get('privateBeta.accessTtl')),
       validationErrors: formValidationErrors?.validationErrors
     })
   }
