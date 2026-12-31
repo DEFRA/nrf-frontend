@@ -1,7 +1,7 @@
 import Boom from '@hapi/boom'
 import { getQuoteFromBackend } from '../../common/services/nrf-backend.js'
 import { checkCertificateAccess } from './check-certificate-access.js'
-import getViewModel from './get-view-model.js'
+import { getTemplateVersion } from './get-template-version.js'
 
 export const commitmentCertificateGetController = {
   async handler(request, h) {
@@ -15,9 +15,7 @@ export const commitmentCertificateGetController = {
 
     await checkCertificateAccess({ request, quote })
 
-    return h.view(
-      'request-to-use/commitment-certificate/index',
-      getViewModel(quote)
-    )
+    const { template, getViewModel } = getTemplateVersion(quote)
+    return h.view(template, getViewModel(quote))
   }
 }

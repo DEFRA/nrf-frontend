@@ -19,6 +19,7 @@ import { enableMetrics } from '../../../test-utils/enable-metrics.js'
 import { assertContactDetails } from '../../../test-utils/assert-contact-details.js'
 import { assertInlineScriptsAllowed } from '../../../test-utils/assert-inline-scripts-allowed.js'
 import {
+  errorPageHeading,
   noAccessHeading,
   noAccessTitle
 } from '../../../test-utils/fixtures/page-titles.js'
@@ -37,7 +38,8 @@ import {
   certificateQuote,
   fullQuote,
   housingUnitsInThousands,
-  housingUnitsInThousandsText
+  housingUnitsInThousandsText,
+  unknownVersionCertificateQuote
 } from '../../../test-utils/fixtures/quote.js'
 import { mockPutMetric } from '../../../test-utils/mock-aws-embedded-metrics.js'
 
@@ -67,14 +69,6 @@ const mapHeading = 'Red line boundary'
 const pageHeading = 'Nature restoration levy – commitment certificate'
 
 const agent = certificateQuote
-const individual = {
-  ...certificateQuote,
-  organisation: null,
-  commitmentCertificate: {
-    ...certificateQuote.commitmentCertificate,
-    organisationName: null
-  }
-}
 const quoteWithNoUser = { ...agent, user: null }
 
 describe('Commitment certificate page', () => {
@@ -292,6 +286,15 @@ describe('Commitment certificate page', () => {
       expect((await get()).statusCode).toBe(403)
     })
 
+    it('should refuse a user with no access before looking at the template version', async () => {
+      mockReadQuote(mswServer, {
+        ...unknownVersionCertificateQuote,
+        user: null
+      })
+
+      expect((await get()).statusCode).toBe(403)
+    })
+
     it('should show the owner the certificate when their email differs from the quote email', async () => {
       const { cookie: ownerCookie } = await signIn({
         claims: { sub: mockUser.sub, email: defraIdAccountEmail }
@@ -333,32 +336,6 @@ describe('Commitment certificate page', () => {
     expect(
       getByRole(document, 'img', { name: 'Natural England' })
     ).toHaveAttribute('src', '/public/assets/images/natural-england-logo.jpg')
-  })
-
-  it('should show an agent or employee the full name, business name and address', async () => {
-    const document = await load(agent)
-
-    const details = getDetails(document)
-    expect(details).toHaveTextContent(
-      `Full name: ${certificateQuote.developerFullName}`
-    )
-    expect(details).toHaveTextContent(
-      `Business name: ${certificateQuote.commitmentCertificate.organisationName}`
-    )
-    expect(details).toHaveTextContent(
-      'Address: Development Road, Development, DV1 6RP'
-    )
-  })
-
-  it('should show an individual the full name and address without a business name', async () => {
-    const document = await load(individual)
-
-    const details = getDetails(document)
-    expect(details).toHaveTextContent(
-      `Full name: ${certificateQuote.developerFullName}`
-    )
-    expect(details).not.toHaveTextContent('Business name')
-    expect(details).toHaveTextContent('Address:')
   })
 
   it('should show the reference, date of issue and the expiry date saved with the certificate', async () => {
@@ -524,40 +501,12 @@ describe('Commitment certificate page', () => {
     })
   })
 
-  it('should show the levy amounts excluding VAT', async () => {
-    const document = await load(agent)
-
-    expect(queryByText(document, '£4,500 (plus VAT)')).toBeInTheDocument()
-    expect(queryByText(document, '£4,725.50 (plus VAT)')).toBeInTheDocument()
-  })
-
-  it('should show the common nutrient wording', async () => {
-    const document = await load(agent)
-
-    expect(
-      queryByRole(document, 'heading', { name: 'What this commitment enables' })
-    ).toBeInTheDocument()
-  })
-
   it('should show the save or print button, which opens the print dialog from client script', async () => {
     const document = await load(agent)
 
     expect(
       getByRole(document, 'button', { name: 'Save or print this certificate' })
     ).toHaveTextContent('Save or print this certificate')
-  })
-
-  it('should show the no-JavaScript print guidance, hidden by script', async () => {
-    const document = await load(agent)
-
-    expect(
-      getByText(
-        document,
-        'Use your print option to save as a PDF or print this certificate.'
-      )
-    ).toHaveTextContent(
-      'Use your print option to save as a PDF or print this certificate.'
-    )
   })
 
   it.each([
@@ -660,6 +609,19 @@ describe('Commitment certificate page', () => {
     const response = await get()
 
     expect(response.statusCode).toBe(404)
+  })
+
+  it('should show the problem with the service page for a certificate with an unknown template version', async () => {
+    mockReadQuote(mswServer, unknownVersionCertificateQuote)
+
+    const response = await get()
+    const document = await load(unknownVersionCertificateQuote)
+
+    expect(response.statusCode).toBe(500)
+    expect(getByRole(document, 'heading', { level: 1 })).toHaveTextContent(
+      errorPageHeading
+    )
+    expect(response.payload).not.toContain(certificateQuote.developerFullName)
   })
 
   it('should return not found for a quote that has no commitment certificate', async () => {

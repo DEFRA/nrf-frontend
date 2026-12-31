@@ -16,7 +16,10 @@ import {
 import { recalculatedLevy } from '../../../../test-utils/fixtures/levy.js'
 import { boundaryGeojsonWithEdp } from '../../../../test-utils/fixtures/boundary-geojson.js'
 import { mockUser } from '../../../../test-utils/fixtures/mock-user.js'
-import { originalNrlReference } from '../../../../test-utils/fixtures/quote.js'
+import {
+  certificateTemplateVersion,
+  originalNrlReference
+} from '../../../../test-utils/fixtures/quote.js'
 
 const profile = {
   id: mockUser.sub,
@@ -39,6 +42,7 @@ const build = ({ requestToUse, profileOverrides = {} }) =>
 const toPayload = (answers) => ({
   createCommitmentCertificate: true,
   levy: recalculatedLevy,
+  templateVersion: certificateTemplateVersion,
   ...answers
 })
 

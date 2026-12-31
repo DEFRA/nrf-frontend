@@ -43,6 +43,7 @@ import { mockUser } from '../../../test-utils/fixtures/mock-user.js'
 import { reviewQuoteSession } from '../../../test-utils/fixtures/session.js'
 import { redrawnBoundaryGeojsonWithEdp } from '../../../test-utils/fixtures/boundary-geojson.js'
 import {
+  certificateTemplateVersion,
   changedHousingUnits,
   fullQuote,
   originalNrlReference
@@ -618,6 +619,7 @@ describe('Check your answers page', () => {
       {
         createCommitmentCertificate: true,
         levy: recalculatedLevy,
+        templateVersion: certificateTemplateVersion,
         user: {
           defraId: mockUser.sub,
           email: mockUser.email,

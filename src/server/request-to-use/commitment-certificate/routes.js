@@ -35,6 +35,8 @@ export { routePath }
  *         description: The signed-in user is neither the user who committed to the quote nor on the allow-list
  *       404:
  *         description: The reference is malformed, unknown or has no commitment certificate
+ *       500:
+ *         description: The certificate was created with a template version this release does not have
  */
 export default [
   {

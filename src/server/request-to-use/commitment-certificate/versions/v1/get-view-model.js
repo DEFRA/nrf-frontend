@@ -4,8 +4,8 @@ import {
   formatDate,
   formatNumber
 } from '@defra/nrf-library'
-import { getBoundaryMapMetadata } from '../../common/helpers/boundary-map-metadata/index.js'
-import { getPageTitle } from '../../common/helpers/page-title.js'
+import { getBoundaryMapMetadata } from '../../../../common/helpers/boundary-map-metadata/index.js'
+import { getPageTitle } from '../../../../common/helpers/page-title.js'
 
 const pageHeading = 'Nature restoration levy – commitment certificate'
 const habitatsRegulationsUrl =
@@ -17,8 +17,8 @@ const callChargesUrl = 'https://www.gov.uk/call-charges'
  * @property {string} reference
  * @property {string} commitmentCertificateCreatedAt - ISO 8601 date-time
  * @property {string | null} developerFullName
- * @property {import('../../common/types/backend-quote.js').BackendQuote['boundary']} boundary
- * @property {import('../../common/types/backend-quote.js').CommitmentCertificate} commitmentCertificate
+ * @property {import('../../../../common/types/backend-quote.js').BackendQuote['boundary']} boundary
+ * @property {import('../../../../common/types/backend-quote.js').CommitmentCertificate} commitmentCertificate
  * @property {{ addressLine1: string, addressLine2?: string, townOrCity: string, county?: string, postcode: string } | null} address
  * @property {{ edpName: string, levyGbp: { units: number, amountExcludingVat: string, amountInflationAdjusted: string } }[]} edps
  */
