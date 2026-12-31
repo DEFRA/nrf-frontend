@@ -1,7 +1,16 @@
 const DEFAULT_MAP_ELEMENT_ID = 'boundary-map'
 
 /**
- * @param {{ existingBoundaryGeojson?: import('geojson').Feature|string, existingBoundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata']|string, id?: string, dataset?: Record<string, string> }} [params] - dataset adds any other data attributes, in camelCase
+ * The data attributes the preview map element has.
+ * @typedef {object} PreviewMapElementOptions
+ * @property {import('geojson').Feature|string} [existingBoundaryGeojson]
+ * @property {import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata']|string} [existingBoundaryMetadata]
+ * @property {string} [id]
+ * @property {Record<string, string>} [dataset]
+ */
+
+/**
+ * @param {PreviewMapElementOptions} [params] - dataset adds any other data attributes, in camelCase
  */
 export function createMapElement({
   id = DEFAULT_MAP_ELEMENT_ID,

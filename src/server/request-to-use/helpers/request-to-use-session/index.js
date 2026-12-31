@@ -152,12 +152,20 @@ export const originalCommitmentKeys = [
 ]
 
 /**
+ * The original NRL reference, and what the backend said about it.
+ * @typedef {object} OriginalReferenceAnswer
+ * @property {string} originalReference
+ * @property {boolean} boundaryMatched
+ * @property {number} [originalHousingUnits]
+ */
+
+/**
  * Saves the NRL reference for the original planning permission, whether the
  * current boundary matched its boundary and the housing units on its
  * commitment certificate, leaving the rest of the request to use session
  * untouched.
  * @param {import('@hapi/hapi').Request} request
- * @param {{ originalReference: string, boundaryMatched: boolean, originalHousingUnits?: number }} answer
+ * @param {OriginalReferenceAnswer} answer
  * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveOriginalReference = (request, answer) =>
@@ -188,7 +196,7 @@ export const saveDefraAccountUserType = (request, payload) =>
  * session untouched. The user type is resolved on the server from the Defra ID
  * relationship; the hidden formVariant field is never saved.
  * @param {import('@hapi/hapi').Request} request
- * @param {{ fullName?: string, addressLine1: string, addressLine2?: string, townOrCity: string, county?: string, postcode: string }} payload
+ * @param {import('../../../common/types/session.js').EnterAddressAnswers} payload
  * @returns {import('../../../common/types/session.js').RequestToUseSessionData | null} the merged request to use data
  */
 export const saveEnterAddress = (request, payload) => {

@@ -5,10 +5,18 @@ import { ACCESS_COOKIE_NAME } from './access-grant/index.js'
 import { isPageRequest } from './skipped-paths.js'
 
 /**
+ * The request to send to the access page.
+ * @typedef {object} AccessPageRedirect
+ * @property {import('@hapi/hapi').Request} request
+ * @property {import('@hapi/hapi').ResponseToolkit} h
+ * @property {boolean} [clearCookie]
+ */
+
+/**
  * Sends a request without private beta access to the access page. The page
  * the user asked for is remembered for their return. A GET is a 302 and
  * anything else a 303, so that a submitted form is not sent again.
- * @param {{ request: import('@hapi/hapi').Request, h: import('@hapi/hapi').ResponseToolkit, clearCookie?: boolean }} params - clearCookie when the access this browser held is ended
+ * @param {AccessPageRedirect} params - clearCookie when the access this browser held is ended
  * @returns {import('@hapi/hapi').ResponseObject} the redirect
  */
 export function sendToAccessPage({ request, h, clearCookie = false }) {

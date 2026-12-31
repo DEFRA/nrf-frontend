@@ -3,7 +3,15 @@ import { logger } from '../../logger/index.js'
 const EMPTY_FEATURE_PROPERTIES = Object.freeze({})
 
 /**
- * @param {{ mapElement: HTMLElement, datasetKey: string, errorMessage: string }} params
+ * The JSON data attribute to read, and what to log if it is invalid.
+ * @typedef {object} DatasetJsonParams
+ * @property {HTMLElement} mapElement
+ * @property {string} datasetKey
+ * @property {string} errorMessage
+ */
+
+/**
+ * @param {DatasetJsonParams} params
  */
 function parseDatasetJson({ mapElement, datasetKey, errorMessage }) {
   try {
@@ -57,8 +65,16 @@ function getExistingBoundaryBounds(bounds) {
 }
 
 /**
+ * The boundary a map starts with, and where to show it.
+ * @typedef {object} ExistingBoundary
+ * @property {import('geojson').Feature|null} initialFeature
+ * @property {import('./common-map-plugins.js').MapBounds|null} bounds
+ * @property {import('./common-map-plugins.js').MapCenter|null} center
+ */
+
+/**
  * @param {HTMLElement} mapElement
- * @returns {{ initialFeature: import('geojson').Feature|null, bounds: import('./common-map-plugins.js').MapBounds|null, center: import('./common-map-plugins.js').MapCenter|null }}
+ * @returns {ExistingBoundary}
  */
 export function readExistingBoundary(mapElement) {
   const existingBoundaryGeojson = parseDatasetJson({

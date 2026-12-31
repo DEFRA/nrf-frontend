@@ -3,8 +3,17 @@ import { routePath as enterNrlReferencePath } from '../enter-nrl-reference/route
 import { routePath as startPagePath } from '../../manage/start-page/route-path.js'
 
 /**
+ * What the already committed page shows.
+ * @typedef {object} AlreadyCommittedViewModel
+ * @property {string} pageTitle
+ * @property {string} pageHeading
+ * @property {string} backLinkPath
+ * @property {string} startPagePath
+ */
+
+/**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {{ pageTitle: string, pageHeading: string, backLinkPath: string, startPagePath: string }} view model for the NRL reference has already been used for a previous commitment page
+ * @returns {AlreadyCommittedViewModel} view model for the NRL reference has already been used for a previous commitment page
  * @throws {Error} when the session holds no NRL reference: the retrieve quote session guard sends the user to the start page instead of this page
  */
 export default function getViewModel({ session } = {}) {

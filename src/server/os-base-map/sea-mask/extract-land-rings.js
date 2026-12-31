@@ -50,8 +50,16 @@ function getPolygonRings(feature) {
 }
 
 /**
+ * The land in a tile, in tile-local coordinates.
+ * @typedef {object} LandRings
+ * @property {number[][][]} rings
+ * @property {number} extent
+ * @property {number} buffer
+ */
+
+/**
  * @param {Buffer} tileBuffer
- * @returns {{ rings: number[][][], extent: number, buffer: number }}
+ * @returns {LandRings}
  */
 export function extractLandRings(tileBuffer) {
   const tile = new VectorTile(new PbfReader(tileBuffer))

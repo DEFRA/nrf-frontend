@@ -11,8 +11,16 @@ import { seedRequestToUseSession } from './setup-seeded-request-to-use-server.js
  */
 
 /**
+ * The test server, and how to sign in to it.
+ * @typedef {object} SignedInTestServer
+ * @property {() => import('@hapi/hapi').Server} getServer
+ * @property {SignIn} signIn
+ * @property {import('msw/node').SetupServerApi} mswServer
+ */
+
+/**
  * Sets up a test server with mocked Defra ID endpoints, for pages behind requireAuth.
- * @returns {{ getServer: () => import('@hapi/hapi').Server, signIn: SignIn, mswServer: import('msw/node').SetupServerApi }}
+ * @returns {SignedInTestServer}
  * Pass `seedRequestToUse: true` to seed the request to use session after every response.
  * signIn takes optional `claims` (e.g. organisation claims) merged over the default mock user for that sign-in only
  * mswServer is the server the Defra ID handlers run on: register further

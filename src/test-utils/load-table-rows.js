@@ -2,8 +2,16 @@ import { within } from '@testing-library/dom'
 import { loadPage } from './load-page.js'
 
 /**
+ * The page a table is on, and its caption.
+ * @typedef {object} TableToLoad
+ * @property {import('@hapi/hapi').Server} server
+ * @property {string} requestUrl
+ * @property {string} tableName
+ */
+
+/**
  * The text of each row of a table on a page, without its header row.
- * @param {{ server: import('@hapi/hapi').Server, requestUrl: string, tableName: string }} params tableName: the table's caption
+ * @param {TableToLoad} params tableName: the table's caption
  * @returns {Promise<string[][]>} the text of the cells on each row
  */
 export const loadTableRows = async ({ server, requestUrl, tableName }) => {

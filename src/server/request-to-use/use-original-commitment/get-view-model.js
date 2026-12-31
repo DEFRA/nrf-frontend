@@ -6,10 +6,20 @@ const pageHeading =
   'You can use your original commitment certificate for this planning application'
 
 /**
+ * What the use original commitment page shows.
+ * @typedef {object} UseOriginalCommitmentViewModel
+ * @property {string} pageTitle
+ * @property {string} pageHeading
+ * @property {string} backLinkPath
+ * @property {string | undefined} originalReference
+ * @property {string | undefined} originalHousingUnits
+ */
+
+/**
  * The saved reference and the saved housing units of the original commitment
  * certificate, for the page to show. Each is undefined until it is saved.
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {{ pageTitle: string, pageHeading: string, backLinkPath: string, originalReference: string | undefined, originalHousingUnits: string | undefined }} view model for the use original commitment page
+ * @returns {UseOriginalCommitmentViewModel} view model for the use original commitment page
  */
 export default function getViewModel({ session } = {}) {
   const { originalNrlReference, originalHousingUnits } =

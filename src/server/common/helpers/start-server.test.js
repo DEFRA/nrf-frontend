@@ -1,10 +1,13 @@
 import { vi } from 'vitest'
 
 import hapi from '@hapi/hapi'
-import Wreck from '@hapi/wreck'
+import { HttpResponse } from 'msw'
 import { config } from '../../../config/config.js'
 import * as createServerImport from '../../server.js'
 import * as startServerImport from './start-server.js'
+import { captureRequests } from '../../../test-utils/msw-capture.js'
+import { setConfig } from '../../../test-utils/set-config.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 
 vi.mock('../../plugins/cookies.js', () => ({
   cookies: {
@@ -12,6 +15,23 @@ vi.mock('../../plugins/cookies.js', () => ({
     register() {}
   }
 }))
+
+const mswServer = setupMswServer()
+
+/**
+ * Stubs the backend's health check.
+ * @param {() => Response} respond - how it answers
+ * @returns {import('../../../test-utils/msw-capture.js').CapturedRequest[]} the requests received
+ */
+const stubBackendHealth = (respond) =>
+  captureRequests({
+    mswServer,
+    method: 'get',
+    url: `${config.get('backend.apiUrl')}/health`,
+    respond
+  })
+const reachable = () => HttpResponse.json({ message: 'success' })
+const unreachable = () => HttpResponse.error()
 
 describe('#startServer', () => {
   let createServerSpy
@@ -38,9 +58,7 @@ describe('#startServer', () => {
     })
 
     it('Should start up server as expected', async () => {
-      const wreckSpy = vi
-        .spyOn(Wreck, 'get')
-        .mockResolvedValue({ payload: { message: 'success' } })
+      stubBackendHealth(reachable)
 
       server = await startServerImport.startServer()
 
@@ -54,8 +72,6 @@ describe('#startServer', () => {
 
       expect(result).toEqual({ message: 'success' })
       expect(statusCode).toBe(200)
-
-      wreckSpy.mockRestore()
     })
   })
 
@@ -80,9 +96,7 @@ describe('#checkBackendConnectivity', () => {
   })
 
   it('Should log success when backend is reachable', async () => {
-    const wreckSpy = vi
-      .spyOn(Wreck, 'get')
-      .mockResolvedValue({ payload: { message: 'success' } })
+    stubBackendHealth(reachable)
 
     await checkBackendConnectivity(mockLogger)
 
@@ -95,17 +109,12 @@ describe('#checkBackendConnectivity', () => {
       expect.stringContaining('Backend is reachable')
     )
     expect(mockLogger.error).not.toHaveBeenCalled()
-
-    wreckSpy.mockRestore()
   })
 
   it('Should warn and continue when ignore errors flag is set', async () => {
-    const wreckSpy = vi
-      .spyOn(Wreck, 'get')
-      .mockRejectedValue(new Error('ECONNREFUSED'))
+    stubBackendHealth(unreachable)
 
-    const { config } = await import('../../../config/config.js')
-    config.set('backend.optional', true)
+    setConfig({ 'backend.optional': true })
 
     await checkBackendConnectivity(mockLogger)
 
@@ -117,15 +126,10 @@ describe('#checkBackendConnectivity', () => {
       { event: { action: 'backend-health-check', reason: 'backend-optional' } },
       expect.stringContaining('NRF_BACKEND_OPTIONAL')
     )
-
-    config.set('backend.optional', false)
-    wreckSpy.mockRestore()
   })
 
   it('Should throw when backend is unreachable', async () => {
-    const wreckSpy = vi
-      .spyOn(Wreck, 'get')
-      .mockRejectedValue(new Error('ECONNREFUSED'))
+    stubBackendHealth(unreachable)
 
     await expect(checkBackendConnectivity(mockLogger)).rejects.toThrow(
       'Backend is not reachable'
@@ -141,9 +145,7 @@ describe('#checkBackendConnectivity', () => {
     )
     expect(mockLogger.error).toHaveBeenCalledWith(
       expect.any(Error),
-      expect.stringContaining('ECONNREFUSED')
+      expect.stringContaining('message: Client request error')
     )
-
-    wreckSpy.mockRestore()
   })
 })

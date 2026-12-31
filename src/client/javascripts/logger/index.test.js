@@ -1,49 +1,47 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { HttpResponse } from 'msw'
+import { captureRequests } from '../../../test-utils/msw-capture.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { logger } from './index.js'
 
-beforeEach(() => {
-  globalThis.fetch = vi.fn().mockResolvedValue({})
-})
+const mswServer = setupMswServer()
+const endpoint = { mswServer, method: 'post', url: '/api/browser-logs' }
 
-describe('logger.info', () => {
-  it('POSTs to /api/browser-logs with level info and message', () => {
+describe('browser logger', () => {
+  let requests
+
+  /** @returns {Promise<Record<string, unknown>>} the one log sent, once it has arrived */
+  const sentLog = async () => {
+    await vi.waitFor(() => expect(requests).toHaveLength(1))
+    return requests[0].body
+  }
+
+  beforeEach(() => {
+    requests = captureRequests(endpoint)
+  })
+
+  it('posts an info log with its message, action and page', async () => {
     logger.info({ action: 'map-load' }, 'Map loaded')
 
-    expect(globalThis.fetch).toHaveBeenCalledWith(
-      '/api/browser-logs',
-      expect.objectContaining({
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      })
-    )
-
-    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body)
-    expect(body).toMatchObject({
+    const log = await sentLog()
+    expect(log).toMatchObject({
       level: 'info',
       message: 'Map loaded',
       action: 'map-load',
       url: window.location.href,
       userAgent: navigator.userAgent
     })
-    expect(body.timestamp).toBeTypeOf('number')
+    expect(log.timestamp).toBeTypeOf('number')
+    expect(requests[0].headers.get('content-type')).toBe('application/json')
   })
 
-  it('allows meta to override action', () => {
-    logger.info({ action: 'custom-event' }, 'Something happened')
-
-    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body)
-    expect(body.action).toBe('custom-event')
-  })
-})
-
-describe('logger.error', () => {
-  it('POSTs to /api/browser-logs with level error, stack and errorType', () => {
+  it('posts an error log with its stack and type', async () => {
     const error = new Error('Something broke')
+
     logger.error(error, 'Map failed')
 
-    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body)
-    expect(body).toMatchObject({
+    expect(await sentLog()).toMatchObject({
       level: 'error',
       message: 'Map failed',
       action: 'error',
@@ -52,23 +50,30 @@ describe('logger.error', () => {
     })
   })
 
-  it('handles a null error without throwing', () => {
+  it('posts an error log when there is no error to describe', async () => {
     const missingError = null
-    expect(() =>
-      logger.error(missingError, 'Something went wrong')
-    ).not.toThrow()
 
-    const body = JSON.parse(globalThis.fetch.mock.calls[0][1].body)
-    expect(body.level).toBe('error')
-    expect(body.message).toBe('Something went wrong')
+    logger.error(missingError, 'Something went wrong')
+
+    expect(await sentLog()).toMatchObject({
+      level: 'error',
+      message: 'Something went wrong'
+    })
   })
-})
 
-describe('logger fetch error handling', () => {
-  it('swallows fetch errors without throwing', async () => {
-    globalThis.fetch = vi.fn().mockRejectedValue(new Error('Network failure'))
+  it('does not throw when the log cannot be sent', async () => {
+    requests = captureRequests({
+      ...endpoint,
+      respond: () => HttpResponse.error()
+    })
+    const onUnhandled = vi.fn()
+    process.on('unhandledRejection', onUnhandled)
 
-    expect(() => logger.info({ action: 'test' }, 'test')).not.toThrow()
-    await Promise.resolve()
+    logger.info({ action: 'test' }, 'test')
+    await sentLog()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    process.off('unhandledRejection', onUnhandled)
+    expect(onUnhandled).not.toHaveBeenCalled()
   })
 })

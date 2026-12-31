@@ -1,16 +1,20 @@
 /**
+ * The functions for one session key.
+ * @typedef {object} SessionNamespace
+ * @property {(request: import('@hapi/hapi').Request) => void} init
+ * @property {(request: import('@hapi/hapi').Request) => Record<string, unknown> | null} get
+ * @property {(request: import('@hapi/hapi').Request, data: Record<string, unknown>, options?: { discard?: string[] }) => Record<string, unknown> | null} save
+ * @property {(request: import('@hapi/hapi').Request) => void} clear
+ */
+
+/**
  * Creates the init, get, save and clear functions for one top-level session
  * key whose contents are checked against a closed Joi schema. `save` merges
  * into what is stored, first removing any keys named in `discard`.
  * @param {object} params
  * @param {string} params.key - top-level session key
  * @param {import('joi').ObjectSchema} params.schema - schema for the stored object
- * @returns {{
- *   init: (request: import('@hapi/hapi').Request) => void,
- *   get: (request: import('@hapi/hapi').Request) => Record<string, unknown> | null,
- *   save: (request: import('@hapi/hapi').Request, data: Record<string, unknown>, options?: { discard?: string[] }) => Record<string, unknown> | null,
- *   clear: (request: import('@hapi/hapi').Request) => void
- * }} namespace functions
+ * @returns {SessionNamespace} namespace functions
  */
 export const createSessionNamespace = ({ key, schema }) => {
   const get = (request) => request.yar.get(key)

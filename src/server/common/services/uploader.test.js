@@ -1,11 +1,18 @@
 import { describe, it, expect, vi } from 'vitest'
-import Wreck from '@hapi/wreck'
+import { HttpResponse } from 'msw'
 import { getUploadStatus, initiateUpload } from './uploader.js'
 import { config } from '../../../config/config.js'
+import { captureRequests } from '../../../test-utils/msw-capture.js'
+import { setConfig } from '../../../test-utils/set-config.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
+
+const mswServer = setupMswServer()
 
 const backendUrl = config.get('backend').apiUrl
-
-vi.mock('@hapi/wreck')
+const cdpUploaderUrl = 'http://localhost:7337'
+const redirect = '/quote/checking-file'
+const uploadId = 'test-upload-id'
+const uploadUrl = `/upload-and-scan/${uploadId}`
 
 const mockLogger = vi.hoisted(() => ({
   error: vi.fn(),
@@ -17,242 +24,152 @@ vi.mock('../helpers/logging/logger.js', () => ({
   createLogger: () => mockLogger
 }))
 
+const unavailable = () =>
+  HttpResponse.json({ message: 'upstream timeout' }, { status: 503 })
+const unreachable = () => HttpResponse.error()
+
 describe('uploader service', () => {
   describe('initiateUpload', () => {
+    const initiateUrl = `${backendUrl}/upload/initiate`
+    const stubInitiate = (
+      respond = () => HttpResponse.json({ uploadId, uploadUrl })
+    ) =>
+      captureRequests({ mswServer, method: 'post', url: initiateUrl, respond })
+
     it('should return uploadId and uploadUrl on successful response', async () => {
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: {
-          uploadId: 'test-upload-id',
-          uploadUrl: '/upload-and-scan/test-upload-id'
-        }
-      })
+      const requests = stubInitiate()
 
-      const result = await initiateUpload({
-        redirect: '/quote/checking-file'
-      })
+      const result = await initiateUpload({ redirect })
 
-      expect(Wreck.post).toHaveBeenCalledWith(`${backendUrl}/upload/initiate`, {
-        payload: JSON.stringify({
-          redirect: '/quote/checking-file'
-        }),
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        json: true
-      })
-      expect(result).toEqual({
-        uploadId: 'test-upload-id',
-        uploadUrl: '/upload-and-scan/test-upload-id'
-      })
+      expect(requests).toHaveLength(1)
+      expect(requests[0].body).toEqual({ redirect })
+      expect(requests[0].headers.get('content-type')).toBe('application/json')
+      expect(result).toEqual({ uploadId, uploadUrl })
     })
 
     it('should include the x-api-key header when backend.apiKey is set', async () => {
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: { uploadId: 'id', uploadUrl: '/upload-and-scan/id' }
-      })
-      config.set('backend.apiKey', 'secret-key')
+      setConfig({ 'backend.apiKey': 'secret-key' })
+      const requests = stubInitiate()
 
-      try {
-        await initiateUpload({
-          redirect: '/quote/checking-file'
-        })
-      } finally {
-        config.set('backend.apiKey', '')
-      }
+      await initiateUpload({ redirect })
 
-      const callArgs = vi.mocked(Wreck.post).mock.calls[0][1]
-      expect(callArgs.headers['x-api-key']).toBe('secret-key')
+      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
     })
 
     it('should prepend cdpUploader.url when set (local dev)', async () => {
-      config.set('cdpUploader.url', 'http://localhost:7337')
+      setConfig({ 'cdpUploader.url': cdpUploaderUrl })
+      stubInitiate()
 
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: {
-          uploadId: 'test-upload-id',
-          uploadUrl: '/upload-and-scan/test-upload-id'
-        }
+      expect(await initiateUpload({ redirect })).toEqual({
+        uploadId,
+        uploadUrl: `${cdpUploaderUrl}${uploadUrl}`
       })
-
-      const result = await initiateUpload({
-        redirect: '/quote/checking-file'
-      })
-
-      expect(result).toEqual({
-        uploadId: 'test-upload-id',
-        uploadUrl: 'http://localhost:7337/upload-and-scan/test-upload-id'
-      })
-
-      config.set('cdpUploader.url', null)
     })
 
     it('should not prepend when uploadUrl is already absolute', async () => {
-      config.set('cdpUploader.url', 'http://localhost:7337')
+      const absoluteUrl = `http://cdp-uploader.test.cdp-int.defra.cloud${uploadUrl}`
+      setConfig({ 'cdpUploader.url': cdpUploaderUrl })
+      stubInitiate(() =>
+        HttpResponse.json({ uploadId, uploadUrl: absoluteUrl })
+      )
 
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: {
-          uploadId: 'test-upload-id',
-          uploadUrl:
-            'http://cdp-uploader.test.cdp-int.defra.cloud/upload-and-scan/test-upload-id'
-        }
+      expect(await initiateUpload({ redirect })).toEqual({
+        uploadId,
+        uploadUrl: absoluteUrl
       })
-
-      const result = await initiateUpload({
-        redirect: '/quote/checking-file'
-      })
-
-      expect(result).toEqual({
-        uploadId: 'test-upload-id',
-        uploadUrl:
-          'http://cdp-uploader.test.cdp-int.defra.cloud/upload-and-scan/test-upload-id'
-      })
-
-      config.set('cdpUploader.url', null)
     })
 
-    it('should return error when request fails', async () => {
-      vi.mocked(Wreck.post).mockRejectedValue(new Error('Network error'))
+    it('should return error and log the reason when the backend cannot be reached', async () => {
+      stubInitiate(unreachable)
 
-      const result = await initiateUpload({
-        redirect: 'http://localhost:3000/quote/checking-file'
-      })
-
-      expect(result).toEqual({
+      expect(await initiateUpload({ redirect })).toEqual({
         error: 'Unable to initiate upload'
       })
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.any(Error),
+        expect.stringMatching(/message: Client request error/)
+      )
     })
 
     it('should log error details for HTTP errors', async () => {
-      const boomError = new Error('Service Unavailable')
-      boomError.output = { statusCode: 503 }
-      boomError.data = { payload: { message: 'upstream timeout' } }
+      stubInitiate(unavailable)
 
-      vi.mocked(Wreck.post).mockRejectedValue(boomError)
+      await initiateUpload({ redirect })
 
-      await initiateUpload({
-        redirect: 'http://localhost:3000/quote/checking-file'
-      })
-
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.any(Error),
-        expect.stringContaining('statusCode: 503')
-      )
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.any(Error),
-        expect.stringContaining(`url: ${backendUrl}/upload/initiate`)
-      )
-    })
-
-    it('should log error details for connection errors', async () => {
-      vi.mocked(Wreck.post).mockRejectedValue(new Error('ECONNREFUSED'))
-
-      await initiateUpload({
-        redirect: 'http://localhost:3000/quote/checking-file'
-      })
-
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.any(Error),
-        expect.stringContaining('message: ECONNREFUSED')
-      )
+      const [, message] = mockLogger.error.mock.calls[0]
+      expect(message).toContain('statusCode: 503')
+      expect(message).toContain('upstream timeout')
+      expect(message).toContain(`url: ${initiateUrl}`)
     })
   })
 
   describe('getUploadStatus', () => {
-    it('should return upload status on successful response', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({
-        payload: { uploadStatus: 'pending' }
+    const stubStatus = (
+      respond = () => HttpResponse.json({ uploadStatus: 'pending' })
+    ) =>
+      captureRequests({
+        mswServer,
+        method: 'get',
+        url: `${backendUrl}/upload/${uploadId}/status`,
+        respond
       })
 
-      const result = await getUploadStatus('test-upload-id')
+    it('should return upload status on successful response', async () => {
+      stubStatus()
 
-      expect(Wreck.get).toHaveBeenCalledWith(
-        `${backendUrl}/upload/test-upload-id/status`,
-        { headers: {}, json: true }
-      )
-      expect(result).toEqual({ uploadStatus: 'pending' })
+      expect(await getUploadStatus(uploadId)).toEqual({
+        uploadStatus: 'pending'
+      })
     })
 
     it('should include the x-api-key header when backend.apiKey is set', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({
-        payload: { uploadStatus: 'pending' }
-      })
-      config.set('backend.apiKey', 'secret-key')
+      setConfig({ 'backend.apiKey': 'secret-key' })
+      const requests = stubStatus()
 
-      try {
-        await getUploadStatus('test-upload-id')
-      } finally {
-        config.set('backend.apiKey', '')
-      }
+      await getUploadStatus(uploadId)
 
-      const callArgs = vi.mocked(Wreck.get).mock.calls[0][1]
-      expect(callArgs.headers['x-api-key']).toBe('secret-key')
+      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
     })
 
-    it('should return error status when request fails', async () => {
-      vi.mocked(Wreck.get).mockRejectedValue(new Error('Network error'))
+    it('should return error status and log the reason when the backend cannot be reached', async () => {
+      stubStatus(unreachable)
 
-      const result = await getUploadStatus('test-upload-id')
-
-      expect(result).toEqual({
+      expect(await getUploadStatus(uploadId)).toEqual({
         uploadStatus: 'error',
         error: 'Unable to check upload status'
       })
+      expect(mockLogger.error).toHaveBeenCalledWith(
+        expect.any(Error),
+        expect.stringMatching(/message: Client request error/)
+      )
     })
 
     it('should log error details for HTTP errors', async () => {
-      const boomError = new Error('Service Unavailable')
-      boomError.output = { statusCode: 503 }
-      boomError.data = { payload: { message: 'upstream timeout' } }
+      stubStatus(unavailable)
 
-      vi.mocked(Wreck.get).mockRejectedValue(boomError)
+      await getUploadStatus(uploadId)
 
-      await getUploadStatus('test-upload-id')
-
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.any(Error),
-        expect.stringContaining('statusCode: 503')
-      )
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.any(Error),
-        expect.stringContaining('uploadId: test-upload-id')
-      )
-    })
-
-    it('should log error details for connection errors', async () => {
-      vi.mocked(Wreck.get).mockRejectedValue(new Error('ECONNREFUSED'))
-
-      await getUploadStatus('test-upload-id')
-
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        expect.any(Error),
-        expect.stringContaining('message: ECONNREFUSED')
-      )
+      const [, message] = mockLogger.error.mock.calls[0]
+      expect(message).toContain('statusCode: 503')
+      expect(message).toContain(`uploadId: ${uploadId}`)
     })
 
     it('should forward the error message when the backend returns a 200 with an embedded error', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({
-        payload: {
-          uploadStatus: 'error',
-          error: 'Unable to check upload status'
-        }
-      })
-
-      const result = await getUploadStatus('test-upload-id')
-
-      expect(result).toEqual({
+      const failedStatus = {
         uploadStatus: 'error',
         error: 'Unable to check upload status'
-      })
+      }
+      stubStatus(() => HttpResponse.json(failedStatus))
+
+      expect(await getUploadStatus(uploadId)).toEqual(failedStatus)
     })
 
     it('should return unknown status when uploadStatus is missing from response', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({
-        payload: {}
+      stubStatus(() => HttpResponse.json({}))
+
+      expect(await getUploadStatus(uploadId)).toEqual({
+        uploadStatus: 'unknown'
       })
-
-      const result = await getUploadStatus('test-upload-id')
-
-      expect(result).toEqual({ uploadStatus: 'unknown' })
     })
   })
 })

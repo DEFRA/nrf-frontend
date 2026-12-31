@@ -1,10 +1,18 @@
 import { getByRole } from '@testing-library/dom'
 
 /**
+ * How the block differs on the page.
+ * @typedef {object} ContactDetailsOptions
+ * @property {boolean} [intro]
+ * @property {string} [mailtoSubject]
+ * @property {string} [introSuffix]
+ */
+
+/**
  * Asserts the shared "Get help with the nature restoration levy" block shows
  * the Natural England contact details and support hours.
  * @param {Document} container - rendered page document to assert against
- * @param {{ intro?: boolean, mailtoSubject?: string, introSuffix?: string }} [options] - set intro
+ * @param {ContactDetailsOptions} [options] - set intro
  * false where the intro sentence is hidden (page not found error page); pass
  * mailtoSubject where the page prefills the email subject (read this page);
  * introSuffix is what the page adds after the organisation's name (request to

@@ -12,6 +12,14 @@ const signedOutPath = '/login/signed-out'
  */
 
 /**
+ * Each response in the sign-out, and the cookies after it.
+ * @typedef {object} SignOutResult
+ * @property {import('@hapi/hapi').Response} signingOut
+ * @property {import('@hapi/hapi').Response} response
+ * @property {string | null} cookie
+ */
+
+/**
  * Signs out the way a browser does: posts a sign-out form, which redirects to
  * Defra ID's end session endpoint, and Defra ID then sends the browser back to
  * the sign-out callback with the state the form gave it.
@@ -20,7 +28,7 @@ const signedOutPath = '/login/signed-out'
  * @param {string | null} [params.cookie] - the signed-in session cookie
  * @param {string} [params.signOutUrl] - the URL the form posts to, with any query
  * @param {Record<string, string | undefined>} [params.formData] - the posted form, sign-out fields included
- * @returns {Promise<{ signingOut: import('@hapi/hapi').Response, response: import('@hapi/hapi').Response, cookie: string | null }>} the posted form's response, and the sign-out callback's response and cookie
+ * @returns {Promise<SignOutResult>} the posted form's response, and the sign-out callback's response and cookie
  */
 export const signOutThroughDefraId = async ({
   server,

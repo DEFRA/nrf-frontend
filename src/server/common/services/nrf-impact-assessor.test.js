@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { HttpResponse } from 'msw'
+import { captureRequests } from '../../../test-utils/msw-capture.js'
 import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { mockRecalculateLevy } from '../../../test-utils/mock-recalculate-levy.js'
 import { recalculatedLevy } from '../../../test-utils/fixtures/levy.js'
@@ -40,41 +42,50 @@ function createMockRequest(query = {}) {
 }
 
 describe('getMapTile', () => {
-  let fetchSpy
+  const baseUrl = 'https://impact-assessor.example'
+  const tilePath = 'tiles/7/1/2.mvt'
+  const captureTile = (path = `/${tilePath}`) =>
+    captureRequests({
+      mswServer,
+      method: 'get',
+      url: `${baseUrl}${path}`,
+      respond: () => HttpResponse.text('a tile')
+    })
 
   beforeEach(() => {
-    fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true })
     mockApiKeyRef.current = ''
   })
 
   it('fetches the upstream URL constructed from path and query', async () => {
-    await getMapTile('tiles/7/1/2.mvt', createMockRequest({ token: 'abc' }))
+    const requests = captureTile()
 
-    expect(fetchSpy).toHaveBeenCalledWith(
-      'https://impact-assessor.example/tiles/7/1/2.mvt?token=abc',
-      expect.objectContaining({ redirect: 'follow' })
-    )
+    await getMapTile(tilePath, createMockRequest({ token: 'abc' }))
+
+    expect(requests[0].url).toBe(`${baseUrl}/${tilePath}?token=abc`)
   })
 
   it('uses the base URL when path is empty', async () => {
+    const requests = captureTile('')
+
     await getMapTile('', createMockRequest())
 
-    expect(fetchSpy).toHaveBeenCalledWith(
-      'https://impact-assessor.example',
-      expect.objectContaining({ redirect: 'follow' })
-    )
+    expect(requests).toHaveLength(1)
   })
 
   it('logs the request path', async () => {
-    await getMapTile('tiles/7/1/2.mvt', createMockRequest())
+    captureTile()
+
+    await getMapTile(tilePath, createMockRequest())
 
     expect(mockLogger.debug).toHaveBeenCalledWith(
       { event: { action: 'impact-assessor-proxy' } },
-      'Impact assessor proxy request: tiles/7/1/2.mvt'
+      `Impact assessor proxy request: ${tilePath}`
     )
   })
 
   it('logs / when path is empty', async () => {
+    captureTile('')
+
     await getMapTile('', createMockRequest())
 
     expect(mockLogger.debug).toHaveBeenCalledWith(
@@ -84,25 +95,21 @@ describe('getMapTile', () => {
   })
 
   it('returns the fetch response', async () => {
-    const mockResponse = { ok: true, status: 200 }
-    fetchSpy.mockResolvedValue(mockResponse)
+    captureTile()
 
-    const result = await getMapTile('tiles/7/1/2.mvt', createMockRequest())
+    const response = await getMapTile(tilePath, createMockRequest())
 
-    expect(result).toBe(mockResponse)
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('a tile')
   })
 
   it('includes the x-api-key header when impactAssessor.apiKey is set', async () => {
     mockApiKeyRef.current = 'secret-key'
+    const requests = captureTile()
 
-    await getMapTile('tiles/7/1/2.mvt', createMockRequest())
+    await getMapTile(tilePath, createMockRequest())
 
-    expect(fetchSpy).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({
-        headers: { 'x-api-key': 'secret-key' }
-      })
-    )
+    expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
   })
 })
 

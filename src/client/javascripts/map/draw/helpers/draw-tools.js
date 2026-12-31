@@ -159,8 +159,16 @@ function wireBoundaryInfoEdit(
 }
 
 /**
+ * The map the tools are for, and any boundary already on it.
+ * @typedef {object} DrawToolsMapParams
+ * @property {string} mapElementId
+ * @property {boolean} [hasExistingBoundary]
+ * @property {string|null} [initialBoundaryFeatureId]
+ */
+
+/**
  * @param {import('@defra/interactive-map').InteractiveMap} interactiveMap
- * @param {DrawToolsPlugins & { mapElementId: string, hasExistingBoundary?: boolean, initialBoundaryFeatureId?: string|null }} params
+ * @param {DrawToolsPlugins & DrawToolsMapParams} params
  */
 export function wireDrawTools(
   interactiveMap,

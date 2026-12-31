@@ -6,8 +6,16 @@ import { checkYourAnswersBackLinkPath } from '../helpers/change-answer/index.js'
 const pageHeading = 'Not enough capacity remaining'
 
 /**
+ * What the not enough capacity page shows.
+ * @typedef {object} NotEnoughCapacityViewModel
+ * @property {string} pageTitle
+ * @property {string} pageHeading
+ * @property {string} backLinkPath
+ */
+
+/**
  * @param {import('../controller-get.js').ViewModelInput} [input]
- * @returns {{ pageTitle: string, pageHeading: string, backLinkPath: string }} view model for the not enough capacity remaining page
+ * @returns {NotEnoughCapacityViewModel} view model for the not enough capacity remaining page
  */
 export default function getViewModel({ query } = {}) {
   return {

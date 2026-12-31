@@ -165,8 +165,24 @@ function getPanelElements(panelRoot) {
 }
 
 /**
- * @param {{ intersectingEdps?: Array<string|{ label?: string }>, intersectingExcludedAreas?: string[], boundaryMetadata?: import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata'] }} results
- * @param {{ areaEl: HTMLElement, perimeterEl: HTMLElement, intersectionsEl: HTMLElement }} elements
+ * The parts of a boundary check the panel shows.
+ * @typedef {object} PanelResults
+ * @property {Array<string|{ label?: string }>} [intersectingEdps]
+ * @property {string[]} [intersectingExcludedAreas]
+ * @property {import('../../../../../server/common/types/boundary.js').BoundaryCheck['boundaryMetadata']} [boundaryMetadata]
+ */
+
+/**
+ * The elements the results go in.
+ * @typedef {object} PanelElements
+ * @property {HTMLElement} areaEl
+ * @property {HTMLElement} perimeterEl
+ * @property {HTMLElement} intersectionsEl
+ */
+
+/**
+ * @param {PanelResults} results
+ * @param {PanelElements} elements
  */
 function renderResults(results, { areaEl, perimeterEl, intersectionsEl }) {
   areaEl.textContent = formatArea(results.boundaryMetadata?.area)
@@ -191,7 +207,15 @@ function renderResults(results, { areaEl, perimeterEl, intersectionsEl }) {
 }
 
 /**
- * @param {{ summary?: string, error?: string, results?: import('../../../../../server/common/types/boundary.js').BoundaryCheck }} params
+ * What the panel shows: results, a summary or an error.
+ * @typedef {object} PanelContent
+ * @property {string} [summary]
+ * @property {string} [error]
+ * @property {import('../../../../../server/common/types/boundary.js').BoundaryCheck} [results]
+ */
+
+/**
+ * @param {PanelContent} params
  */
 export function renderPanel({ summary, error, results }) {
   const panelRoot = getPanelRoot()

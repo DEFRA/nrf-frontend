@@ -24,9 +24,17 @@ const maxLengthMessage = (field, max = maxAddressLineLength) =>
   `${field} must be ${max} characters or fewer`
 
 /**
+ * A required address line, and the message when it is blank.
+ * @typedef {object} RequiredLine
+ * @property {string} key
+ * @property {string} field
+ * @property {string} requiredMessage
+ */
+
+/**
  * A required line of the address. Text that is only angle brackets is
  * empty once sanitised, so it gets the same message as a blank line.
- * @param {{ key: string, field: string, requiredMessage: string }} params
+ * @param {RequiredLine} params
  * @returns {import('joi').StringSchema}
  */
 const requiredLine = ({ key, field, requiredMessage }) =>

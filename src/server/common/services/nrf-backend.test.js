@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
-import Wreck from '@hapi/wreck'
-import Boom from '@hapi/boom'
+import { HttpResponse } from 'msw'
 import {
   CAPACITY_OUTCOMES,
   INTERNAL_STAFF_ACCESS_TYPES
 } from '@defra/nrf-library'
 import { staffEmail } from '../../../test-utils/fixtures/internal-staff-access.js'
+import { captureRequests } from '../../../test-utils/msw-capture.js'
+import { setConfig } from '../../../test-utils/set-config.js'
+import { setupMswServer } from '../../../test-utils/setup-msw-server.js'
 import { config } from '../../../config/config.js'
-import { statusCodes } from '../constants/status-codes.js'
 import {
   boundaryGeojsonWithEdp,
   edpId
@@ -37,8 +38,6 @@ import {
 
 const backendUrl = config.get('backend').apiUrl
 
-vi.mock('@hapi/wreck')
-
 const mockLogger = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
@@ -49,56 +48,59 @@ vi.mock('../helpers/logging/logger.js', () => ({
   createLogger: () => mockLogger
 }))
 
+const mswServer = setupMswServer()
+
+/**
+ * Stubs a backend endpoint, recording the requests to it.
+ * @param {'get' | 'post' | 'patch'} method
+ * @param {string} path
+ * @param {() => Response} [respond] - an empty JSON object unless given
+ * @returns {import('../../../test-utils/msw-capture.js').CapturedRequest[]} the requests received
+ */
+const stubBackend = (method, path, respond) =>
+  captureRequests({ mswServer, method, url: `${backendUrl}${path}`, respond })
+
+const answer = (payload) => () => HttpResponse.json(payload)
+const failWith = (status) => () => HttpResponse.json({}, { status })
+const unreachable = () => HttpResponse.error()
+
 describe('nrf-backend service', () => {
   describe('compareQuoteBoundariesInBackend', () => {
+    const comparePath = '/quotes/compare-boundaries'
     const currentBoundaryGeoJson = boundaryGeojsonWithEdp.boundaryGeometryWgs84
+    const comparison = {
+      originalReference: originalNrlReference,
+      currentBoundaryGeoJson
+    }
 
     it('should post the original reference, the current boundary and the current housing units, and return what the backend found', async () => {
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: {
-          boundariesMatch: true,
-          originalHousingUnits,
-          originalCoversUnits: true
-        }
-      })
-
-      const result = await compareQuoteBoundariesInBackend({
-        originalReference: originalNrlReference,
-        currentBoundaryGeoJson,
-        currentHousingUnits: changedHousingUnits
-      })
-
-      expect(Wreck.post).toHaveBeenCalledWith(
-        `${backendUrl}/quotes/compare-boundaries`,
-        {
-          payload: {
-            originalReference: originalNrlReference,
-            currentBoundaryGeoJson,
-            currentHousingUnits: changedHousingUnits
-          },
-          json: true,
-          headers: {}
-        }
-      )
-      expect(result).toEqual({
-        originalFound: true,
+      const found = {
         boundariesMatch: true,
         originalHousingUnits,
         originalCoversUnits: true
+      }
+      const requests = stubBackend('post', comparePath, answer(found))
+
+      const result = await compareQuoteBoundariesInBackend({
+        ...comparison,
+        currentHousingUnits: changedHousingUnits
       })
+
+      expect(requests[0].body).toEqual({
+        ...comparison,
+        currentHousingUnits: changedHousingUnits
+      })
+      expect(result).toEqual({ originalFound: true, ...found })
     })
 
     it('should return no decision on the housing units when the backend sends none', async () => {
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: { boundariesMatch: true, originalHousingUnits }
-      })
+      stubBackend(
+        'post',
+        comparePath,
+        answer({ boundariesMatch: true, originalHousingUnits })
+      )
 
-      const result = await compareQuoteBoundariesInBackend({
-        originalReference: originalNrlReference,
-        currentBoundaryGeoJson
-      })
-
-      expect(result).toEqual({
+      expect(await compareQuoteBoundariesInBackend(comparison)).toEqual({
         originalFound: true,
         boundariesMatch: true,
         originalHousingUnits,
@@ -107,182 +109,139 @@ describe('nrf-backend service', () => {
     })
 
     it('should report the original as not found when the backend responds 404', async () => {
-      vi.mocked(Wreck.post).mockRejectedValue(Boom.notFound())
+      stubBackend('post', comparePath, failWith(404))
 
-      const result = await compareQuoteBoundariesInBackend({
-        originalReference: originalNrlReference,
-        currentBoundaryGeoJson
+      expect(await compareQuoteBoundariesInBackend(comparison)).toEqual({
+        originalFound: false
       })
-
-      expect(result).toEqual({ originalFound: false })
     })
 
     it('should rethrow other backend errors', async () => {
-      vi.mocked(Wreck.post).mockRejectedValue(Boom.badGateway())
+      stubBackend('post', comparePath, failWith(502))
 
       await expect(
-        compareQuoteBoundariesInBackend({
-          originalReference: originalNrlReference,
-          currentBoundaryGeoJson
-        })
-      ).rejects.toThrow()
+        compareQuoteBoundariesInBackend(comparison)
+      ).rejects.toMatchObject({ output: { statusCode: 502 } })
     })
   })
 
   describe('getRequestFromBackend', () => {
-    it('should call the correct URL and return the response', async () => {
-      const mockResponse = { payload: { id: '123', status: 'ok' } }
-      vi.mocked(Wreck.get).mockResolvedValue(mockResponse)
-      const result = await getRequestFromBackend({
-        endpointPath: '/quotes/123'
-      })
+    const endpointPath = '/quotes/123'
 
-      expect(Wreck.get).toHaveBeenCalledWith(`${backendUrl}/quotes/123`, {
-        json: true,
-        headers: {}
-      })
-      expect(result).toBe(mockResponse)
+    it('should call the correct URL and return the response', async () => {
+      const quote = { id: '123', status: 'ok' }
+      stubBackend('get', endpointPath, answer(quote))
+
+      const { payload } = await getRequestFromBackend({ endpointPath })
+
+      expect(payload).toEqual(quote)
     })
 
-    it('should not include the tracing header when no trace ID is present', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
-      await getRequestFromBackend({ endpointPath: '/quotes/123' })
+    it('should send no tracing, API key or authorization header when it has none', async () => {
+      const requests = stubBackend('get', endpointPath)
 
-      const callArgs = vi.mocked(Wreck.get).mock.calls[0][1]
-      expect(callArgs.headers).toEqual({})
+      await getRequestFromBackend({ endpointPath })
+
+      const { headers } = requests[0]
+      expect(headers.has(config.get('tracing.header'))).toBe(false)
+      expect(headers.has('x-api-key')).toBe(false)
+      expect(headers.has('authorization')).toBe(false)
     })
 
     it('should merge extra headers when provided', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
+      const authorization = 'Bearer my-secret-token'
+      const requests = stubBackend('get', endpointPath)
+
       await getRequestFromBackend({
-        endpointPath: '/quotes/123',
-        headers: { Authorization: 'Bearer my-secret-token' }
+        endpointPath,
+        headers: { Authorization: authorization }
       })
 
-      expect(Wreck.get).toHaveBeenCalledWith(`${backendUrl}/quotes/123`, {
-        json: true,
-        headers: { Authorization: 'Bearer my-secret-token' }
-      })
+      expect(requests[0].headers.get('authorization')).toBe(authorization)
     })
 
-    it('should not include extra headers when none are provided', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
-      await getRequestFromBackend({ endpointPath: '/quotes/123' })
+    it('should include the x-api-key header when backend.apiKey is set', async () => {
+      setConfig({ 'backend.apiKey': 'secret-key' })
+      const requests = stubBackend('get', endpointPath)
 
-      const callArgs = vi.mocked(Wreck.get).mock.calls[0][1]
-      expect(callArgs.headers).not.toHaveProperty('Authorization')
+      await getRequestFromBackend({ endpointPath })
+
+      expect(requests[0].headers.get('x-api-key')).toBe('secret-key')
     })
 
     it('should log and rethrow errors when the request fails', async () => {
-      const error = new Error('Network error')
-      vi.mocked(Wreck.get).mockRejectedValue(error)
-      await expect(
-        getRequestFromBackend({ endpointPath: '/quotes/123' })
-      ).rejects.toThrow('Network error')
+      stubBackend('get', endpointPath, unreachable)
+
+      await expect(getRequestFromBackend({ endpointPath })).rejects.toThrow(
+        'Client request error'
+      )
 
       expect(mockLogger.error).toHaveBeenCalledWith(
-        error,
+        expect.any(Error),
         'GET request to backend failed'
       )
     })
   })
 
   describe('getQuoteFromBackend', () => {
-    it('should call getRequestFromBackend with the quote endpoint', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({
-        payload: { reference: fullQuote.reference }
-      })
-      await getQuoteFromBackend({ reference: fullQuote.reference })
+    it('should read the quote with the reference', async () => {
+      const { reference } = fullQuote
+      stubBackend('get', `/quotes/${reference}`, answer({ reference }))
 
-      expect(Wreck.get).toHaveBeenCalledWith(
-        `${backendUrl}/quotes/${fullQuote.reference}`,
-        expect.objectContaining({ json: true })
-      )
-    })
+      const { payload } = await getQuoteFromBackend({ reference })
 
-    it('should not include Authorization header when bearerToken is not provided', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
-      await getQuoteFromBackend({ reference: fullQuote.reference })
-
-      const callArgs = vi.mocked(Wreck.get).mock.calls[0][1]
-      expect(callArgs.headers).not.toHaveProperty('Authorization')
-    })
-
-    it('should include the x-api-key header when backend.apiKey is set', async () => {
-      vi.mocked(Wreck.get).mockResolvedValue({ payload: {} })
-      const original = config.get('backend.apiKey')
-      config.set('backend.apiKey', 'secret-key')
-      try {
-        await getRequestFromBackend({ endpointPath: '/quotes/123' })
-      } finally {
-        config.set('backend.apiKey', original)
-      }
-
-      expect(Wreck.get).toHaveBeenCalledWith(`${backendUrl}/quotes/123`, {
-        json: true,
-        headers: { 'x-api-key': 'secret-key' }
-      })
+      expect(payload).toEqual({ reference })
     })
   })
 
   describe('postRequestToBackend', () => {
+    const endpointPath = '/quotes'
+
     it('should call the correct URL with payload and return the response', async () => {
-      const mockResponse = { payload: { id: '123', status: 'ok' } }
-      vi.mocked(Wreck.post).mockResolvedValue(mockResponse)
-      const result = await postRequestToBackend({
-        endpointPath: '/quotes',
+      const created = { id: '123', status: 'ok' }
+      const requests = stubBackend('post', endpointPath, answer(created))
+
+      const { payload } = await postRequestToBackend({
+        endpointPath,
         payload: { foo: 'bar' }
       })
 
-      expect(Wreck.post).toHaveBeenCalledWith(`${backendUrl}/quotes`, {
-        payload: { foo: 'bar' },
-        json: true,
-        headers: {}
-      })
-      expect(result).toBe(mockResponse)
+      expect(requests[0].body).toEqual({ foo: 'bar' })
+      expect(payload).toEqual(created)
     })
 
     it('should not include the tracing header when no trace ID is present', async () => {
-      vi.mocked(Wreck.post).mockResolvedValue({ payload: {} })
-      await postRequestToBackend({
-        endpointPath: '/quotes',
-        payload: {}
-      })
+      const requests = stubBackend('post', endpointPath)
 
-      const callArgs = vi.mocked(Wreck.post).mock.calls[0][1]
-      expect(callArgs.headers).toEqual({})
+      await postRequestToBackend({ endpointPath, payload: {} })
+
+      expect(requests[0].headers.has(config.get('tracing.header'))).toBe(false)
     })
 
     it('should log and rethrow errors when the request fails', async () => {
-      const error = new Error('Network error')
-      vi.mocked(Wreck.post).mockRejectedValue(error)
+      stubBackend('post', endpointPath, unreachable)
+
       await expect(
-        postRequestToBackend({ endpointPath: '/quotes', payload: {} })
-      ).rejects.toThrow('Network error')
+        postRequestToBackend({ endpointPath, payload: {} })
+      ).rejects.toThrow('Client request error')
 
       expect(mockLogger.error).toHaveBeenCalledWith(
-        error,
+        expect.any(Error),
         'POST request to backend failed'
       )
     })
   })
 
   describe('checkCapacityInBackend', () => {
+    const capacityPath = '/capacity/check'
     const capacityCheck = { housingUnits: 10, originalNrlReference, edpId }
 
     it('should post the units, original NRL reference and EDP and return the outcome', async () => {
-      vi.mocked(Wreck.post).mockResolvedValue({
-        payload: { outcome: CAPACITY_OUTCOMES.notEnoughCapacity }
-      })
+      const outcome = CAPACITY_OUTCOMES.notEnoughCapacity
+      const requests = stubBackend('post', capacityPath, answer({ outcome }))
 
-      const outcome = await checkCapacityInBackend(capacityCheck)
-
-      expect(Wreck.post).toHaveBeenCalledWith(`${backendUrl}/capacity/check`, {
-        payload: capacityCheck,
-        json: true,
-        headers: {}
-      })
-      expect(outcome).toBe(CAPACITY_OUTCOMES.notEnoughCapacity)
+      expect(await checkCapacityInBackend(capacityCheck)).toBe(outcome)
+      expect(requests[0].body).toEqual(capacityCheck)
     })
 
     it.each([
@@ -291,90 +250,72 @@ describe('nrf-backend service', () => {
     ])(
       'should throw a bad gateway when the backend returns %s',
       async (_, payload) => {
-        vi.mocked(Wreck.post).mockResolvedValue({ payload })
+        stubBackend('post', capacityPath, answer(payload))
 
         await expect(
           checkCapacityInBackend(capacityCheck)
-        ).rejects.toMatchObject({
-          output: { statusCode: statusCodes.badGateway }
-        })
+        ).rejects.toMatchObject({ output: { statusCode: 502 } })
       }
     )
   })
 
   describe('hasInternalStaffAccessInBackend', () => {
+    const accessPath = '/internal-staff-access/check'
+    const accessCheck = {
+      accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
+      email: staffEmail
+    }
+
     it.each([true, false])(
       'should post the email in the body and return hasAccess %s',
       async (hasAccess) => {
-        vi.mocked(Wreck.post).mockResolvedValue({ payload: { hasAccess } })
+        const requests = stubBackend('post', accessPath, answer({ hasAccess }))
 
-        const result = await hasInternalStaffAccessInBackend({
-          accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
-          email: staffEmail
-        })
-
-        expect(Wreck.post).toHaveBeenCalledWith(
-          `${backendUrl}/internal-staff-access/check`,
-          {
-            payload: {
-              accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
-              email: staffEmail
-            },
-            json: true,
-            headers: {}
-          }
+        expect(await hasInternalStaffAccessInBackend(accessCheck)).toBe(
+          hasAccess
         )
-        expect(result).toBe(hasAccess)
+        expect(requests[0].body).toEqual(accessCheck)
       }
     )
 
     it('should return false when the backend rejects the email as invalid', async () => {
-      vi.mocked(Wreck.post).mockRejectedValue(Boom.badRequest())
+      stubBackend('post', accessPath, failWith(400))
 
-      const result = await hasInternalStaffAccessInBackend({
-        accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
-        email: staffEmail
-      })
-
-      expect(result).toBe(false)
+      expect(await hasInternalStaffAccessInBackend(accessCheck)).toBe(false)
     })
 
     it('should rethrow any other backend failure', async () => {
-      const error = Boom.badGateway()
-      vi.mocked(Wreck.post).mockRejectedValue(error)
+      stubBackend('post', accessPath, failWith(502))
 
       await expect(
-        hasInternalStaffAccessInBackend({
-          accessType: INTERNAL_STAFF_ACCESS_TYPES.commitmentCertificate,
-          email: staffEmail
-        })
-      ).rejects.toBe(error)
+        hasInternalStaffAccessInBackend(accessCheck)
+      ).rejects.toMatchObject({ output: { statusCode: 502 } })
     })
   })
 
   describe('patchRequestToBackend', () => {
-    it('should call the correct URL with payload and return the response', async () => {
-      const mockResponse = { statusCode: 204 }
-      vi.mocked(Wreck.patch).mockResolvedValue(mockResponse)
-      const result = await patchRequestToBackend({
-        endpointPath: '/users/user-123',
-        payload: { email: 'test@example.com' }
-      })
+    const endpointPath = '/users/user-123'
 
-      expect(Wreck.patch).toHaveBeenCalledWith(`${backendUrl}/users/user-123`, {
-        payload: { email: 'test@example.com' },
-        json: true,
-        headers: {}
-      })
-      expect(result).toBe(mockResponse)
+    it('should call the correct URL with payload and return the response', async () => {
+      const payload = { email: 'test@example.com' }
+      const requests = stubBackend(
+        'patch',
+        endpointPath,
+        () => new HttpResponse(null, { status: 204 })
+      )
+
+      const { res } = await patchRequestToBackend({ endpointPath, payload })
+
+      expect(requests[0].body).toEqual(payload)
+      expect(res.statusCode).toBe(204)
     })
 
     it('should rethrow errors for the caller to log when the request fails', async () => {
-      const error = new Error('Network error')
-      vi.mocked(Wreck.patch).mockRejectedValue(error)
+      stubBackend('patch', endpointPath, unreachable)
+
       await expect(
-        patchRequestToBackend({ endpointPath: '/users/user-123', payload: {} })
-      ).rejects.toThrow('Network error')
+        patchRequestToBackend({ endpointPath, payload: {} })
+      ).rejects.toThrow('Client request error')
 
       expect(mockLogger.error).not.toHaveBeenCalled()
     })
@@ -382,43 +323,34 @@ describe('nrf-backend service', () => {
 
   describe('createCommitmentCertificateInBackend', () => {
     const { reference } = fullQuote
+    const certificatePath = `/quotes/${reference}/commitment-certificate`
+    const commitment = {
+      levy: recalculatedLevy,
+      templateVersion: certificateTemplateVersion
+    }
 
     it('should send the levy calculation with the commitment and report the certificate created', async () => {
-      vi.mocked(Wreck.patch).mockResolvedValue({ payload: {} })
+      const requests = stubBackend('patch', certificatePath)
 
       const outcome = await createCommitmentCertificateInBackend({
         reference,
-        levy: recalculatedLevy,
-        templateVersion: certificateTemplateVersion
+        ...commitment
       })
 
       expect(outcome).toBe('created')
-      expect(Wreck.patch).toHaveBeenCalledWith(
-        `${backendUrl}/quotes/${reference}/commitment-certificate`,
-        expect.objectContaining({
-          payload: {
-            createCommitmentCertificate: true,
-            levy: recalculatedLevy,
-            templateVersion: certificateTemplateVersion
-          }
-        })
-      )
+      expect(requests[0].body).toEqual({
+        createCommitmentCertificate: true,
+        ...commitment
+      })
     })
 
     it('should report not enough capacity when the backend refuses the units', async () => {
-      vi.mocked(Wreck.patch).mockRejectedValue(
-        new Boom.Boom(notEnoughCapacityResponse.message, {
-          statusCode: 422,
-          data: { payload: notEnoughCapacityResponse }
-        })
+      stubBackend('patch', certificatePath, () =>
+        HttpResponse.json(notEnoughCapacityResponse, { status: 422 })
       )
 
       expect(
-        await createCommitmentCertificateInBackend({
-          reference,
-          levy: recalculatedLevy,
-          templateVersion: certificateTemplateVersion
-        })
+        await createCommitmentCertificateInBackend({ reference, ...commitment })
       ).toBe(notEnoughCapacityOutcome)
       expect(mockLogger.error).not.toHaveBeenCalled()
       expect(mockLogger.info).toHaveBeenCalledWith(
@@ -428,19 +360,14 @@ describe('nrf-backend service', () => {
     })
 
     it('should log the quote reference and throw an internal error when the request fails', async () => {
-      const error = new Error('Network error')
-      vi.mocked(Wreck.patch).mockRejectedValue(error)
+      stubBackend('patch', certificatePath, unreachable)
 
       await expect(
-        createCommitmentCertificateInBackend({
-          reference,
-          levy: recalculatedLevy,
-          templateVersion: certificateTemplateVersion
-        })
+        createCommitmentCertificateInBackend({ reference, ...commitment })
       ).rejects.toThrow('Commitment certificate request to backend failed')
 
       expect(mockLogger.error).toHaveBeenCalledWith(
-        error,
+        expect.any(Error),
         `Commitment certificate request to backend failed for ${reference}`
       )
     })

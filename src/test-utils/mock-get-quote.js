@@ -98,8 +98,16 @@ export const mockResendLink = (
 }
 
 /**
+ * How the backend answers a commitment certificate request.
+ * @typedef {object} CommitmentCertificateStub
+ * @property {string} [reference]
+ * @property {number} [status]
+ * @property {{ outcome?: string }} [body]
+ */
+
+/**
  * @param {import('msw/node').SetupServerApi} mswServer
- * @param {{ reference?: string, status?: number, body?: { outcome?: string } }} [options]
+ * @param {CommitmentCertificateStub} [options]
  * @returns {Record<string, unknown>[]} the JSON bodies of the requests received
  */
 export const mockCommitmentCertificate = (
@@ -120,11 +128,19 @@ export const mockCommitmentCertificate = (
 }
 
 /**
+ * How the backend answers a comparison with the original quote.
+ * @typedef {object} ComparisonStub
+ * @property {boolean} [boundariesMatch]
+ * @property {boolean} [originalCoversUnits]
+ * @property {number} [status]
+ */
+
+/**
  * Stubs the backend's comparison of the current quote with the original quote.
  * The answer is the body the backend sends to a request carrying the current
  * housing units.
  * @param {import('msw/node').SetupServerApi} mswServer
- * @param {{ boundariesMatch?: boolean, originalCoversUnits?: boolean, status?: number }} [options]
+ * @param {ComparisonStub} [options]
  * @returns {Record<string, unknown>[]} the JSON bodies of the requests received
  */
 export const mockCompareBoundaries = (
