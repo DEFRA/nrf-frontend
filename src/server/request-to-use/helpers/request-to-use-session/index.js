@@ -186,7 +186,7 @@ export const saveDefraAccountUserType = (request, payload) =>
 export const saveEnterAddress = (request, payload) => {
   const { organisation: profileOrganisation = {}, currentRelationshipId } =
     request.auth.credentials?.profile ?? {}
-  const actualUserType = getEnterAddressVariant({
+  const resolvedUserType = getEnterAddressVariant({
     userRelationshipType: profileOrganisation.userRelationshipType
   })
   const { relationshipId: _previous, ...savedSignin } =
@@ -203,7 +203,7 @@ export const saveEnterAddress = (request, payload) => {
     },
     signin: {
       ...savedSignin,
-      actualUserType,
+      actualUserType: resolvedUserType,
       organisation: {
         organisationName: profileOrganisation.organisationName ?? '',
         organisationId: profileOrganisation.organisationId ?? ''
@@ -307,11 +307,13 @@ export const clearAccountAnswers = (request) => {
   if (!session) {
     return
   }
-  const { address: _address, signin, ...rest } = session
-  const { intendedUserType } = signin ?? {}
+  const { address: _address, signin: savedSignin, ...rest } = session
+  const savedIntendedUserType = savedSignin?.intendedUserType
   requestToUseSession.clear(request)
   requestToUseSession.save(request, {
     ...rest,
-    ...(intendedUserType && { signin: { intendedUserType } })
+    ...(savedIntendedUserType && {
+      signin: { intendedUserType: savedIntendedUserType }
+    })
   })
 }

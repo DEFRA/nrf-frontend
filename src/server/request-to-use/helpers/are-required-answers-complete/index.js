@@ -65,14 +65,16 @@ export function areRequiredAnswersComplete({
   const hasFullName = Boolean(
     actualUserType === 'agent' ? address?.fullName : accountFullName
   )
+  const hasAccountAnswers =
+    Boolean(actualUserType) &&
+    requiredAddressLines.every(Boolean) &&
+    hasFullName
 
   return (
     hasValidReference &&
     hasCompleteLevy(requestToUse) &&
     requestToUse?.acceptLevy === 'yes' &&
     hasPlanningAmendmentAnswers(requestToUse) &&
-    Boolean(actualUserType) &&
-    requiredAddressLines.every(Boolean) &&
-    hasFullName
+    hasAccountAnswers
   )
 }

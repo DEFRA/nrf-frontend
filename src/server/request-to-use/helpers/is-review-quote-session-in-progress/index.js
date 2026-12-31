@@ -101,27 +101,31 @@ const completeQuotePaths = new Set([
   changeDeleteQuoteDetailsPath
 ])
 
-/** @type {import('@hapi/hapi').Lifecycle.Method} */
-export const checkForValidReviewQuoteSession = (request, h) => {
+/**
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {boolean} whether this guarded page is requested without the session it needs
+ */
+const isMissingRequiredSession = (request) => {
   // HEAD requests are routed to GET routes but keep their own method, so they
   // must be guarded too or the page handler runs unguarded.
   if (request.method !== 'get' && request.method !== 'head') {
-    return h.continue
+    return false
   }
 
   const isChangePage = changePaths.has(request.path)
 
   if (!isChangePage && !completeQuotePaths.has(request.path)) {
-    return h.continue
+    return false
   }
 
-  if (!hasRequestToUseSession(request)) {
-    return h.redirect(startPath).takeover()
-  }
-
-  if (!isChangePage && !isQuoteDataComplete(request)) {
-    return h.redirect(startPath).takeover()
-  }
-
-  return h.continue
+  return (
+    !hasRequestToUseSession(request) ||
+    (!isChangePage && !isQuoteDataComplete(request))
+  )
 }
+
+/** @type {import('@hapi/hapi').Lifecycle.Method} */
+export const checkForValidReviewQuoteSession = (request, h) =>
+  isMissingRequiredSession(request)
+    ? h.redirect(startPath).takeover()
+    : h.continue
