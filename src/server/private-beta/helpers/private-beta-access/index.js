@@ -14,6 +14,7 @@ export const privateBetaAccess = {
      */
     register(server, options) {
       server.state(ACCESS_COOKIE_NAME, {
+        ttl: config.get('privateBeta.accessTtl'),
         isSecure: config.get('session.cookie.secure'),
         isHttpOnly: true,
         isSameSite: 'Lax',

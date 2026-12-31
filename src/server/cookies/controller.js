@@ -26,9 +26,12 @@ const cookiesPageSettings = {
 
 /**
  * @param {number} milliseconds
- * @returns {number}
+ * @returns {string} for example "4 hours"
  */
-const toHours = (milliseconds) => milliseconds / ONE_HOUR_MS
+const formatHours = (milliseconds) => {
+  const hours = milliseconds / ONE_HOUR_MS
+  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`
+}
 
 export const cookiesController = {
   options: {
@@ -55,8 +58,10 @@ export const cookiesController = {
       showSuccessBanner,
       backUrl,
       redirectUrl,
-      sessionHours: toHours(config.get('session.cookie.ttl')),
-      privateBetaAccessHours: toHours(config.get('privateBeta.accessTtl')),
+      sessionLifetime: formatHours(config.get('session.cookie.ttl')),
+      privateBetaAccessLifetime: formatHours(
+        config.get('privateBeta.accessTtl')
+      ),
       validationErrors: formValidationErrors?.validationErrors
     })
   }

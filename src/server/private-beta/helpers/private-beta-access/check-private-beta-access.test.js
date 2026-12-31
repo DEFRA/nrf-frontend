@@ -67,7 +67,7 @@ describe('checkPrivateBetaAccess', () => {
     expect(requests).toHaveLength(0)
   })
 
-  it('asks the backend about the invited email address and restarts the access', async () => {
+  it('asks the backend about the invited email address and restarts the access and its cookie', async () => {
     const requests = mockPrivateBetaUsersCheck(mswServer, {
       invitedEmails: [invitedEmail]
     })
@@ -85,6 +85,7 @@ describe('checkPrivateBetaAccess', () => {
         h
       )
       expect(continued).toBe(h.continue)
+      expect(h.state).toHaveBeenCalledExactlyOnceWith(accessCookieName, cookie)
 
       // Nearly two periods after the grant, but one period less a minute
       // since the request that restarted the access
@@ -129,7 +130,7 @@ describe('checkPrivateBetaAccess', () => {
     ['a place search', '/os-names-search'],
     ['a boundary check', 'POST /quote/draw-boundary/check']
   ])(
-    'lets %s through without asking the backend, and restarts the access',
+    'lets %s through without asking the backend, and restarts the access but not its cookie',
     async (_title, target) => {
       const [method, path] = target.split(' ')
       const requests = mockPrivateBetaUsersCheck(mswServer)
@@ -161,6 +162,7 @@ describe('checkPrivateBetaAccess', () => {
 
       expect(requests).toHaveLength(0)
       expect(h.redirect).not.toHaveBeenCalled()
+      expect(h.state).not.toHaveBeenCalled()
     }
   )
 

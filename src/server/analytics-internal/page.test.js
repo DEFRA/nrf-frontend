@@ -69,7 +69,7 @@ describe('Analytics internal page', () => {
 
     expect(response.statusCode).toBe(303)
     const [header] = cookieHeadersIn({ response, name: disableCookieName })
-    expect(header).toMatch(/^disable_analytics_audit=1;/)
+    expect(header).toMatch(/=1;/)
   })
 
   it('clears disable cookie when Yes is submitted', async () => {

@@ -88,7 +88,7 @@ describe('Essential cookies table', () => {
       [
         'private-beta-access',
         'Remembers that you entered an invited email address, so you do not have to enter it on every page',
-        'When the browser closes, or after 3 hours if you do not use the service'
+        '3 hours after you last use the service'
       ],
       [
         'csrfToken',
@@ -108,7 +108,7 @@ describe('Essential cookies table', () => {
     const accessTtl = config.get('privateBeta.accessTtl')
 
     beforeEach(() => {
-      config.set('session.cookie.ttl', 7200000)
+      config.set('session.cookie.ttl', 3600000)
       config.set('privateBeta.accessTtl', 18000000)
     })
 
@@ -117,17 +117,15 @@ describe('Essential cookies table', () => {
       config.set('privateBeta.accessTtl', accessTtl)
     })
 
-    it('shows the new hours for the session and private beta access cookies', async () => {
+    it('shows the new lifetimes of the session and private beta access cookies', async () => {
       const [[, , sessionExpiry], [, , accessExpiry]] = await loadTableRows({
         server: getServer(),
         requestUrl: COOKIE_ROUTE,
         tableName
       })
 
-      expect(sessionExpiry).toBe('2 hours')
-      expect(accessExpiry).toBe(
-        'When the browser closes, or after 5 hours if you do not use the service'
-      )
+      expect(sessionExpiry).toBe('1 hour')
+      expect(accessExpiry).toBe('5 hours after you last use the service')
     })
   })
 })
@@ -139,7 +137,7 @@ describe('Essential cookie lifetimes', () => {
   it.each([
     {
       name: 'session',
-      lifetime: '4 hours',
+      lifetime: 'for 4 hours',
       attributes: /; Max-Age=14400;/,
       getCookieResponse: async () => {
         const { response } = await submitForm({
@@ -152,8 +150,8 @@ describe('Essential cookie lifetimes', () => {
     },
     {
       name: 'private-beta-access',
-      lifetime: 'until the browser closes',
-      attributes: /^(?!.*(Max-Age|Expires))/,
+      lifetime: 'for 3 hours',
+      attributes: /; Max-Age=10800;/,
       getCookieResponse: async () => {
         mockPrivateBetaUsersCheck(mswServer, { invitedEmails: [invitedEmail] })
         const { response } = await enterPrivateBetaEmail({
@@ -175,7 +173,7 @@ describe('Essential cookie lifetimes', () => {
     },
     {
       name: 'cookie_policy',
-      lifetime: '1 year',
+      lifetime: 'for 1 year',
       attributes: /; Max-Age=31536000;/,
       getCookieResponse: async () => {
         const { response } = await acceptAnalyticsCookies({

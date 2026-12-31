@@ -297,6 +297,22 @@ describe('Private beta access gate', () => {
       })
     })
 
+    it('gives the access cookie another 3 hours on every page', async () => {
+      inviteTheAddress()
+
+      await withPrivateBetaAccessRequired(async () => {
+        const entry = await enterTheEmail(undefined)
+        const page = await getPage({
+          requestUrl: COOKIES_PATH,
+          cookie: entry.cookie
+        })
+
+        const [cookieAtEntry] = accessCookieHeadersIn(entry.response)
+        expect(cookieAtEntry).toMatch(/; Max-Age=10800;/)
+        expect(accessCookieHeadersIn(page.response)).toEqual([cookieAtEntry])
+      })
+    })
+
     it('sends a browser to the access page once access has run out', async () => {
       inviteTheAddress()
 
