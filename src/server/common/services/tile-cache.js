@@ -80,7 +80,10 @@ export async function clearTileCache() {
   )
   const total = counts.reduce((sum, n) => sum + n, 0)
   if (total > 0) {
-    logger.info({ keyCount: total }, 'Tile cache cleared')
+    logger.info(
+      { event: { action: 'tile-cache-clear' } },
+      `Tile cache cleared, keys deleted: ${total}`
+    )
   }
   return total
 }

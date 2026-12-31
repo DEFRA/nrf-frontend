@@ -4,20 +4,27 @@ import {
   getOrdnanceSurveyMapUrl,
   ordnanceSurveyMapBaseUrl
 } from './ordnance-survey-url.js'
+import { osCacheControl } from './os-cache-control.js'
 import { routePath } from './route-path.js'
 
 const mapProxyResponseAction = 'map-proxy-response'
 
 const logger = createLogger()
 
-const defaultCacheControl = 'no-cache'
 const cacheControlHeader = 'cache-control'
 
 export { routePath }
 
-// Rewrites api.os.uk URLs in JSON responses to route through our proxy, stripping
-// query strings so the API key isn't leaked to the client.
-function rewriteOrdnanceSurveyMapUrls(body, host) {
+/**
+ * Rewrites api.os.uk URLs in JSON responses to route through our proxy, stripping
+ * query strings so the API key isn't leaked to the client.
+ *
+ * @param {object} params
+ * @param {string} params.body
+ * @param {string} params.host our own origin, such as https://example.com
+ * @returns {string}
+ */
+function rewriteOrdnanceSurveyMapUrls({ body, host }) {
   const proxyBase = `${host}${routePath}`
   const basePath = new URL(ordnanceSurveyMapBaseUrl).pathname
 
@@ -51,15 +58,15 @@ function isBinaryPath(path) {
   return path.endsWith('.pbf') || path.endsWith('.png') || path.endsWith('.jpg')
 }
 
-function getResponseHeaders(res) {
-  return {
-    contentType: res.headers.get('content-type') || '',
-    cacheControl: res.headers.get(cacheControlHeader) || defaultCacheControl
-  }
-}
-
-async function handleBinaryResponse(res, h, path, duration) {
-  const { contentType, cacheControl } = getResponseHeaders(res)
+/**
+ * @param {object} params
+ * @param {Response} params.res the Ordnance Survey response
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {string} params.path
+ * @param {number} params.duration milliseconds
+ * @returns {Promise<import('@hapi/hapi').ResponseObject>}
+ */
+async function handleBinaryResponse({ res, h, path, duration }) {
   const payload = Buffer.from(await res.arrayBuffer())
   logger.debug(
     { event: { action: mapProxyResponseAction } },
@@ -67,12 +74,20 @@ async function handleBinaryResponse(res, h, path, duration) {
   )
   return h
     .response(payload)
-    .type(contentType)
-    .header(cacheControlHeader, cacheControl)
+    .type(res.headers.get('content-type') || '')
+    .header(cacheControlHeader, osCacheControl)
 }
 
-async function handleJsonResponse(res, h, request, path, duration) {
-  const { contentType, cacheControl } = getResponseHeaders(res)
+/**
+ * @param {object} params
+ * @param {Response} params.res the Ordnance Survey response
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {import('@hapi/hapi').Request} params.request
+ * @param {string} params.path
+ * @param {number} params.duration milliseconds
+ * @returns {Promise<import('@hapi/hapi').ResponseObject>}
+ */
+async function handleJsonResponse({ res, h, request, path, duration }) {
   const body = await res.text()
   logger.info(
     { event: { action: mapProxyResponseAction } },
@@ -81,14 +96,22 @@ async function handleJsonResponse(res, h, request, path, duration) {
   const protocol =
     request.headers['x-forwarded-proto'] || request.server.info.protocol
   const host = `${protocol}://${request.info.host}`
-  const rewritten = rewriteOrdnanceSurveyMapUrls(body, host)
+  const rewritten = rewriteOrdnanceSurveyMapUrls({ body, host })
   return h
     .response(rewritten)
-    .type(contentType)
-    .header(cacheControlHeader, cacheControl)
+    .type(res.headers.get('content-type') || '')
+    .header(cacheControlHeader, osCacheControl)
 }
 
-async function handleUpstreamError(res, h, path, duration) {
+/**
+ * @param {object} params
+ * @param {Response} params.res the Ordnance Survey response
+ * @param {import('@hapi/hapi').ResponseToolkit} params.h
+ * @param {string} params.path
+ * @param {number} params.duration milliseconds
+ * @returns {Promise<import('@hapi/hapi').ResponseObject>}
+ */
+async function handleUpstreamError({ res, h, path, duration }) {
   logger.warn(
     { event: { action: mapProxyResponseAction, reason: 'upstream-error' } },
     `Map proxy upstream error: ${path || '/'} returned ${res.status} (${duration}ms)`
@@ -97,7 +120,13 @@ async function handleUpstreamError(res, h, path, duration) {
   return h.response(body).code(res.status)
 }
 
-async function fetchUpstream(request, path) {
+/**
+ * @param {object} params
+ * @param {import('@hapi/hapi').Request} params.request
+ * @param {string} params.path
+ * @returns {Promise<{ res: Response, duration: number, isBinaryResource: boolean }>}
+ */
+async function fetchUpstream({ request, path }) {
   const ordnanceSurveyUrl = getOrdnanceSurveyMapUrl({
     path,
     query: request.query
@@ -106,6 +135,7 @@ async function fetchUpstream(request, path) {
   const logLevel = isBinaryResource ? 'debug' : 'info'
 
   logger[logLevel](
+    { event: { action: 'map-proxy-request' } },
     `Map proxy ${isBinaryResource ? 'binary' : 'json'} request: ${path || '/'}`
   )
   const startTime = Date.now()
@@ -125,18 +155,18 @@ const proxyHandler = {
     const path = request.params.path || ''
 
     try {
-      const { res, duration, isBinaryResource } = await fetchUpstream(
+      const { res, duration, isBinaryResource } = await fetchUpstream({
         request,
         path
-      )
+      })
 
       if (!res.ok) {
-        return handleUpstreamError(res, h, path, duration)
+        return await handleUpstreamError({ res, h, path, duration })
       }
 
       return isBinaryResource
-        ? handleBinaryResponse(res, h, path, duration)
-        : handleJsonResponse(res, h, request, path, duration)
+        ? await handleBinaryResponse({ res, h, path, duration })
+        : await handleJsonResponse({ res, h, request, path, duration })
     } catch (err) {
       logger.error(
         err,

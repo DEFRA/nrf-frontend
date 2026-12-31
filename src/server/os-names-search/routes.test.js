@@ -1,15 +1,17 @@
 import { describe, it, expect, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
+import { osApiKey } from '../../test-utils/fixtures/map-tiles.js'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 
-vi.mock('../../config/config.js', () => ({
-  config: {
-    get: vi.fn((key) => {
-      if (key === 'map.osApiKey') return 'test-api-key'
-      return null
-    })
+vi.mock('../../config/config.js', async () => {
+  const { osApiKey: mockApiKey } =
+    await import('../../test-utils/fixtures/map-tiles.js')
+  return {
+    config: {
+      get: vi.fn((key) => (key === 'map.osApiKey' ? mockApiKey : null))
+    }
   }
-}))
+})
 
 const mockLogger = vi.hoisted(() => ({
   error: vi.fn(),
@@ -64,7 +66,7 @@ describe('os-names-search proxy routes', () => {
           const url = new URL(request.url)
           if (
             url.searchParams.get('query') === 'London' &&
-            url.searchParams.get('key') === 'test-api-key'
+            url.searchParams.get('key') === osApiKey
           ) {
             return HttpResponse.json(osNamesResponse)
           }
