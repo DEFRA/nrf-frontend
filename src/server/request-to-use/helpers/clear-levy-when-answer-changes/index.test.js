@@ -53,10 +53,9 @@ describe('clearLevyWhenAnswerChanges', () => {
 
     saveUnits(request, { housingUnits: changedHousingUnits })
 
-    expect(requestToUseSession.get(request)).toMatchObject({
-      levy: undefined,
-      acceptLevy: undefined
-    })
+    const saved = requestToUseSession.get(request)
+    expect(saved).not.toHaveProperty('levy')
+    expect(saved).not.toHaveProperty('acceptLevy')
   })
 
   it('should flag a units-only re-assessment when the units change', () => {
