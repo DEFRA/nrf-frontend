@@ -12,25 +12,10 @@ import { enterPrivateBetaEmail } from '../../test-utils/enter-private-beta-email
 import { cookiesPageTestsAddress } from '../../test-utils/fixtures/ip-addresses.js'
 import { invitedEmail } from '../../test-utils/fixtures/private-beta.js'
 import { getResponse } from '../../test-utils/get-response.js'
+import { loadTableRows } from '../../test-utils/load-table-rows.js'
 import { mockPrivateBetaUsersCheck } from '../../test-utils/mock-private-beta-users-check.js'
 import { setupMswServer } from '../../test-utils/setup-msw-server.js'
 import { withCsrfCheck } from '../../test-utils/with-csrf-check.js'
-
-/**
- * The rows of one of the page's cookie tables, without its header row.
- * @param {{ server: import('@hapi/hapi').Server, tableName: string }} params tableName: the table's caption
- * @returns {Promise<string[][]>} the name, purpose and expiry on each row
- */
-const loadCookieRows = async ({ server, tableName }) => {
-  const document = await loadPage({ requestUrl: COOKIE_ROUTE, server })
-  const table = within(document.body).getByRole('table', { name: tableName })
-  const [, ...rows] = within(table).getAllByRole('row')
-  return rows.map((row) =>
-    within(row)
-      .getAllByRole('cell')
-      .map((cell) => cell.textContent.trim())
-  )
-}
 
 describe('Cookie form validation', () => {
   const getServer = setupTestServer()
@@ -85,11 +70,16 @@ describe('Cookie form persistence', () => {
 
 describe('Essential cookies table', () => {
   const getServer = setupTestServer()
-  const mswServer = setupMswServer()
   const tableName = 'Essential cookies'
 
   it('lists the name, purpose and expiry of each essential cookie', async () => {
-    expect(await loadCookieRows({ server: getServer(), tableName })).toEqual([
+    const rows = await loadTableRows({
+      server: getServer(),
+      requestUrl: COOKIE_ROUTE,
+      tableName
+    })
+
+    expect(rows).toEqual([
       [
         'session',
         'Remembers the information you enter and confirms you’re signed in while you use the service',
@@ -112,6 +102,39 @@ describe('Essential cookies table', () => {
       ]
     ])
   })
+
+  describe('when the lifetimes in config change', () => {
+    const sessionTtl = config.get('session.cookie.ttl')
+    const accessTtl = config.get('privateBeta.accessTtl')
+
+    beforeEach(() => {
+      config.set('session.cookie.ttl', 7200000)
+      config.set('privateBeta.accessTtl', 18000000)
+    })
+
+    afterEach(() => {
+      config.set('session.cookie.ttl', sessionTtl)
+      config.set('privateBeta.accessTtl', accessTtl)
+    })
+
+    it('shows the new hours for the session and private beta access cookies', async () => {
+      const [[, , sessionExpiry], [, , accessExpiry]] = await loadTableRows({
+        server: getServer(),
+        requestUrl: COOKIE_ROUTE,
+        tableName
+      })
+
+      expect(sessionExpiry).toBe('2 hours')
+      expect(accessExpiry).toBe(
+        'When the browser closes, or after 5 hours if you do not use the service'
+      )
+    })
+  })
+})
+
+describe('Essential cookie lifetimes', () => {
+  const getServer = setupTestServer()
+  const mswServer = setupMswServer()
 
   it.each([
     {
@@ -162,7 +185,7 @@ describe('Essential cookies table', () => {
       }
     }
   ])(
-    'describes a $name cookie that the service sets to last $lifetime',
+    'the service sets the $name cookie to last $lifetime',
     async ({ name, attributes, getCookieResponse }) => {
       const response = await getCookieResponse()
 
@@ -170,41 +193,15 @@ describe('Essential cookies table', () => {
       expect(header).toMatch(attributes)
     }
   )
-
-  describe('when the lifetimes in config change', () => {
-    const sessionTtl = config.get('session.cookie.ttl')
-    const accessTtl = config.get('privateBeta.accessTtl')
-
-    beforeEach(() => {
-      config.set('session.cookie.ttl', 7200000)
-      config.set('privateBeta.accessTtl', 18000000)
-    })
-
-    afterEach(() => {
-      config.set('session.cookie.ttl', sessionTtl)
-      config.set('privateBeta.accessTtl', accessTtl)
-    })
-
-    it('shows the new hours for the session and private beta access cookies', async () => {
-      const [[, , sessionExpiry], [, , accessExpiry]] = await loadCookieRows({
-        server: getServer(),
-        tableName
-      })
-
-      expect(sessionExpiry).toBe('2 hours')
-      expect(accessExpiry).toBe(
-        'When the browser closes, or after 5 hours if you do not use the service'
-      )
-    })
-  })
 })
 
 describe('Analytics cookie table', () => {
   const getServer = setupTestServer()
 
   it('lists the GA cookies _ga and _ga_* with an expiry of 2 years', async () => {
-    const rows = await loadCookieRows({
+    const rows = await loadTableRows({
       server: getServer(),
+      requestUrl: COOKIE_ROUTE,
       tableName: 'Google Analytics cookies'
     })
 
