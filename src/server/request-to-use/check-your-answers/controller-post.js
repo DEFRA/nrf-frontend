@@ -2,6 +2,7 @@ import { CAPACITY_OUTCOMES } from '@defra/nrf-library'
 import { statusCodes } from '../../common/constants/status-codes.js'
 import { createCommitmentCertificateInBackend } from '../../common/services/nrf-backend.js'
 import { getQuoteDataFromCache } from '../../quote/helpers/quote-session-cache/index.js'
+import { currentTemplateVersion } from '../commitment-certificate/versions/index.js'
 import { routePath as confirmationPath } from '../confirmation/route-path.js'
 import { routePath as notEnoughCapacityPath } from '../not-enough-capacity/route-path.js'
 import { buildRequestToUseAnswers } from '../helpers/build-request-to-use-answers/index.js'
@@ -22,6 +23,7 @@ export const checkYourAnswersPostController = {
     const outcome = await createCommitmentCertificateInBackend({
       reference,
       levy,
+      templateVersion: currentTemplateVersion,
       answers: buildRequestToUseAnswers({
         requestToUse,
         address: getAddressForCurrentAccount(request),

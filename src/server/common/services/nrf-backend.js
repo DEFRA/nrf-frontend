@@ -315,18 +315,25 @@ const isNotEnoughCapacity = (error) =>
  * @param {object} params
  * @param {string} params.reference
  * @param {import('./nrf-impact-assessor.js').LevyCalculation} params.levy the impact assessor's recalculation, as saved in the request to use session
+ * @param {number} params.templateVersion the version of the certificate's wording it is shown with from now on
  * @param {import('../../request-to-use/helpers/build-request-to-use-answers/index.js').RequestToUseAnswers} params.answers
  * @returns {Promise<'created' | 'not_enough_capacity'>}
  */
 export const createCommitmentCertificateInBackend = async ({
   reference,
   levy,
+  templateVersion,
   answers
 }) => {
   try {
     await patchRequestToBackend({
       endpointPath: `/quotes/${reference}/commitment-certificate`,
-      payload: { createCommitmentCertificate: true, levy, ...answers }
+      payload: {
+        createCommitmentCertificate: true,
+        levy,
+        templateVersion,
+        ...answers
+      }
     })
     return COMMITMENT_CERTIFICATE_CREATED
   } catch (error) {
