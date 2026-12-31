@@ -10,7 +10,10 @@ import { acceptAnalyticsCookies } from '../../test-utils/accept-analytics-cookie
 import { cookieHeadersIn } from '../../test-utils/cookie-headers.js'
 import { enterPrivateBetaEmail } from '../../test-utils/enter-private-beta-email.js'
 import { cookiesPageTestsAddress } from '../../test-utils/fixtures/ip-addresses.js'
-import { invitedEmail } from '../../test-utils/fixtures/private-beta.js'
+import {
+  accessCookieLifetime,
+  invitedEmail
+} from '../../test-utils/fixtures/private-beta.js'
 import { getResponse } from '../../test-utils/get-response.js'
 import { loadTableRows } from '../../test-utils/load-table-rows.js'
 import { mockPrivateBetaUsersCheck } from '../../test-utils/mock-private-beta-users-check.js'
@@ -151,7 +154,7 @@ describe('Essential cookie lifetimes', () => {
     {
       name: 'private-beta-access',
       lifetime: 'for 3 hours',
-      attributes: /; Max-Age=10800;/,
+      attributes: accessCookieLifetime,
       getCookieResponse: async () => {
         mockPrivateBetaUsersCheck(mswServer, { invitedEmails: [invitedEmail] })
         const { response } = await enterPrivateBetaEmail({

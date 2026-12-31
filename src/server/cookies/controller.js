@@ -25,7 +25,7 @@ const cookiesPageSettings = {
 }
 
 /**
- * @param {number} milliseconds
+ * @param {number} milliseconds a lifetime from config, which is set in whole hours
  * @returns {string} for example "4 hours"
  */
 const formatHours = (milliseconds) => {

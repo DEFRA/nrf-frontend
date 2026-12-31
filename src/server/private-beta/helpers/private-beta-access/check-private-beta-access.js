@@ -8,7 +8,7 @@ import {
   revokeAccess
 } from './access-grant/index.js'
 import { sendToAccessPage } from './send-to-access-page.js'
-import { isPageRequest, isSkipped } from './skipped-paths.js'
+import { isMapRequest, isPageRequest, isSkipped } from './skipped-paths.js'
 
 const logger = createLogger()
 
@@ -53,8 +53,7 @@ export async function checkPrivateBetaAccess(request, h) {
   }
 
   await extendAccess({ request, access })
-  // Not on data requests: a browser may cache a map tile, cookie included
-  if (isPageRequest(request)) {
+  if (!isMapRequest(request)) {
     h.state(ACCESS_COOKIE_NAME, access.id)
   }
   return h.continue

@@ -126,12 +126,16 @@ describe('checkPrivateBetaAccess', () => {
   })
 
   it.each([
-    ['a map tile', '/os-base-map/tile/15/10706/16499.pbf'],
-    ['a place search', '/os-names-search'],
-    ['a boundary check', 'POST /quote/draw-boundary/check']
+    [
+      'GET /os-base-map/tile/15/10706/16499.pbf',
+      'but not its cookie, as a browser may cache it',
+      0
+    ],
+    ['GET /os-names-search', 'and its cookie', 1],
+    ['POST /quote/draw-boundary/check', 'and its cookie', 1]
   ])(
-    'lets %s through without asking the backend, and restarts the access but not its cookie',
-    async (_title, target) => {
+    'lets %s through without asking the backend, and restarts the access %s',
+    async (target, _cookieOutcome, cookiesSet) => {
       const [method, path] = target.split(' ')
       const requests = mockPrivateBetaUsersCheck(mswServer)
       const h = createMockRedirectToolkit()
@@ -162,7 +166,7 @@ describe('checkPrivateBetaAccess', () => {
 
       expect(requests).toHaveLength(0)
       expect(h.redirect).not.toHaveBeenCalled()
-      expect(h.state).not.toHaveBeenCalled()
+      expect(h.state).toHaveBeenCalledTimes(cookiesSet)
     }
   )
 

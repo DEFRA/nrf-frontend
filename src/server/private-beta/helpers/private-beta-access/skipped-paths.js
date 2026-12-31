@@ -28,14 +28,11 @@ const SKIPPED_PATHS = new Set([
   '/admin/tile-cache'
 ])
 
+const MAP_PATHS = [impactAssessorMapPath, osBaseMapPath]
+
 // Requests a page makes for data. A user cannot be sent back to one, so it
 // must not replace the page they asked for.
-const DATA_PATHS = [
-  '/api/browser-logs',
-  impactAssessorMapPath,
-  osBaseMapPath,
-  osNamesSearchPath
-]
+const DATA_PATHS = ['/api/browser-logs', osNamesSearchPath, ...MAP_PATHS]
 
 /**
  * @param {{ path: string, parent: string }} params
@@ -64,6 +61,15 @@ export const isSkipped = (request) =>
   SKIPPED_PATHS.has(request.path) ||
   isCookieChoiceSubmit(request) ||
   request.path.startsWith(`${config.get('assetPath')}/`)
+
+/**
+ * Whether a request is for part of a map, such as a tile. A browser may cache
+ * the response, so it must not carry a cookie.
+ * @param {import('@hapi/hapi').Request} request
+ * @returns {boolean}
+ */
+export const isMapRequest = (request) =>
+  MAP_PATHS.some((parent) => isUnder({ path: request.path, parent }))
 
 /**
  * Whether a request is for a page the user can be sent back to: not one a

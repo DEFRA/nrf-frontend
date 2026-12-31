@@ -9,6 +9,7 @@ import {
   privateBetaAccessPageHeading
 } from '../../../../test-utils/fixtures/page-titles.js'
 import {
+  accessCookieLifetime,
   accessTtlMs,
   invitedEmail
 } from '../../../../test-utils/fixtures/private-beta.js'
@@ -308,7 +309,7 @@ describe('Private beta access gate', () => {
         })
 
         const [cookieAtEntry] = accessCookieHeadersIn(entry.response)
-        expect(cookieAtEntry).toMatch(/; Max-Age=10800;/)
+        expect(cookieAtEntry).toContain(accessCookieLifetime)
         expect(accessCookieHeadersIn(page.response)).toEqual([cookieAtEntry])
       })
     })
